@@ -1441,6 +1441,17 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
 .lng-h + .lng-eq, .lng-p + .lng-eq { margin-top: 8px; }
 .lng-eq + .lng-eq, .lng-eq + .lng-h, .lng-eq + .lng-p { margin-top: 12px; }
 .lng-im { color: var(--ink); font: 1.02rem/1.4 "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Times, serif; }
+/* bagian "Diketahui": simbol | = | nilai | arti. Dipasang di atas rumus supaya variabelnya tidak perlu dijelaskan dengan kalimat */
+.lng-dk { margin: 10px 0 0; padding: 10px 14px 12px; background: var(--surface-2); border-radius: 12px; }
+.lng-dkt { margin: 0 0 6px; color: var(--accent); font-size: .72rem; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+.lng-dkl { display: grid; grid-template-columns: max-content max-content max-content minmax(0, 1fr); align-items: baseline; column-gap: .3em; row-gap: .32em; margin: 0; color: var(--ink); font: clamp(1.05rem, 4.4vw, 1.2rem)/1.45 "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Times, serif; }
+.lng-dkl dt { text-align: right; white-space: nowrap; }
+.lng-dkl dd { margin: 0; }
+.lng-dks { white-space: nowrap; padding: 0 .08em; }   /* tanda = di kolom sendiri, jaraknya sama dengan .lng-s pada rumus di bawahnya */
+.lng-dkv { white-space: nowrap; }
+.lng-dkm { padding-left: .35rem; color: var(--ink-2); font: .82rem/1.35 var(--f-ui); overflow-wrap: anywhere; }
+.lng-h + .lng-dk, .lng-p + .lng-dk, .lng-dk + .lng-eq { margin-top: 8px; }
+.lng-eq + .lng-dk, .lng-dk + .lng-dk, .lng-dk + .lng-h, .lng-dk + .lng-p { margin-top: 12px; }
 
 /* persamaan: kiri | tanda | kanan. Tanda sama dengan sejajar antarbaris, hasil akhir diberi latar */
 .lng-eq { display: grid; grid-template-columns: max-content max-content max-content; justify-content: start; align-items: baseline; column-gap: .3em; row-gap: .62em; margin: 8px 0 0; padding: 14px 14px 14px; background: var(--surface-2); border-radius: 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; font: clamp(1.1rem, 4.6vw, 1.3rem)/1.5 "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Times, serif; color: var(--ink); -webkit-overflow-scrolling: touch; }
@@ -11210,8 +11221,18 @@ function lgChain(lhs, steps, o) {
     return [i === 0 ? lhs : '', sg, r, i === steps.length - 1 && !(o && o.nofin) ? 1 : 0];
   });
 }
+// Bagian "Diketahui". rows = [[simbol, arti, nilai], ...]. Simbol dan nilai ditulis seperti rumus, arti berupa teks biasa
+function lgDkHTML(rows) {
+  return '<div class="lng-dk" role="group" aria-label="Diketahui"><div class="lng-dkt" aria-hidden="true">Diketahui</div><dl class="lng-dkl">' + rows.map(function (r) {
+    return '<dt><span role="math" aria-label="' + esc(lgSpeak(r[0])) + '">' + lgM(r[0]) + '</span></dt>' +
+      '<dd class="lng-dks"><span role="math" aria-label="sama dengan">=</span></dd>' +
+      '<dd class="lng-dkv"><span role="math" aria-label="' + esc(lgSpeak(r[2])) + '">' + lgM(r[2]) + '</span></dd>' +
+      '<dd class="lng-dkm">' + esc(r[1]) + '</dd>';
+  }).join('') + '</dl></div>';
+}
 function lgBody(sh) {
   return sh.blocks.map(function (b) {
+    if (b.dk) return lgDkHTML(b.dk);
     if (b.h) return '<h3 class="lng-h">' + lgInline(b.h) + '</h3>';
     if (b.p) return '<p class="lng-p">' + lgInline(b.p) + '</p>';
     if (b.k) return '<p class="lng-k">' + lgInline(b.k) + '</p>';   // baris konteks yang memuat rumus (judul bagian dicetak kapital, rumus tidak boleh)
@@ -11314,6 +11335,16 @@ var LG_HALF = lgFr(1, 2);
 function lgSpec(o, noAx) { return 'S ' + sgn(o.sph) + (o.two ? ' C ' + sgn(o.cyl) + (noAx ? '' : ' X ' + o.ax) : ''); }
 function lgMer(o, i) { return 'Meridian ' + (i ? o.ax2 : o.ax) + '°'; }
 function lgPowSym(i) { return i ? 'Sph + Cyl' : 'Sph'; }
+// Baris "Diketahui" yang dipakai di banyak lembar. Tiap baris: [simbol, arti, nilai]
+function lgDkN(n) { return ['n', 'indeks bias', lgN(n, 0)]; }
+function lgDkDia(d) { return ['Ø', 'diameter lensa', lgMm(lgN(d, 0))]; }
+function lgDkRx(o) {
+  var r = [['Sph', 'spheris (dioptri)', lgN(o.sph)]];
+  if (o.two) r.push(['Cyl', 'cylinder (dioptri)', lgN(o.cyl)]);
+  return r;
+}
+function lgDkTh(kind, v) { return [kind, kind === 'ET' ? 'tebal tepi' : 'tebal tengah', lgMm(v)]; }
+function lgVs(id) { var p = String(id).split('/'); return p.length === 2 ? lgFr(p[0], p[1]) : lgTx(id); }   // visus 6/12 sebagai pecahan
 
 // Transposisi resep (jika dipakai): hasil hitung memakai resep yang sudah ditranspos
 function lgTrBlocks(o, noAx) {
@@ -11340,7 +11371,7 @@ function lgSEChain(o) {
 }
 // BC = ½ SE + 6 (SE ≤ 0) atau SE + 6 (SE > 0), lalu dibulatkan ke kelipatan 0.25. Rantai ditulis dari rumus, diisi resep, sampai hasil
 function lgBCBlocks(o) {
-  var two = o.two, minus = o.SE <= 0, st = [], bl = [], same = Math.abs(o.BCraw - o.BC) < 1e-9, sph = o.sph, cyl = o.cyl;
+  var two = o.two, minus = o.SE <= 0, st = [], bl = [{ dk: lgDkRx(o) }], same = Math.abs(o.BCraw - o.BC) < 1e-9, sph = o.sph, cyl = o.cyl;
   bl.push({ p: minus ? 'Karena $SE = ' + lgN(o.SE) + ' ≤ 0$ (lensa minus), dipakai $BC = ' + LG_HALF + ' SE + 6$.' : 'Karena $SE = ' + lgN(o.SE) + ' > 0$ (lensa plus), dipakai $BC = SE + 6$.' });
   if (minus) {
     st.push(LG_HALF + ' SE + 6');
@@ -11376,7 +11407,7 @@ function lgBCBlocks(o) {
 }
 // F2 = P − F1 di tiap meridian (P = Sph, atau Sph + Cyl)
 function lgF2Blocks(o) {
-  var bl = [], i, st;
+  var bl = [{ dk: lgDkRx(o).concat([['F_{1}', 'power permukaan depan (dioptri)', lgN(o.F1)]]) }], i, st;
   for (i = 0; i < o.P.length; i++) {
     if (o.two) bl.push({ h: lgMer(o, i) });
     st = [lgPowSym(i) + ' − F_{1}'];
@@ -11435,15 +11466,23 @@ function lgSagBlocks(p, dia, n, mode, sag) {
 }
 // ET dan CT satu meridian: yang diketahui dari isian, satunya sagita + yang diketahui
 function lgThickLine(kind, s, thick, val, want) {   // want = 'ET' atau 'CT'
-  var known = (kind === 'minus') === (want === 'CT');   // minus: CT diketahui. plus: ET diketahui
-  if (known) return { p: want + ' diketahui dari isian ketebalan.', eq: [[want, '=', lgMm(lgF(val, DECP)), 1]] };
-  return { eq: lgChain(want, ['s + ' + (want === 'ET' ? 'CT' : 'ET'), lgF(s, DECP) + ' + ' + lgN(thick, 0), lgMm(lgF(val, DECP))]) };
+  var known = (kind === 'minus') === (want === 'CT'), other = want === 'ET' ? 'CT' : 'ET', given = lgDkTh(known ? want : other, lgN(thick, 0));   // minus: CT diketahui. plus: ET diketahui
+  given[1] += ', dari isian';
+  if (known) return { dk: [given], eq: [[want, '=', lgMm(lgF(val, DECP)), 1]] };
+  return { dk: [['s', 'sagita meridian ini', lgMm(lgF(s, DECP))], given], eq: lgChain(want, ['s + ' + other, lgF(s, DECP) + ' + ' + lgN(thick, 0), lgMm(lgF(val, DECP))]) };
 }
 function lgBiggest(o) { return Math.max.apply(null, o.ET.concat(o.CT)); }
 function lgTBlocks(o) {
-  var big = lgBiggest(o), vals = [], i, sh = lgF(big, DECP);
-  for (i = 0; i < o.P.length; i++) vals.push(lgF(o.ET[i], DECP), lgF(o.CT[i], DECP));
+  var big = lgBiggest(o), vals = [], rows = [], i, sfx, mer;
+  var sh = lgF(big, DECP);
+  for (i = 0; i < o.P.length; i++) {
+    vals.push(lgF(o.ET[i], DECP), lgF(o.CT[i], DECP));
+    sfx = o.two ? '_{' + (i ? o.ax2 : o.ax) + '°}' : '';
+    mer = o.two ? ', ' + lgMer(o, i).toLowerCase() : '';
+    rows.push(['ET' + sfx, 'tebal tepi' + mer, lgMm(lgF(o.ET[i], DECP))], ['CT' + sfx, 'tebal tengah' + mer, lgMm(lgF(o.CT[i], DECP))]);
+  }
   return [
+    { dk: rows },
     { eq: lgChain('E_{maks}', ['max(' + vals.join(' , ') + ')', lgMm(sh)]) },
     { p: '$E_{maks}$ adalah ET atau CT terbesar dari semua meridian.' },
     { eq: lgChain('t', [lgCl('E_{maks} + 2'), lgCl(sh + ' + 2'), lgCl(lgF(big + 2, DECP)), lgMm(String(o.t))]) },
@@ -11456,6 +11495,7 @@ function lgRemBlocks(o, which) {
   for (i = 0; i < o.P.length; i++) {
     kd = o.kinds[i]; v = kd === 'minus' ? o.ET[i] : o.CT[i]; e = kd === 'minus' ? 'ET' : 'CT'; rem = o.t - v;
     if (o.two) bl.push({ h: lgMer(o, i) });
+    bl.push({ dk: [['t', 'tebal blank', lgMm(String(o.t))], lgDkTh(e, lgF(v, DECP))] });
     bl.push({ eq: lgChain(nm, [
       lgN(f) + ' (t − ' + e + ')',
       lgN(f) + ' (' + o.t + ' − ' + lgF(v, DECP) + ')',
@@ -11479,17 +11519,22 @@ function lgCompChain(Ft, cp, lhs, out) {
   st.push([lgSg(exact, shown), shown]);
   return lgChain(lhs, st);
 }
+// Diketahui untuk kompensasi tool: power tool sebenarnya (Ft), indeks tool dan lensa (bila ada kompensasi indeks), dan pad (bila tidak nol)
+function lgCompDk(Ft, cp, meaning) {
+  var r = [['F_{t}', meaning, lgN(Ft)]];
+  if (cp.idx) r.push(['n_{m}', 'indeks tool', lgN(cp.nm, 0)], ['n_{t}', 'indeks lensa', lgN(cp.nt, 0)]);
+  if (cp.pad !== 0) r.push(['pad', 'tambahan power tool (dioptri)', lgS(cp.pad)]);
+  return { dk: r };
+}
 function lgCompBlocks(o, which) {   // which: 'F1' atau 'F2'
   var cp = o.comp, bl = [], i;
-  if (which === 'F1') return [{ eq: lgCompChain(o.F1, cp, 'F_{1}′', cp.F1.F) }];
+  if (which === 'F1') return [lgCompDk(o.F1, cp, 'power tool F1 (dioptri)'), { eq: lgCompChain(o.F1, cp, 'F_{1}′', cp.F1.F) }];
   for (i = 0; i < o.F2.length; i++) {
     if (o.two) bl.push({ h: lgMer(o, i) });
+    bl.push(lgCompDk(o.F2[i], cp, 'power tool F2 (dioptri)'));
     bl.push({ eq: lgCompChain(o.F2[i], cp, 'F_{2}′', cp.F2[i].F) });
   }
   return bl;
-}
-function lgCpNote(cp) {
-  return cp.idx ? 'Indeks tool $n_{m} = ' + lgN(cp.nm, 0) + '$, indeks lensa $n_{t} = ' + lgN(cp.nt, 0) + '$' + (cp.pad !== 0 ? ', pad ' + lgS(cp.pad) + ' D.' : '.') : 'Pad ' + lgS(cp.pad) + ' D ditambahkan ke tool.';
 }
 
 // ---- adapter: hasil evalX -> o ----
@@ -11522,7 +11567,7 @@ function lgOEt(ev) {
 
 // ---- pembangun per kunci (dipakai bersama oleh kartu kerja, Tools, Radius, Base Curve, Sagita, Ketebalan) ----
 var LGK = {
-  SE: function (o) { return { title: 'Spheris ekuivalen (SE)', blocks: lgTrBlocks(o, true).concat([{ eq: lgSEChain(o) }]) }; },
+  SE: function (o) { return { title: 'Spheris ekuivalen (SE)', blocks: lgTrBlocks(o, true).concat([{ dk: lgDkRx(o) }, { eq: lgSEChain(o) }]) }; },
   BC: function (o) {
     var bl = lgTrBlocks(o, o.noAx);
     if (!o.auto) return { title: 'Base curve (BC)', blocks: bl.concat([{ p: 'Base curve diisi sendiri, jadi tidak dihitung dari resep.' }, { eq: [['BC', '=', lgFS(o.BC, 2), 1]] }]) };
@@ -11539,12 +11584,12 @@ var LGK = {
     return { title: 'F1 (permukaan depan)', blocks: bl };
   },
   F2: function (o) { return { title: 'F2 (permukaan belakang)', blocks: lgTrBlocks(o, o.noAx).concat(lgF2Blocks(o)) }; },
-  R1: function (o) { return { title: 'Radius F1', blocks: [{ p: 'Power permukaan $D = F_{1} = ' + lgN(o.F1) + '$.' }, { eq: lgRadChain(o.F1, o.n, o.radF1) }].concat(isFinite(o.radF1) ? [] : [{ p: 'Power 0 berarti permukaan datar, jadi radiusnya tak hingga.' }]) }; },
+  R1: function (o) { return { title: 'Radius F1', blocks: [{ dk: [['D', 'power permukaan depan F1 (dioptri)', lgN(o.F1)], lgDkN(o.n)] }, { eq: lgRadChain(o.F1, o.n, o.radF1) }].concat(isFinite(o.radF1) ? [] : [{ p: 'Power 0 berarti permukaan datar, jadi radiusnya tak hingga.' }]) }; },
   R2: function (o) {
     var bl = [], i;
     for (i = 0; i < o.F2.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) });
-      bl.push({ p: 'Power permukaan $D = F_{2} = ' + lgN(o.F2[i]) + '$.' });
+      bl.push({ dk: [['D', 'power permukaan belakang F2 (dioptri)', lgN(o.F2[i])], lgDkN(o.n)] });
       bl.push({ eq: lgRadChain(o.F2[i], o.n, o.radF2[i]) });
       if (!isFinite(o.radF2[i])) bl.push({ p: 'Power 0 berarti permukaan datar, jadi radiusnya tak hingga.' });
     }
@@ -11552,9 +11597,10 @@ var LGK = {
   },
   SAG: function (o) {
     var bl = lgTrBlocks(o, o.noAx), i;
-    bl.push({ p: o.mode === 'exact' ? 'Rumus exact: sagita dari radius lengkung. $D$ = power meridian, $Ø$ = diameter lensa, $n$ = indeks bias.' : 'Rumus approximate. $D$ = power meridian, $Ø$ = diameter lensa, $n$ = indeks bias.' });
+    bl.push({ p: o.mode === 'exact' ? 'Rumus exact: sagita dari radius lengkung.' : 'Rumus approximate.' });
     for (i = 0; i < o.P.length; i++) {
-      bl.push({ k: (o.two ? lgMer(o, i) + ' · ' : '') + '$D = ' + lgN(o.P[i]) + '$, $Ø = ' + lgN(o.dia, 0) + '$ mm, $n = ' + lgN(o.n, 0) + '$' });
+      if (o.two) bl.push({ h: lgMer(o, i) });
+      bl.push({ dk: [['D', 'power meridian (dioptri)', lgN(o.P[i])], lgDkDia(o.dia), lgDkN(o.n)] });
       bl = bl.concat(lgSagBlocks(o.P[i], o.dia, o.n, o.mode, o.sag[i]));
     }
     return { title: 'Sagita', blocks: bl };
@@ -11564,7 +11610,7 @@ var LGK = {
     for (i = 0; i < o.P.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) + ' · lensa ' + o.kinds[i] });
       ln = lgThickLine(o.kinds[i], o.sag[i], o.thick, o.ET[i], 'ET');
-      if (ln.p) bl.push({ p: ln.p });
+      bl.push({ dk: ln.dk });
       bl.push({ eq: ln.eq });
     }
     return { title: 'ET (tebal tepi)', blocks: bl };
@@ -11574,7 +11620,7 @@ var LGK = {
     for (i = 0; i < o.P.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) + ' · lensa ' + o.kinds[i] });
       ln = lgThickLine(o.kinds[i], o.sag[i], o.thick, o.CT[i], 'CT');
-      if (ln.p) bl.push({ p: ln.p });
+      bl.push({ dk: ln.dk });
       bl.push({ eq: ln.eq });
     }
     return { title: 'CT (tebal tengah)', blocks: bl };
@@ -11583,8 +11629,8 @@ var LGK = {
   GR: function (o) { return { title: 'Grinding', blocks: lgRemBlocks(o, 'GR') }; },
   FN: function (o) { return { title: 'Finning', blocks: lgRemBlocks(o, 'FN') }; },
   PL: function (o) { return { title: 'Polishing', blocks: lgRemBlocks(o, 'PL') }; },
-  CF1: function (o) { return { title: 'Kompensasi tool F1', blocks: [{ p: lgCpNote(o.comp) }].concat(lgCompBlocks(o, 'F1')) }; },
-  CF2: function (o) { return { title: 'Kompensasi tool F2', blocks: [{ p: lgCpNote(o.comp) }].concat(lgCompBlocks(o, 'F2')) }; }
+  CF1: function (o) { return { title: 'Kompensasi tool F1', blocks: lgCompBlocks(o, 'F1') }; },
+  CF2: function (o) { return { title: 'Kompensasi tool F2', blocks: lgCompBlocks(o, 'F2') }; }
 };
 function lgByO(adapt, noAx) {
   return function (ev, key, arg, ctx) {
@@ -11613,13 +11659,20 @@ function lgDiaChain(MBS, dia) {
 function lgPreSheet(pre, key) {
   var bl = [], eyes, k, e, diff, ds, half, sg;
   var title = { ED: 'ED (effective diameter)', DEC: 'DEC (decentration)', MBS: 'MBS (minimum blank size)', dia: 'Diameter blank' }[key];
+  var rA = ['A', 'lebar kotak frame', lgMm(mm(pre.A))], rDBL = ['DBL', 'jarak antar lensa (DBL)', pre.DBL == null ? '' : lgMm(mm(pre.DBL))];
+  var rED = ['ED', 'effective diameter', lgMm(mm(pre.ED))], rPD, rMBS;
   if (key === 'ED') {
     bl.push({ p: pre.ed === 'pyth' ? 'ED dari diagonal frame (Pythagoras).' : pre.shape === 'bulat' ? 'Frame bulat: ED sama dengan A.' : 'Frame kotak: ED = A + 2.' });
+    bl.push({ dk: pre.ed === 'pyth' ? [rA, ['B', 'tinggi kotak frame', lgMm(mm(pre.B))]] : [rA] });
     bl.push({ eq: lgEDChain(pre) });
     return { title: title, blocks: bl };
   }
   if (!pre.mono) {
+    rPD = ['PD', 'jarak pupil (PD binocular)', lgMm(mm(pre.PD))]; rMBS = ['MBS', 'minimum blank size', lgMm(mm(pre.MBS))];
     diff = pre.A + pre.DBL - pre.PD; ds = mm(pre.A) + ' + ' + mm(pre.DBL) + ' − ' + mm(pre.PD);
+    if (key === 'DEC') bl.push({ dk: [rA, rDBL, rPD] });
+    else if (key === 'MBS') bl.push({ dk: [rED, rA, rDBL, rPD] });
+    else bl.push({ dk: [rMBS] });
     if (key === 'DEC') bl.push({ eq: lgChain('DEC', [lgFr(lgAb('A + DBL − PD'), 2), lgFr(lgAb(ds), 2), lgFr(lgAb(mm(diff)), 2), lgFr(mm(Math.abs(diff)), 2), mm(pre.DEC)]) });
     else if (key === 'MBS') bl.push({ eq: lgChain('MBS', ['ED + ' + lgAb('A + DBL − PD') + ' + 2', mm(pre.ED) + ' + ' + lgAb(ds) + ' + 2', mm(pre.ED) + ' + ' + lgAb(mm(diff)) + ' + 2', mm(pre.ED) + ' + ' + mm(Math.abs(diff)) + ' + 2', [pre.ed === 'pyth' ? '≈' : '=', mm(pre.MBS)]]) });
     else bl = bl.concat(lgDiaChain(pre.MBS, pre.dia));
@@ -11630,6 +11683,9 @@ function lgPreSheet(pre, key) {
     e = pre[k];
     if (!e) return;
     bl.push({ h: k === 'od' ? 'OD (mata kanan)' : 'OS (mata kiri)' });
+    if (key === 'DEC') bl.push({ dk: [rA, rDBL, ['PD', 'PD mata ini', lgMm(mm(e.PD))]] });
+    else if (key === 'MBS') bl.push({ dk: [rED, ['DEC', 'decentration mata ini', lgMm(mm(e.DEC))]] });
+    else bl.push({ dk: [['MBS', 'minimum blank size mata ini', lgMm(mm(e.MBS))]] });
     if (key === 'DEC') bl.push({ eq: lgChain('DEC', [lgAb(lgFr('A + DBL', 2) + ' − PD'), lgAb(lgFr(mm(pre.A) + ' + ' + mm(pre.DBL), 2) + ' − ' + mm(e.PD)), lgAb(mm(half) + ' − ' + mm(e.PD)), lgAb(mm(half - e.PD)), mm(e.DEC)]) });
     else if (key === 'MBS') bl.push({ eq: lgChain('MBS', ['ED + 2 · DEC + 2', mm(pre.ED) + ' + 2 · ' + mm(e.DEC) + ' + 2', mm(pre.ED) + ' + ' + mm(2 * e.DEC) + ' + 2', [pre.ed === 'pyth' ? '≈' : '=', mm(e.MBS)]]) });
     else bl = bl.concat(lgDiaChain(e.MBS, e.dia));
@@ -11640,9 +11696,11 @@ function lgPreSheet(pre, key) {
 // ---- Back Vertex Power ----
 function lgBVPSheet(ev, key) {
   var f1 = ev.f1, f2 = ev.f2, nn = lgN(ev.n, 0), sub = 'F1 ' + sgn(f1) + ' · F2 ' + sgn(f2) + ' · t ' + trim(ev.tmm) + ' mm · n ' + trim(ev.n), shown;
-  if (key === 'D') return { title: 'Power nominal', sub: sub, blocks: [{ eq: lgChain('D', ['F_{1} + F_{2}', lgN(f1) + ' + ' + lgP(f2), lgFS(ev.nom, DECP)]) }] };
+  var dkF = [['F_{1}', 'power permukaan depan (dioptri)', lgN(f1)], ['F_{2}', 'power permukaan belakang (dioptri)', lgN(f2)]];
+  if (key === 'D') return { title: 'Power nominal', sub: sub, blocks: [{ dk: dkF }, { eq: lgChain('D', ['F_{1} + F_{2}', lgN(f1) + ' + ' + lgP(f2), lgFS(ev.nom, DECP)]) }] };
   shown = lgFS(ev.fv, DECP);
   return { title: 'Back vertex power (F′v)', sub: sub, blocks: [
+    { dk: dkF.concat([['t_{mm}', 'tebal pusat lensa', lgMm(trim(ev.tmm))], ['n', 'indeks bias', nn]]) },
     { h: 'Tebal dalam meter' },
     { eq: lgChain('t', [lgFr('t_{mm}', 1000), lgFr(trim(ev.tmm), 1000), lgG(ev.tm) + lgTx(' m')]) },
     { h: 'Back vertex power' },
@@ -11661,19 +11719,19 @@ function lgBVPSheet(ev, key) {
 function lgKrSheet(ev, key) {
   var f2 = function (x) { return x.toFixed(2); }, bl = [];
   if (key === 'K') {
-    bl.push({ p: 'Indeks keratometri $n = ' + KR_N + '$, jadi $1000 (n − 1) = ' + KR_K + '$.' });
     [['Meridian horizontal (H)', 'K_{H}', ev.rh, ev.Kh], ['Meridian vertikal (V)', 'K_{V}', ev.rv, ev.Kv]].forEach(function (m) {
       bl.push({ h: m[0] });
+      bl.push({ dk: [['r', 'radius kelengkungan kornea', lgMm(f2(m[2]))], ['n', 'indeks keratometri', String(KR_N)]] });
       bl.push({ eq: lgChain(m[1], [lgFr('1000 (n − 1)', 'r'), lgFr('1000 (' + KR_N + ' − 1)', f2(m[2])), lgFr(String(KR_K), f2(m[2])), [lgSg(KR_K / m[2], f2(m[3])), f2(m[3]) + lgTx(' D')]]) });
     });
     return { title: 'Keratometri (K)', blocks: bl };
   }
-  return { title: 'Astigmat kornea', blocks: [{ eq: lgChain('Astigmat', [lgAb('K_{V} − K_{H}'), lgAb(f2(ev.Kv) + ' − ' + f2(ev.Kh)), lgAb(lgN(ev.Kv - ev.Kh)), f2(ev.diff) + lgTx(' D')]) }] };
+  return { title: 'Astigmat kornea', blocks: [{ dk: [['K_{V}', 'keratometri meridian vertikal', f2(ev.Kv) + lgTx(' D')], ['K_{H}', 'keratometri meridian horizontal', f2(ev.Kh) + lgTx(' D')]] }, { eq: lgChain('Astigmat', [lgAb('K_{V} − K_{H}'), lgAb(f2(ev.Kv) + ' − ' + f2(ev.Kh)), lgAb(lgN(ev.Kv - ev.Kh)), f2(ev.diff) + lgTx(' D')]) }] };
 }
 
 // ---- Parameter LK ----
 function lgLkdSheet(d) {
-  return { title: 'Diameter total', blocks: [{ eq: lgChain('Ø_{total}', ['HVID + 2', lkDm(d.hvid) + ' + 2', lgMm(lkDm(d.total))]) }, { p: 'Diameter lensa kontak = HVID ditambah 2 mm.' }] };
+  return { title: 'Diameter total', blocks: [{ dk: [['HVID', 'diameter iris tampak horizontal', lgMm(lkDm(d.hvid))]] }, { eq: lgChain('Ø_{total}', ['HVID + 2', lkDm(d.hvid) + ' + 2', lgMm(lkDm(d.total))]) }, { p: 'Diameter lensa kontak = HVID ditambah 2 mm.' }] };
 }
 function lgLkbSheet(b, key) {
   var f2 = function (x) { return x.toFixed(2); }, h = lkN(b.h), v = lkN(b.v), bl = [], use = b.use, nm = { flat: 'flat + 0.7', avg: 'rata-rata + 10%', flat10: 'flat + 10%' };
@@ -11681,11 +11739,12 @@ function lgLkbSheet(b, key) {
   var chain2 = function () { return lgChain('BC_{2}', [lgFr('H + V', 2) + ' × 1.10', lgFr(h + ' + ' + v, 2) + ' × 1.10', lgFr(lkN(b.h + b.v), 2) + ' × 1.10', lkN(b.avg) + ' × 1.10', [lgSg(b.avg * 1.1, f2(b.b2)), f2(b.b2)]]); };
   var chain3 = function () { return lgChain('BC_{3}', ['flat × 1.10', lkN(b.flat) + ' × 1.10', [lgSg(b.flat * 1.1, f2(b.b3)), f2(b.b3)]]); };
   var flat = function () { return lgChain('flat', ['max(H, V)', 'max(' + h + ' , ' + v + ')', lkN(b.flat)]); };
-  var sub = 'H ' + h + ' · V ' + v + ' mm';
-  if (key === 'FLAT') return { title: 'Flat (radius terdatar)', sub: sub, blocks: [{ eq: flat() }, { p: 'Flat adalah radius terbesar antara H dan V, yaitu meridian yang paling datar.' }] };
-  if (key === 'B1') return { title: 'BC: flat + 0.7', sub: sub, blocks: [{ eq: flat() }, { eq: chain1() }] };
-  if (key === 'B2') return { title: 'BC: rata-rata + 10%', sub: sub, blocks: [{ eq: chain2() }, { p: 'Rata-rata H dan V ditambah 10% sama dengan dikali 1.10.' }] };
-  if (key === 'B3') return { title: 'BC: flat + 10%', sub: sub, blocks: [{ eq: flat() }, { eq: chain3() }] };
+  var sub = 'H ' + h + ' · V ' + v + ' mm', dk = { dk: [['H', 'radius kornea horizontal', lgMm(h)], ['V', 'radius kornea vertikal', lgMm(v)]] };
+  if (key === 'FLAT') return { title: 'Flat (radius terdatar)', sub: sub, blocks: [dk, { eq: flat() }, { p: 'Flat adalah radius terbesar antara H dan V, yaitu meridian yang paling datar.' }] };
+  if (key === 'B1') return { title: 'BC: flat + 0.7', sub: sub, blocks: [dk, { eq: flat() }, { eq: chain1() }] };
+  if (key === 'B2') return { title: 'BC: rata-rata + 10%', sub: sub, blocks: [dk, { eq: chain2() }, { p: 'Rata-rata H dan V ditambah 10% sama dengan dikali 1.10.' }] };
+  if (key === 'B3') return { title: 'BC: flat + 10%', sub: sub, blocks: [dk, { eq: flat() }, { eq: chain3() }] };
+  bl.push(dk);
   if (b.mode === 'auto') {
     bl.push({ h: 'Selisih H dan V' });
     bl.push({ eq: lgChain('Δ', [lgAb('H − V'), lgAb(h + ' − ' + v), lgAb(lgN(b.h - b.v)), f2(b.diff) + lgTx(' mm')]) });
@@ -11699,17 +11758,19 @@ function lgLkbSheet(b, key) {
 // ---- Snellen ----
 function lgSnVisus(key, idx) {
   var r = SN_ROWS[idx], dec = 6 / r.D, mar = r.D / 6, f2 = function (x) { return x.toFixed(2); }, lm = Math.max(0, -Math.log10(dec)), sub = 'Baris ' + r.id;
-  if (key === 'DEC') return { title: 'Visus desimal', sub: sub, blocks: [{ eq: lgChain('V', [lgFr(6, 'D'), lgFr(6, String(r.D)), [lgSg(dec, f2(dec)), f2(dec)]]) }, { p: 'Baris $6/D$ memakai penyebut $D = ' + r.D + '$.' }] };
-  if (key === 'MAR') return { title: 'MAR (minimum angle of resolution)', sub: sub, blocks: [{ eq: lgChain('MAR', [lgFr(1, 'V'), lgFr(1, lgFr(6, String(r.D))), lgFr(String(r.D), 6), [lgSg(mar, f2(mar)), f2(mar)]]) }] };
-  return { title: 'logMAR', sub: sub, blocks: [{ eq: lgChain('logMAR', ['log_{10}(MAR)', 'log_{10}(' + lgFr(String(r.D), 6) + ')', 'log_{10}(' + f2(mar) + ')', [lgSg(lm, f2(lm)), f2(lm)]]) }, { p: 'Visus 6/6 memberi logMAR 0.' }] };
+  if (key === 'DEC') return { title: 'Visus desimal', sub: sub, blocks: [{ dk: [['D', 'penyebut baris Snellen 6/D', String(r.D)]] }, { eq: lgChain('V', [lgFr(6, 'D'), lgFr(6, String(r.D)), [lgSg(dec, f2(dec)), f2(dec)]]) }] };
+  if (key === 'MAR') return { title: 'MAR (minimum angle of resolution)', sub: sub, blocks: [{ dk: [['V', 'visus baris Snellen', lgFr(6, String(r.D))]] }, { eq: lgChain('MAR', [lgFr(1, 'V'), lgFr(1, lgFr(6, String(r.D))), lgFr(String(r.D), 6), [lgSg(mar, f2(mar)), f2(mar)]]) }] };
+  return { title: 'logMAR', sub: sub, blocks: [{ dk: [['MAR', 'MAR baris Snellen', lgFr(String(r.D), 6)]] }, { eq: lgChain('logMAR', ['log_{10}(MAR)', 'log_{10}(' + lgFr(String(r.D), 6) + ')', 'log_{10}(' + f2(mar) + ')', [lgSg(lm, f2(lm)), f2(lm)]]) }, { p: 'Visus 6/6 memberi logMAR 0.' }] };
 }
 function lgSnTent(t, key, ctx) {
   var sh = lgFS(key === 'SPH' ? t.sph : t.cyl, 2), bl = [];
   if (key === 'SPH') {
-    bl.push({ p: 'Visus awal ' + t.sc.id + ' membaik menjadi ' + t.ph.id + ' dengan pinhole, yaitu naik $n_{1} = ' + t.r1 + '$ baris. Tiap baris sama dengan 0.50 D.' });
+    bl.push({ dk: [['V_{awal}', 'visus awal', lgVs(t.sc.id)], ['V_{pinhole}', 'visus dengan pinhole', lgVs(t.ph.id)], ['n_{1}', 'baris yang naik dengan pinhole', String(t.r1)]] });
+    bl.push({ p: 'Tiap baris sama dengan 0.50 D.' });
     bl.push({ eq: lgChain('S', ['−n_{1} · ' + LG_HALF, MIN + t.r1 + ' · ' + LG_HALF, MIN + lgFr(t.r1, 2), sh]) });
   } else {
-    bl.push({ p: 'Sisa baris dari ' + t.ph.id + ' sampai 6/6 adalah $n_{2} = ' + t.r2 + '$ baris. Tiap baris sama dengan 1.00 D cylinder.' });
+    bl.push({ dk: [['V_{pinhole}', 'visus dengan pinhole', lgVs(t.ph.id)], ['n_{2}', 'sisa baris sampai 6/6', String(t.r2)]] });
+    bl.push({ p: 'Tiap baris sama dengan 1.00 D cylinder.' });
     bl.push({ eq: lgChain('C', ['−n_{2} · 1', MIN + t.r2 + ' · 1', sh]) });
   }
   return { title: key === 'SPH' ? 'Tentative spheris' : 'Tentative cylinder', chip: ctx.slice(3).toUpperCase(), blocks: bl };
@@ -11736,9 +11797,9 @@ LG_G.od.b = LG_G.os.b = lgByO(lgOEye);
 // Kompensasi tool dari power tool yang diisi langsung (tanpa resep)
 LG_G.ftk.b = function (ev, key) {
   var cp = ev.comp, ki = ev.ki, sub = (ki.on ? 'Lensa n ' + trim(cp.nt) + ' · Tool n ' + trim(cp.nm) : 'Tanpa kompensasi indeks') + (cp.pad !== 0 ? ' · pad ' + sgn(cp.pad) : '');
-  if (key === 'K') return { title: 'Faktor indeks', sub: sub, blocks: [{ eq: lgChain('k', [lgFr('n_{m} − 1', 'n_{t} − 1'), lgFr(lgN(cp.nm, 0) + ' − 1', lgN(cp.nt, 0) + ' − 1'), lgFr(lgN(cp.nm - 1, 0), lgN(cp.nt - 1, 0)), [Math.abs(cp.k - Number(cp.k.toFixed(4))) < 1e-9 ? '=' : '≈', lgN(cp.k, 4, 4)]]) }, { p: '$n_{m}$ = indeks tool, $n_{t}$ = indeks lensa.' }] };
-  if (key === 'FM') return { title: 'Setelah kompensasi indeks', sub: sub, blocks: [{ eq: lgChain('F_{m}', ['F_{t} · k', lgN(ev.pt) + ' · ' + lgN(cp.k, 4, 4), [lgSg(ev.pt * cp.k, lgFS(cp.F1.Fm, 2)), lgFS(cp.F1.Fm, 2)]]) }] };
-  return { title: cp.on ? 'Tool yang dibutuhkan' : 'Power tool', sub: sub, blocks: [{ p: 'Power tool $F_{t} = ' + lgN(ev.pt) + '$.' }, { eq: lgCompChain(ev.pt, cp, 'Tool', cp.F1.F) }] };
+  if (key === 'K') return { title: 'Faktor indeks', sub: sub, blocks: [{ dk: [['n_{m}', 'indeks tool', lgN(cp.nm, 0)], ['n_{t}', 'indeks lensa', lgN(cp.nt, 0)]] }, { eq: lgChain('k', [lgFr('n_{m} − 1', 'n_{t} − 1'), lgFr(lgN(cp.nm, 0) + ' − 1', lgN(cp.nt, 0) + ' − 1'), lgFr(lgN(cp.nm - 1, 0), lgN(cp.nt - 1, 0)), [Math.abs(cp.k - Number(cp.k.toFixed(4))) < 1e-9 ? '=' : '≈', lgN(cp.k, 4, 4)]]) }] };
+  if (key === 'FM') return { title: 'Setelah kompensasi indeks', sub: sub, blocks: [{ dk: [['F_{t}', 'power tool (dioptri)', lgN(ev.pt)], ['k', 'faktor indeks', lgN(cp.k, 4, 4)]] }, { eq: lgChain('F_{m}', ['F_{t} · k', lgN(ev.pt) + ' · ' + lgN(cp.k, 4, 4), [lgSg(ev.pt * cp.k, lgFS(cp.F1.Fm, 2)), lgFS(cp.F1.Fm, 2)]]) }] };
+  return { title: cp.on ? 'Tool yang dibutuhkan' : 'Power tool', sub: sub, blocks: [lgCompDk(ev.pt, cp, 'power tool (dioptri)'), { eq: lgCompChain(ev.pt, cp, 'Tool', cp.F1.F) }] };
 };
 // Tentative Snellen: konteks sn-od dan sn-os. Visus: sn:DEC:<indeks baris>
 LG_G['sn-od'] = { ev: function () { return snTent('od'); }, b: function (ev, key) { return lgSnTent(ev, key, 'sn-od'); } };
