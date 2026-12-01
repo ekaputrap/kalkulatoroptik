@@ -310,7 +310,6 @@ input:disabled, select:disabled { opacity: .62; }
 .tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; font-weight: 700; font-size: .72rem; letter-spacing: .04em; }
 .tag.od { background: var(--od); color: var(--on-od); }
 .tag.os { background: var(--os); color: var(--on-os); }
-.rm { padding: 12px 0; border-top: 1px solid var(--line); } .rm-n { font-weight: 600; margin-bottom: 6px; } .rm .hint { margin-top: 6px; }
 /* rumus ED */
 .eq { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; overflow-wrap: normal; font: 1.15rem/1.25 "Cambria Math", "STIX Two Math", "Times New Roman", Times, serif; color: var(--ink); }
 .eq i { font-style: normal; }
@@ -1464,6 +1463,67 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 720px) {
   .lng-dlg[open] { animation: a-zoom .3s cubic-bezier(.3,1.25,.5,1); }
+}
+
+/* ===== Kumpulan Rumus: ketuk rumus untuk melihat arti variabelnya. Warna kelompok = warna klinik di beranda ===== */
+.rms-g[data-k="optik"], .rms-tab[data-k="optik"] { --c1: #0c5d78; --c2: #137893; --kc: var(--k-optik); --kc-ink: var(--k-optik-ink); --soft: rgba(12,93,120,.13); }
+.rms-g[data-k="refraksi"], .rms-tab[data-k="refraksi"] { --c1: #5a3a96; --c2: #7650b8; --kc: var(--k-refraksi); --kc-ink: var(--k-refraksi-ink); --soft: rgba(90,58,150,.13); }
+.rms-g[data-k="kontak"], .rms-tab[data-k="kontak"] { --c1: #17694b; --c2: #218a65; --kc: var(--k-kontak); --kc-ink: var(--k-kontak-ink); --soft: rgba(23,105,75,.14); }
+.rms-tab[data-k="semua"] { --kc: var(--accent); --kc-ink: var(--accent-ink); }
+.rms-g[data-k="optik"] { --vc: #007bb0; }
+.rms-g[data-k="refraksi"] { --vc: #8338d6; }
+.rms-g[data-k="kontak"] { --vc: #08834c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rms-g[data-k="optik"] { --vc: var(--kc); --soft: rgba(98,195,222,.18); }
+  :root:not([data-theme="light"]) .rms-g[data-k="refraksi"] { --vc: var(--kc); --soft: rgba(200,176,255,.18); }
+  :root:not([data-theme="light"]) .rms-g[data-k="kontak"] { --vc: var(--kc); --soft: rgba(111,219,169,.18); }
+}
+:root[data-theme="dark"] .rms-g[data-k="optik"] { --vc: var(--kc); --soft: rgba(98,195,222,.18); }
+:root[data-theme="dark"] .rms-g[data-k="refraksi"] { --vc: var(--kc); --soft: rgba(200,176,255,.18); }
+:root[data-theme="dark"] .rms-g[data-k="kontak"] { --vc: var(--kc); --soft: rgba(111,219,169,.18); }
+.rms .srch { margin: 0; }
+.rms-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; display: flex; gap: 4px; margin: -8px 0; padding: 8px 0; background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+.rms-tabs::-webkit-scrollbar { display: none; }
+.rms-tab { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 .8rem var(--f-ui); white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rms-tab i { width: 8px; height: 8px; border-radius: 50%; background: var(--kc); }
+.rms-tab[aria-pressed="true"] { border-color: var(--kc); background: var(--kc); color: var(--kc-ink); }
+.rms-tab[aria-pressed="true"] i { background: currentColor; }
+#rumus-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.rms-g { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.rms-h { position: relative; overflow: hidden; margin: 0; padding: 18px 16px; background: var(--c1); color: #fff; font-size: 1.1rem; line-height: 1.25; letter-spacing: -.01em; }
+.rms-h::before { content: ""; position: absolute; right: -28px; top: -74px; width: 160px; height: 160px; border-radius: 50%; background: var(--c2); }
+.rms-h span { position: relative; }
+.rms-f { padding: 4px 14px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.rms-f + .rms-f { border-top: 1px solid var(--line); }
+.rms-f { position: relative; }
+/* Garis aksen di sisi kiri kartu yang terbuka: tumbuh dari atas ke bawah saat dibuka, naik kembali ke atas saat ditutup */
+.rms-f::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 17px; box-sizing: border-box; border-left: 4px solid var(--kc); clip-path: inset(0 0 100% 0); pointer-events: none; }
+.rms-f.on::before { clip-path: inset(0); }
+/* Kartu terakhir di tiap kelompok: garis ikut melengkung di sudut kiri bawah (jari-jari 18px kelompok dikurangi border 1px) */
+.rms-f.rms-last::before { border-bottom-left-radius: 17px; }
+.rms-f h3 { margin: 0; font-size: .92rem; line-height: 1.3; }
+.rms-b { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.rms-b:focus-visible { outline: 2px solid var(--kc); outline-offset: 2px; border-radius: 8px; }
+.rms-go { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--soft); color: var(--kc); }
+.rms-go svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.rms-f.on .rms-go { background: var(--kc); color: var(--kc-ink); }
+.rms-f.on .rms-go svg { transform: rotate(180deg); }
+.rms-eq { overflow-x: auto; overflow-y: hidden; padding: 10px 2px 12px; text-align: center; white-space: nowrap; color: var(--ink); font: 1.32rem/1.35 "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Times, serif; }
+.rms-m { display: inline-block; padding: 0 4px; }
+.rms-eq .x-o { margin: 0 .2em; }
+.rms-eq .x-fr { margin: 0 .12em; }
+.rms-f.on .rv { color: var(--vc); }
+.rms-vars { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); align-items: baseline; gap: 8px .5em; margin: 0; padding: 2px 2px 10px; cursor: auto; }
+.rms-vars dt, .rms-s { white-space: nowrap; font: 1.12rem/1.35 "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Times, serif; }
+.rms-vars dt { text-align: right; color: var(--vc); }
+.rms-vars dd { margin: 0; }
+.rms-d { font-size: .88rem; line-height: 1.45; overflow-wrap: anywhere; }
+.rms-empty { margin: 0; padding: 28px 12px; text-align: center; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-anim="on"] .rms-vars { animation: rms-in .22s ease-out; }
+  html[data-anim="on"] .rms-f::before { transition: clip-path .16s ease-in; }
+  html[data-anim="on"] .rms-f.on::before { transition: clip-path .2s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes rms-in { from { opacity: 0; transform: translateY(-6px); } }
 }
 </style>
 </head>
@@ -2722,11 +2782,21 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         </button>
         <div>
           <h1 id="rumus-h" tabindex="-1" data-t="rumus.kumpulan_rumus"></h1>
-          <p data-t="rumus.semua_rumus_perhitungan"></p>
         </div>
       </div>
     </header>
-    <main class="one" id="rumus-out"></main>
+    <main class="one rms">
+      <div class="srch" role="search">
+        <svg class="srch-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/></svg>
+        <input type="search" id="rms-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-t-placeholder="kalkulator.cari_rumus" data-t-aria-label="kalkulator.cari_rumus">
+        <button type="button" class="srch-x" id="rms-x" data-t-aria-label="home.hapus_pencarian" data-t-title="home.hapus_pencarian" hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
+      <div class="rms-tabs" id="rms-tabs" role="group" data-t-aria-label="rumus.pilih_klinik"></div>
+      <div id="rumus-out"></div>
+      <p class="rms-empty" id="rms-empty" data-t="rumus.tidak_ada_rumus_yang" hidden></p>
+    </main>
   </div>
 </div>
 
@@ -2982,6 +3052,11 @@ var TEKS = {
   "rumus.tidak_ada_rumus_yang": "Tidak ada rumus yang cocok.",
   "rumus.kembali_ke_beranda": "Kembali ke beranda",
   "rumus.kumpulan_rumus": "Kumpulan Rumus",
+  "rumus.pilih_klinik": "Pilih klinik",
+  "rumus.semua": "Semua",
+  "rumus.optik": "Optik",
+  "rumus.refraksi": "Refraksi",
+  "rumus.kontak": "Lensa Kontak",
   "rumus.semua_rumus_perhitungan": "Semua rumus perhitungan di aplikasi",
 
   // ----- Pengaturan -----
@@ -3885,7 +3960,7 @@ function blank() {
     ft: { sph: '', cyl: '', axis: '', bc: '', tr: false, tmat: 'same', tn: '', mat: 'cr39', n: '', pt: '', pad: '' },   // halaman Tools, bc kosong = otomatis dari resep. Kompensasi: tmat 'same' = tanpa kompensasi indeks, tn = indeks tool, mat dan n = lensa, pt = power tool yang diisi langsung (D), pad = pad (D)
     bc: { sph: '', cyl: '', tr: false },
     rad: { sph: '', cyl: '', axis: '', mat: 'cr39', n: '', bc: '', tr: false },   // halaman Radius Kelengkungan, bc kosong = otomatis dari resep
-    bvp: { F1: '', F2: '', t: '', mat: 'cr39', n: '' },   // halaman Back Vertex Power: F′v = F2 + F1 ÷ (1 − (t ÷ n) × F1). t diisi dalam mm, dibagi 1000 sebelum dihitung
+    bvp: { F1: '', F2: '', t: '', mat: 'cr39', n: '' },   // halaman Back Vertex Power: F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). t diisi dalam mm, dibagi 1000 sebelum dihitung
     et: { sph: '', cyl: '', axis: '', dia: '', mat: 'cr39', n: '', thick: '1.4', tr: false, rem: false },   // halaman Ketebalan Lensa, Base Curve
     calc: { expr: '', deg: true, ans: 0, sci: false, fr: false, mx: false, hist: [] },   // kalkulator scientific
     lk: { hvid: '', h: '', v: '', src: 'own', mode: 'auto', lim: '0.20' },   // halaman Parameter LK
@@ -4591,7 +4666,7 @@ function radHTML(ev) {
 }
 
 /* ---------- Halaman Back Vertex Power ---------- */
-// F′v = F2 + F1 ÷ (1 − (t ÷ n) × F1). t dalam meter: isian mm dibagi 1000 dulu
+// F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). t dalam meter: isian mm dibagi 1000 dulu
 function bvpMat() { return SURF_MATERIALS.filter(function (x) { return x.id === S.bvp.mat; })[0] || SURF_MATERIALS[0]; }
 function evalBVP() {
   var s = S.bvp, f1 = num(s.F1), f2 = num(s.F2), tmm = num(s.t), m = bvpMat();
@@ -9469,7 +9544,7 @@ var PHV = [
   ['DBL', 'DBL', 'DBL (mm)'], ['PD', 'PD', 'PD binocular (mm)'], ['PDm', 'PD', 'PD mata itu (mm)'], ['ED', 'ED', 'ED (mm)'], ['DEC', 'DEC', 'DEC (mm)'],
   ['t', 't', 'tebal t (mm)'], ['SE', 'SE', 'spherical equivalent (D)'], ['F1', 'F1', 'F1 = BC (D)'],
   ['H', 'H', 'radius horizontal (mm)'], ['V', 'V', 'radius vertikal (mm)'], ['flat', 'flat', 'radius flat (mm)'], ['HVID', 'HVID', 'HVID (mm)'],
-  ['Vk', 'V', 'keratometri vertikal (D)'], ['Hk', 'H', 'keratometri horizontal (D)'], ['Axis', 'Axis', 'axis (°)'], ['phi', 'φ', 'meridian φ (°)'],
+  ['Dv', 'DV', 'D vertikal (dioptri)'], ['Dh', 'DH', 'D horizontal (dioptri)'], ['Axis', 'Axis', 'axis (°)'], ['phi', 'φ', 'meridian φ (°)'],
   ['L', 'L', 'power lensa (D)'], ['P', 'P', 'power mata (D)'], ['R', 'R', 'sisa refraksi (D)'],
   ['Dd', 'D', 'penyebut baris 6/D'], ['dj', 'd', 'jarak uji (m)'], ['vis', 'visus', 'visus desimal'],
   ['jk', 'jarak', 'jarak kerja (m)'], ['WD', 'WD', 'working distance (D)'], ['Rx', 'Rx', 'Rx meridian (D)'], ['gross', 'gross', 'lensa netral (D)'], ['lensa', 'lensa', 'lensa coba (D)'], ['F2', 'F2', 'F2 permukaan belakang (D)'],
@@ -9505,9 +9580,9 @@ var CALC_TPLS = [
   { g: 'Base curve dan tools', n: 'BC, SE > 0 (plus)', h: 'SE + 6. Di aplikasi dibulatkan ke kelipatan 0.25, setengah ke atas.', e: '{SE}+6' },
   { g: 'Base curve dan tools', n: 'F2, meridian pertama', h: 'Spheris − F1. F1 = BC.', e: '{Sph}−{F1}' },
   { g: 'Base curve dan tools', n: 'F2, meridian kedua', h: '(Spheris + Cylinder) − F1.', e: '({Sph}+{Cyl})−{F1}' },
-  { g: 'Keratometer dan lensa kontak', n: 'Keratometri: D dari r', h: 'n kornea = 1.3375, r dalam mm.', e: '⟦1000×(1.3375−1)¦{r}⟧' },
-  { g: 'Keratometer dan lensa kontak', n: 'Keratometri: r dari D', h: 'n kornea = 1.3375, hasil dalam mm.', e: '⟦1000×(1.3375−1)¦{D}⟧' },
-  { g: 'Keratometer dan lensa kontak', n: 'Astigmat kornea', h: '|V − H|. V dan H = keratometri vertikal dan horizontal (D).', e: 'abs({Vk}−{Hk})' },
+  { g: 'Keratometer dan lensa kontak', n: 'Keratometri: D dari r', h: 'D = 337.5 ÷ r. r dalam mm, sama untuk meridian H dan V.', e: '⟦337.5¦{r}⟧' },
+  { g: 'Keratometer dan lensa kontak', n: 'Keratometri: r dari D', h: 'r = 337.5 ÷ D. Hasil dalam mm, sama untuk meridian H dan V.', e: '⟦337.5¦{D}⟧' },
+  { g: 'Keratometer dan lensa kontak', n: 'Astigmat kornea', h: '|DV − DH|', e: 'abs({Dv}−{Dh})' },
   { g: 'Keratometer dan lensa kontak', n: 'Diameter total lensa kontak', h: 'HVID + 2 mm.', e: '{HVID}+2' },
   { g: 'Keratometer dan lensa kontak', n: 'BC lensa kontak: flat + 0.7', h: 'flat + 0.7. Flat = radius terbesar antara H dan V.', e: '{flat}+0.7' },
   { g: 'Keratometer dan lensa kontak', n: 'BC lensa kontak: (H + V) ÷ 2 + 10%', h: '(H + V) ÷ 2 + 10%. Dipakai jika selisih H dan V jauh.', e: '⟦{H}+{V}¦2⟧+10%' },
@@ -10444,7 +10519,7 @@ syncSettings();
 var LG_SYM = { to: '→', approx: '≈', le: '≤', ge: '≥', ne: '≠', cdot: '·', times: '×', div: '÷', pm: '±', infty: '∞', deg: '°' };
 var LG_BIN = { '+': 1, '−': 1, '×': 1, '÷': 1, '·': 1, '±': 1 };
 var LG_REL = { '=': 1, '≈': 1, '≤': 1, '≥': 1, '≠': 1, '→': 1, '<': 1, '>': 1 };
-var LG_VAL = { num: 1, id: 1, frac: 1, sqrt: 1, par: 1, abs: 1, ceil: 1, text: 1, sup: 1, sub: 1, grp: 1 };   // simpul yang berperan sebagai nilai (operator sesudahnya = biner)
+var LG_VAL = { num: 1, id: 1, frac: 1, sqrt: 1, par: 1, abs: 1, ceil: 1, text: 1, sup: 1, sub: 1, grp: 1, 'var': 1 };   // simpul yang berperan sebagai nilai (operator sesudahnya = biner)
 var LG_NAME = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u0370-\u03FF\u2032\u2033\u00B0%]+/;   // nama (SE, Sph, F′v, Ø, %, °). × dan ÷ (U+00D7, U+00F7) sengaja dikecualikan
 function lgFr(a, b) { return '\\frac{' + a + '}{' + b + '}'; }
 function lgRt(x) { return '\\sqrt{' + x + '}'; }
@@ -10540,6 +10615,7 @@ function lgHTML(nodes) {
       case 'sup': h += '<span class="x-sup">' + lgHTML(nd.a) + '</span>'; prev = true; break;
       case 'sub': h += '<span class="lng-sub">' + lgHTML(nd.a) + '</span>'; prev = true; break;
       case 'grp': h += lgHTML(nd.a); prev = true; break;
+      case 'var': h += '<span class="rv">' + lgHTML(nd.a) + '</span>'; prev = true; break;
       case 'par':
         inner = lgHTML(nd.a); tall = lgTall(nd.a);
         h += tall
@@ -11096,10 +11172,10 @@ function lgBVPSheet(ev, key) {
     { eq: lgChain('t', [lgFr('t_{mm}', 1000), lgFr(trim(ev.tmm), 1000), lgG(ev.tm) + lgTx(' m')]) },
     { h: 'Back vertex power' },
     { eq: lgChain('F′v', [
-      'F2 + ' + lgFr('F1', '1 − ' + lgFr('t', 'n') + ' × F1'),
-      lgN(f2) + ' + ' + lgFr(lgN(f1), '1 − ' + lgFr(lgG(ev.tm), nn) + ' × ' + lgP(f1)),
-      lgN(f2) + ' + ' + lgFr(lgN(f1), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f1)),
-      lgN(f2) + ' + ' + lgFr(lgN(f1), lgG(ev.den)),
+      'F2 + (' + lgFr('F1', '1 − (' + lgFr('t', 'n') + ') × F1') + ')',
+      lgN(f2) + ' + (' + lgFr(lgN(f1), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f1)) + ')',
+      lgN(f2) + ' + (' + lgFr(lgN(f1), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f1)) + ')',
+      lgN(f2) + ' + (' + lgFr(lgN(f1), lgG(ev.den)) + ')',
       lgN(f2) + ' + ' + lgP(ev.front, 2, 6),
       [lgSg(ev.fv, shown), shown]
     ]) }
@@ -11110,14 +11186,14 @@ function lgBVPSheet(ev, key) {
 function lgKrSheet(ev, key) {
   var f2 = function (x) { return x.toFixed(2); }, bl = [];
   if (key === 'K') {
-    [['Meridian horizontal (H)', 'H', ev.rh, ev.Kh], ['Meridian vertikal (V)', 'V', ev.rv, ev.Kv]].forEach(function (m) {
-      bl.push({ h: m[0] });
-      bl.push({ dk: [['r', 'radius kelengkungan kornea', lgMm(f2(m[2]))], ['n', 'indeks keratometri', String(KR_N)]] });
-      bl.push({ eq: lgChain(m[1], [lgFr('1000 × (n − 1)', 'r'), lgFr('1000 × (' + KR_N + ' − 1)', f2(m[2])), lgFr(String(KR_K), f2(m[2])), [lgSg(KR_K / m[2], f2(m[3])), f2(m[3]) + lgTx(' D')]]) });
+    bl.push({ dk: [['rH', 'radius kornea horizontal', lgMm(f2(ev.rh))], ['rV', 'radius kornea vertikal', lgMm(f2(ev.rv))]] });
+    bl.push({ eq: lgChain('D', [lgFr(String(KR_K), 'r')], { nofin: true }) });
+    [['DH', ev.rh, ev.Kh], ['DV', ev.rv, ev.Kv]].forEach(function (m) {
+      bl.push({ eq: lgChain(m[0], [lgFr(String(KR_K), f2(m[1])), [lgSg(KR_K / m[1], f2(m[2])), f2(m[2]) + lgTx(' D')]]) });
     });
     return { title: 'Keratometri (K)', blocks: bl };
   }
-  return { title: 'Astigmat kornea', blocks: [{ dk: [['V', 'keratometri meridian vertikal', f2(ev.Kv) + lgTx(' D')], ['H', 'keratometri meridian horizontal', f2(ev.Kh) + lgTx(' D')]] }, { eq: lgChain('Astigmat', [lgAb('V − H'), lgAb(f2(ev.Kv) + ' − ' + f2(ev.Kh)), lgAb(lgN(ev.Kv - ev.Kh)), f2(ev.diff) + lgTx(' D')]) }] };
+  return { title: 'Astigmat kornea', blocks: [{ dk: [['DV', 'keratometri meridian vertikal', f2(ev.Kv) + lgTx(' D')], ['DH', 'keratometri meridian horizontal', f2(ev.Kh) + lgTx(' D')]] }, { eq: lgChain('Astigmat', [lgAb('DV − DH'), lgAb(f2(ev.Kv) + ' − ' + f2(ev.Kh)), lgAb(lgN(ev.Kv - ev.Kh)), f2(ev.diff) + lgTx(' D')]) }] };
 }
 
 // ---- Parameter LK ----
@@ -11220,88 +11296,205 @@ function lgBuild(spec) {
 }
 
 /* ---------- Kumpulan Rumus: bentuk rumus sama dengan kalkulator dan lembar langkah ---------- */
+// G(klinik, kelompok). I(nama, ruas kiri, ruas kanan, variabel). variabel = [[simbol, arti], ...], simbol ditulis sama persis seperti di rumus
 var RUMUS = (function () {
-  var F = lgFr, A = lgAb, R = lgRt, C = lgCl, H = LG_HALF, T = lgTx, o = [], g;
-  function G(n) { g = n; }
-  function I(n, l, r, h) { o.push([g, n, l, r, h || '']); }
-  G('Radius dan sagita');
-  I('Sagita (approximate)', 'Sag', F(A('D') + ' × Ø^{2}', '8000 × (n − 1)'), 'Hasil dalam mm. D = power meridian (dioptri), Ø = diameter lensa (mm).');
-  I('Sagita (exact)', 'Sag', 'r − ' + R('r^{2} − (' + F('Ø', 2) + ')^{2}'), 'r dan Ø dalam mm.');
-  I('Radius lengkung', 'r', F('1000 × (n − 1)', A('D')), 'Hasil dalam mm.');
-  G('Ketebalan');
-  I('ET dari CT (meridian minus)', 'ET', 'Sag + CT');
-  I('CT dari ET (meridian plus)', 'CT', 'Sag + ET');
-  I('t (tebal blank)', 't', C('ETmaks + 2'), 'Lensa plus: CTmaks + 2. Dibulatkan ke atas menjadi bilangan bulat.');
+  var F = lgFr, A = lgAb, R = lgRt, C = lgCl, H = LG_HALF, T = lgTx, o = [], k, g;
+  function G(cat, n) { k = cat; g = n; }
+  function I(n, l, r, v) { o.push({ k: k, g: g, n: n, l: l, r: r, v: v }); }
+  // arti yang dipakai berulang
+  var N = ['n', 'Indeks bias lensa'], DIA = ['Ø', 'Diameter lensa (mm)'], DM = ['D', 'Power meridian (dioptri), tanpa tanda minus'],
+    SPH = ['Sph', 'Spheris (dioptri)'], CYL = ['Cyl', 'Cylinder (dioptri)'], F1 = ['F1', 'Power permukaan depan (dioptri)'], F2 = ['F2', 'Power permukaan belakang (dioptri)'],
+    LW = ['A', 'Lebar lensa pada frame (mm)'], DBL = ['DBL', 'Jarak antar lensa pada frame atau bridge (mm)'], ED = ['ED', 'Effective diameter (mm)'],
+    HR = ['H', 'Radius kornea horizontal (mm)'], VR = ['V', 'Radius kornea vertikal (mm)'], FLAT = ['flat', 'Radius kornea flat, yaitu yang terbesar (mm)'],
+    RK = ['r', 'Radius kornea (mm), meridian H atau V'], DK = ['D', 'Keratometri (dioptri)'], VIS = ['visus', 'Visus desimal'], DS = ['D', 'Penyebut baris 6/D'],
+    WD = ['WD', 'Working distance (dioptri)'], RX = ['Rx', 'Rx meridian (dioptri)'];
+
+  G('optik', 'Radius dan sagita');
+  I('Sagita (approximate)', 'Sag', F(A('D') + ' × Ø^{2}', '8000 × (n − 1)'), [['Sag', 'Sagita, kedalaman lengkung (mm)'], DM, DIA, N]);
+  I('Sagita (exact)', 'Sag', 'r − ' + R('r^{2} − (' + F('Ø', 2) + ')^{2}'), [['Sag', 'Sagita, kedalaman lengkung (mm)'], ['r', 'Radius lengkung (mm)'], DIA]);
+  I('Radius lengkung', 'r', F('1000 × (n − 1)', A('D')), [['r', 'Radius lengkung (mm)'], N, DM]);
+
+  G('optik', 'Ketebalan');
+  var SAG = ['Sag', 'Sagita meridian itu (mm)'];
+  I('ET dari CT (meridian minus)', 'ET', 'Sag + CT', [['ET', 'Tebal tepi (mm)'], SAG, ['CT', 'Tebal tengah (mm)']]);
+  I('CT dari ET (meridian plus)', 'CT', 'Sag + ET', [['CT', 'Tebal tengah (mm)'], SAG, ['ET', 'Tebal tepi (mm)']]);
+  I('t (tebal blank)', 't', C('ETmaks + 2'), [['t', 'Tebal blank (mm), dibulatkan ke atas menjadi bilangan bulat'], ['ETmaks', 'Tebal tepi terbesar (mm). Pada lensa plus diganti CTmaks, tebal tengah terbesar']]);
   [['Grinding', 70], ['Finning', 20], ['Polishing', 10]].forEach(function (x) {
-    I(x[0] + ' (meridian minus)', T(x[0]), '(t − ET) × ' + x[1] + '%');
-    I(x[0] + ' (meridian plus)', T(x[0]), '(t − CT) × ' + x[1] + '%');
+    var hasil = [T(x[0]), 'Tebal yang dibuang pada tahap ' + x[0].toLowerCase() + ' (mm)'], t = ['t', 'Tebal blank (mm)'];
+    I(x[0] + ' (meridian minus)', T(x[0]), '(t − ET) × ' + x[1] + '%', [hasil, t, ['ET', 'Tebal tepi meridian itu (mm)']]);
+    I(x[0] + ' (meridian plus)', T(x[0]), '(t − CT) × ' + x[1] + '%', [hasil, t, ['CT', 'Tebal tengah meridian itu (mm)']]);
   });
-  G('Back vertex power');
-  I('Power nominal lensa', 'D', 'F1 + F2', 'Tanpa memperhitungkan tebal lensa.');
-  I('Back vertex power', 'F′v', 'F2 + ' + F('F1', '1 − ' + F('t', 'n') + ' × F1'), 't dalam meter (mm ÷ 1000), mis. 2.2 mm = 0.0022.');
-  G('Data precal frame');
-  I('ED biasa (frame kotak)', 'ED', 'A + 2', 'Frame bulat: ED = A.');
-  I('ED Pythagoras', 'ED', R('A^{2} + B^{2}'), 'Diagonal kotak A × B.');
-  I('DEC, PD binocular', 'DEC', F(A('A + DBL − PD'), 2));
-  I('DEC, PD monocular', 'DEC', A(F('A + DBL', 2) + ' − PD'), 'PD = PD mata itu.');
-  I('MBS, PD binocular', 'MBS', 'ED + ' + A('A + DBL − PD') + ' + 2');
-  I('MBS, PD monocular', 'MBS', 'ED + 2 × DEC + 2', 'Tiap mata sendiri.');
-  I('Diameter blank', 'Ø', C(F('MBS', 5)) + ' × 5', 'MBS dibulatkan ke atas ke kelipatan 5 mm. MBS 60 mm atau kurang memakai blank 60 mm.');
-  G('Base curve dan tools');
-  I('SE (spherical equivalent)', 'SE', 'Sph + ' + H + ' (Cyl)');
-  I('BC, SE ≤ 0 (minus)', 'BC', H + ' (SE) + 6', 'Dibulatkan ke kelipatan 0.25, setengah ke atas.');
-  I('BC, SE > 0 (plus)', 'BC', 'SE + 6', 'Dibulatkan ke kelipatan 0.25, setengah ke atas.');
-  I('F1', 'F1', 'BC', 'Permukaan depan sama dengan base curve.');
-  I('F2, meridian pertama', 'F2', 'Sph − F1');
-  I('F2, meridian kedua', 'F2', '(Sph + Cyl) − F1');
-  I('Faktor indeks tool', 'k', F('n_{m} − 1', 'n_{t} − 1'), 'n_m = indeks tool, n_t = indeks lensa.');
-  I('Kompensasi tool F1', 'F1′', 'F_{t} × k + pad', 'F_t = power tool sebenarnya. Pad hanya jika tidak nol.');
-  I('Kompensasi tool F2', 'F2′', 'F_{t} × k + pad');
-  G('Keratometer dan lensa kontak');
-  I('Keratometri meridian horizontal', 'H', F('1000 × (n − 1)', 'r'), 'Hasil dalam D. n = 1.3375, r = radius meridian horizontal (mm).');
-  I('Keratometri meridian vertikal', 'V', F('1000 × (n − 1)', 'r'), 'Hasil dalam D. r = radius meridian vertikal (mm).');
-  I('Keratometri: r dari D', 'r', F('1000 × (n − 1)', 'D'), 'n = 1.3375, hasil dalam mm.');
-  I('Astigmat kornea', 'Astigmat', A('V − H'), 'H dan V = keratometri meridian horizontal dan vertikal (D).');
-  I('Flat', 'flat', 'max(H, V)', 'H dan V = radius kornea (mm). Flat = yang terbesar.');
-  I('Selisih H dan V', 'Δ', A('H − V'));
-  I('Diameter total lensa kontak', 'Ø_{total}', 'HVID + 2');
-  I('BC lensa kontak: flat + 0.7', 'BC', 'flat + 0.7');
-  I('BC lensa kontak: (H + V) ÷ 2 + 10%', 'BC', F('H + V', 2) + ' + 10%', 'Dipakai jika selisih H dan V jauh.');
-  I('BC lensa kontak: flat + 10%', 'BC', 'flat + 10%');
-  G('Resep');
-  I('Transposisi: spheris', 'Sph′', 'Sph + Cyl');
-  I('Transposisi: cylinder', 'Cyl′', '−Cyl');
-  I('Transposisi: axis (axis ≤ 90)', 'Axis′', 'Axis + 90');
-  I('Transposisi: axis (axis > 90)', 'Axis′', 'Axis − 90');
-  G('Bagan refraksi');
-  I('Power mata di meridian φ', 'P', 'Sph + Cyl × sin^{2}(φ − Axis)');
-  I('Titik jauh (m)', T('Titik jauh'), F(1, 'Sph'));
-  I('Sisa refraksi', 'R', 'L − P', 'L = power lensa. Tanpa lensa, L = 0.');
-  I('Fokus meridian (mm)', T('Fokus'), F('1333.3', '60 + R'));
-  G('Visus dan Snellen');
-  I('Visus desimal', 'visus', F(6, 'D'), 'D = penyebut baris 6/D.');
-  I('MAR (menit busur)', 'MAR', F(1, 'visus'));
-  I('logMAR', 'logMAR', '−log(visus)', 'Log basis 10.');
-  I('Tinggi huruf Snellen (mm)', 'h', 'd × 1000 × tan 5′ × ' + F('D', 6), 'd = jarak uji (m).');
-  I('Tentative spheris', 'S', '−n_{1} × ' + H, 'n1 = baris yang naik dengan pinhole. Tiap baris 0.50 D.');
-  I('Tentative cylinder', 'C', '−n_{2} × 1', 'n2 = sisa baris sampai 6/6. Tiap baris 1.00 D.');
-  G('Streak retinoskop dan lensometer');
-  I('WD (working distance, D)', 'WD', F(1, 'jarak'), 'Jarak kerja dalam meter.');
-  I('Lensa netral', 'gross', 'Rx + WD', 'Rx = Rx meridian.');
-  I('Net', 'net', 'gross − WD', 'Spheris saja.');
-  I('Sisa X', 'X', 'Rx − lensa + WD', 'X > 0 with, X < 0 against, 0 netral.');
-  I('ADD (lensometer)', 'ADD', T('bacaan segmen') + ' − ' + T('bacaan induk'));
+
+  G('optik', 'Back vertex power');
+  I('Power nominal lensa', 'D', 'F1 + F2', [['D', 'Power nominal lensa (dioptri), tebal lensa tidak dihitung'], F1, F2]);
+  I('Back vertex power', 'F′v', 'F2 + (' + F('F1', '1 − (' + F('t', 'n') + ') × F1') + ')', [['F′v', 'Back vertex power (dioptri)'], F2, F1, ['t', 'Tebal tengah lensa dalam meter, mis. 2.2 mm = 0.0022'], N]);
+
+  G('optik', 'Data precal frame');
+  var PD2 = ['PD', 'PD binocular, jarak kedua pupil (mm)'], MBS = ['MBS', 'Minimum blank size, diameter blank terkecil (mm)'];
+  I('ED biasa (frame kotak)', 'ED', 'A + 2', [['ED', 'Effective diameter (mm). Pada frame bulat, ED = A'], LW]);
+  I('ED Pythagoras', 'ED', R('A^{2} + B^{2}'), [['ED', 'Diagonal kotak lensa (mm)'], ['A', 'Lebar kotak lensa (mm)'], ['B', 'Tinggi kotak lensa (mm)']]);
+  I('DEC, PD binocular', 'DEC', F(A('A + DBL − PD'), 2), [['DEC', 'Desentrasi tiap mata (mm)'], LW, DBL, PD2]);
+  I('DEC, PD monocular', 'DEC', A(F('A + DBL', 2) + ' − PD'), [['DEC', 'Desentrasi mata itu (mm)'], LW, DBL, ['PD', 'PD monocular mata itu (mm)']]);
+  I('MBS, PD binocular', 'MBS', 'ED + ' + A('A + DBL − PD') + ' + 2', [MBS, ED, LW, DBL, PD2]);
+  I('MBS, PD monocular', 'MBS', 'ED + 2 × DEC + 2', [MBS, ED, ['DEC', 'Desentrasi mata itu (mm)']]);
+  I('Diameter blank', 'Ø', C(F('MBS', 5)) + ' × 5', [['Ø', 'Diameter blank (mm), kelipatan 5 ke atas. MBS 60 mm atau kurang memakai blank 60 mm'], MBS]);
+
+  G('optik', 'Base curve dan tools');
+  var BC = ['BC', 'Base curve (dioptri), dibulatkan ke kelipatan 0.25, setengah ke atas'], K = ['k', 'Faktor indeks tool'],
+    FT = ['F_{t}', 'Power tool sebenarnya (dioptri)'], PAD = ['pad', 'Pad (dioptri), dipakai hanya jika tidak nol'];
+  I('SE (spherical equivalent)', 'SE', 'Sph + ' + H + ' (Cyl)', [['SE', 'Spherical equivalent (dioptri)'], SPH, CYL]);
+  I('BC, SE ≤ 0 (minus)', 'BC', H + ' (SE) + 6', [BC, ['SE', 'Spherical equivalent (dioptri), nol atau minus']]);
+  I('BC, SE > 0 (plus)', 'BC', 'SE + 6', [BC, ['SE', 'Spherical equivalent (dioptri), plus']]);
+  I('F1', 'F1', 'BC', [F1, ['BC', 'Base curve (dioptri)']]);
+  I('F2, meridian pertama', 'F2', 'Sph − F1', [['F2', 'Power permukaan belakang meridian pertama (dioptri)'], SPH, F1]);
+  I('F2, meridian kedua', 'F2', '(Sph + Cyl) − F1', [['F2', 'Power permukaan belakang meridian kedua (dioptri)'], SPH, CYL, F1]);
+  I('Faktor indeks tool', 'k', F('n_{m} − 1', 'n_{t} − 1'), [K, ['n_{m}', 'Indeks bias tool'], ['n_{t}', 'Indeks bias lensa']]);
+  I('Kompensasi tool F1', 'F1′', 'F_{t} × k + pad', [['F1′', 'Power tool F1 setelah kompensasi (dioptri)'], FT, K, PAD]);
+  I('Kompensasi tool F2', 'F2′', 'F_{t} × k + pad', [['F2′', 'Power tool F2 setelah kompensasi (dioptri)'], FT, K, PAD]);
+
+  G('optik', 'Resep');
+  var SPH0 = ['Sph', 'Spheris asal (dioptri)'], CYL0 = ['Cyl', 'Cylinder asal (dioptri)'], AX1 = ['Axis′', 'Axis setelah transposisi (°)'];
+  I('Transposisi: spheris', 'Sph′', 'Sph + Cyl', [['Sph′', 'Spheris setelah transposisi (dioptri)'], SPH0, CYL0]);
+  I('Transposisi: cylinder', 'Cyl′', '−Cyl', [['Cyl′', 'Cylinder setelah transposisi (dioptri)'], CYL0]);
+  I('Transposisi: axis (axis ≤ 90)', 'Axis′', 'Axis + 90', [AX1, ['Axis', 'Axis asal (°), 90 atau kurang']]);
+  I('Transposisi: axis (axis > 90)', 'Axis′', 'Axis − 90', [AX1, ['Axis', 'Axis asal (°), lebih dari 90']]);
+
+  G('optik', 'Lensometer');
+  I('ADD (lensometer)', 'ADD', T('bacaan segmen') + ' − ' + T('bacaan induk'), [['ADD', 'Addisi (dioptri)'], [T('bacaan segmen'), 'Bacaan lensometer pada segmen baca (dioptri)'], [T('bacaan induk'), 'Bacaan lensometer pada lensa induk, bagian jauh (dioptri)']]);
+
+  G('refraksi', 'Bagan refraksi');
+  var RS = ['R', 'Sisa refraksi (dioptri)'];
+  I('Power mata di meridian φ', 'P', 'Sph + Cyl × sin^{2}(φ − Axis)', [['P', 'Power mata di meridian φ (dioptri)'], SPH, CYL, ['φ', 'Meridian yang dihitung (°)'], ['Axis', 'Axis cylinder (°)']]);
+  I('Titik jauh (m)', T('Titik jauh'), F(1, 'Sph'), [[T('Titik jauh'), 'Jarak titik jauh (m). Minus di depan mata, plus di belakang mata (maya)'], SPH]);
+  I('Sisa refraksi', 'R', 'L − P', [RS, ['L', 'Power lensa (dioptri). Tanpa lensa, L = 0'], ['P', 'Power mata (dioptri)']]);
+  I('Fokus meridian (mm)', T('Fokus'), F('1333.3', '60 + R'), [[T('Fokus'), 'Jarak fokus meridian (mm)'], RS]);
+
+  G('refraksi', 'Visus dan Snellen');
+  I('Visus desimal', 'visus', F(6, 'D'), [VIS, DS]);
+  I('MAR (menit busur)', 'MAR', F(1, 'visus'), [['MAR', 'Minimum angle of resolution (menit busur)'], VIS]);
+  I('logMAR', 'logMAR', '−log(visus)', [['logMAR', 'Visus dalam skala logMAR (log basis 10)'], VIS]);
+  I('Tinggi huruf Snellen (mm)', 'h', 'd × 1000 × tan 5′ × ' + F('D', 6), [['h', 'Tinggi huruf Snellen (mm)'], ['d', 'Jarak uji (m)'], DS]);
+  I('Tentative spheris', 'S', '−n_{1} × ' + H, [['S', 'Tentative spheris (dioptri)'], ['n_{1}', 'Jumlah baris yang naik dengan pinhole. Tiap baris 0.50 D']]);
+  I('Tentative cylinder', 'C', '−n_{2} × 1', [['C', 'Tentative cylinder (dioptri)'], ['n_{2}', 'Sisa baris sampai 6/6. Tiap baris 1.00 D']]);
+
+  G('refraksi', 'Streak retinoskop');
+  var GR = ['gross', 'Lensa netral (dioptri)'];
+  I('WD (working distance, D)', 'WD', F(1, 'jarak'), [WD, ['jarak', 'Jarak kerja (m)']]);
+  I('Lensa netral', 'gross', 'Rx + WD', [GR, RX, WD]);
+  I('Net', 'net', 'gross − WD', [['net', 'Hasil bersih (dioptri), dihitung pada spheris saja'], GR, WD]);
+  I('Sisa X', 'X', 'Rx − lensa + WD', [['X', 'Sisa (dioptri). X > 0 with, X < 0 against, X = 0 netral'], RX, ['lensa', 'Lensa coba (dioptri)'], WD]);
+
+  G('kontak', 'Keratometer dan lensa kontak');
+  var BCK = ['BC', 'Base curve lensa kontak (mm)'];
+  I('Keratometri: D dari r', 'D', F('337.5', 'r'), [DK, RK]);
+  I('Keratometri: r dari D', 'r', F('337.5', 'D'), [RK, DK]);
+  I('Astigmat kornea', 'Astigmat', A('DV − DH'), [['Astigmat', 'Astigmat kornea (dioptri)'], ['DV', 'Keratometri meridian vertikal (dioptri)'], ['DH', 'Keratometri meridian horizontal (dioptri)']]);
+  I('Flat', 'flat', 'max(H, V)', [FLAT, HR, VR]);
+  I('Selisih H dan V', 'Δ', A('H − V'), [['Δ', 'Selisih radius (mm)'], HR, VR]);
+  I('Diameter total lensa kontak', 'Ø_{total}', 'HVID + 2', [['Ø_{total}', 'Diameter total lensa kontak (mm)'], ['HVID', 'Horizontal visible iris diameter, diameter iris yang tampak (mm)']]);
+  I('BC lensa kontak: flat + 0.7', 'BC', 'flat + 0.7', [BCK, FLAT]);
+  I('BC lensa kontak: (H + V) ÷ 2 + 10%', 'BC', F('H + V', 2) + ' + 10%', [['BC', 'Base curve lensa kontak (mm), dipakai jika selisih H dan V jauh'], HR, VR]);
+  I('BC lensa kontak: flat + 10%', 'BC', 'flat + 10%', [BCK, FLAT]);
   return o;
 })();
-function rumusRender() {
-  var out = $('#rumus-out'), h = '', g = null;
-  RUMUS.forEach(function (it) {
-    if (it[0] !== g) { if (g !== null) h += '</section>'; g = it[0]; h += '<section class="card"><p class="sect">' + esc(g) + '</p>'; }
-    h += '<div class="rm"><p class="rm-n">' + esc(it[1]) + '</p>' + lgEq([[it[2], '=', it[3], 0]]) + (it[4] ? '<p class="hint">' + esc(it[4]) + '</p>' : '') + '</div>';
-  });
-  out.innerHTML = L(h + '</section>');
-  calcFitFr(out);
+
+var RMS = { cat: 'semua', q: '', open: {} };   // pilihan klinik, kata cari, dan rumus yang sedang terbuka
+
+// Bungkus setiap variabel di pohon rumus dengan simpul 'var' (pangkat dan indeks bawah tidak ditelusuri sendiri)
+function rmsSame(a, b) {
+  if (a.t !== b.t || a.s !== b.s) return false;
+  return !a.a || (!!b.a && a.a.length === b.a.length && a.a.every(function (x, i) { return rmsSame(x, b.a[i]); }));
 }
+function rmsMark(nodes, pats) {
+  var out = [], i = 0, j, nd, p, hit;
+  while (i < nodes.length) {
+    hit = null;
+    for (j = 0; j < pats.length && !hit; j++) {
+      p = pats[j];
+      if (i + p.length <= nodes.length && p.every(function (x, n) { return rmsSame(nodes[i + n], x); })) hit = p;
+    }
+    if (hit) { out.push({ t: 'var', a: nodes.slice(i, i + hit.length), sp: nodes[i].sp }); i += hit.length; continue; }
+    nd = nodes[i++];
+    if (nd.a && nd.t !== 'sup' && nd.t !== 'sub') nd.a = rmsMark(nd.a, pats);
+    if (nd.b) nd.b = rmsMark(nd.b, pats);
+    out.push(nd);
+  }
+  return out;
+}
+function rmsItem(it, i) {
+  var pats = it.v.map(function (v) { return lgParse(v[0]); }).sort(function (a, b) { return b.length - a.length; });   // n_{m} dicocokkan sebelum n
+  var side = function (src) { return lgHTML(rmsMark(lgParse(src), pats)); }, on = !!RMS.open[i];
+  return '<div class="rms-f' + (on ? ' on' : '') + '" data-i="' + i + '">' +
+    '<h3><button type="button" class="rms-b" aria-expanded="' + on + '" aria-controls="rms-v' + i + '"><span>' + esc(it.n) + '</span>' +
+    '<span class="rms-go"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></span></button></h3>' +
+    '<div class="rms-eq" role="math" aria-label="' + esc(lgSpeak(it.l + ' = ' + it.r)) + '"><span class="rms-m" aria-hidden="true">' + side(it.l) + '<span class="lng-rel">=</span>' + side(it.r) + '</span></div>' +
+    '<dl class="rms-vars" id="rms-v' + i + '"' + (on ? '' : ' hidden') + '>' + it.v.map(function (v) {
+      return '<dt><span role="math" aria-label="' + esc(lgSpeak(v[0])) + '">' + lgM(v[0]) + '</span></dt><dd class="rms-s" aria-label="sama dengan">=</dd><dd class="rms-d">' + esc(v[1]) + '</dd>';
+    }).join('') + '</dl></div>';
+}
+// Rumus yang lebih lebar dari kartu dikecilkan (paling kecil 15px, sisanya bisa digeser), lalu garis pecahan dirapikan
+function rmsFit() {
+  $$('#rumus-out .rms-eq').forEach(function (el) {
+    if (!el.getClientRects().length) return;   // tersembunyi: diukur nanti saat tampil
+    var m = el.firstElementChild, room, w;
+    el.style.fontSize = '';
+    room = el.clientWidth - 6; w = m.offsetWidth;
+    if (w > room) el.style.fontSize = Math.max(15, Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / w * 10) / 10) + 'px';
+    calcFitFr(el);
+  });
+}
+// Saring menurut klinik dan kata cari (nama, kelompok, isi rumus, simbol, atau arti variabel)
+function rmsFilter() {
+  var words = RMS.q.toLowerCase().replace(/(\d),(?=\d)/g, '$1.').split(/\s+/).filter(Boolean), total = 0;
+  $$('#rumus-out .rms-g').forEach(function (sec) {
+    var n = 0, last = null;
+    $$('.rms-f', sec).forEach(function (el) {
+      var it = RUMUS[+el.getAttribute('data-i')], hay = (it.g + ' ' + it.n + ' ' + lgSpeak(it.l + ' = ' + it.r) + ' ' + it.v.map(function (v) { return lgSpeak(v[0]) + ' ' + v[1]; }).join(' ')).toLowerCase();
+      var show = (RMS.cat === 'semua' || it.k === RMS.cat) && words.every(function (w) { return hay.indexOf(w) >= 0; });
+      el.hidden = !show;
+      el.classList.remove('rms-last');
+      if (show) { n++; last = el; }
+    });
+    if (last) last.classList.add('rms-last');   // kartu paling bawah yang terlihat: garis aksennya mengikuti lengkung sudut
+    sec.hidden = !n;
+    total += n;
+  });
+  $('#rms-empty').hidden = total > 0;
+  rmsFit();
+}
+function rumusRender() {
+  var h = '', g = null;
+  RUMUS.forEach(function (it, i) {
+    if (it.g !== g) { if (g !== null) h += '</section>'; g = it.g; h += '<section class="rms-g" data-k="' + it.k + '"><h2 class="rms-h"><span>' + esc(g) + '</span></h2>'; }
+    h += rmsItem(it, i);
+  });
+  $('#rumus-out').innerHTML = L(h + '</section>');
+  rmsFilter();
+}
+$('#rms-tabs').innerHTML = ['semua', 'optik', 'refraksi', 'kontak'].map(function (k) {
+  return '<button type="button" class="rms-tab" data-k="' + k + '" aria-pressed="' + (k === RMS.cat) + '">' + (k === 'semua' ? '' : '<i aria-hidden="true"></i>') + _T('rumus.' + k) + '</button>';
+}).join('');
+$('#rms-tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('.rms-tab'), top;
+  if (!b) return;
+  RMS.cat = b.getAttribute('data-k');
+  $$('#rms-tabs .rms-tab').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  rmsFilter();
+  top = $('#rumus-out').getBoundingClientRect().top - $('#rms-tabs').offsetHeight - 8;
+  if (top < 0) window.scrollBy(0, top);   // sudah digulir jauh: kembali ke awal daftar
+});
+$('#rms-q').addEventListener('input', function () { RMS.q = this.value; $('#rms-x').hidden = !this.value; rmsFilter(); });
+$('#rms-x').addEventListener('click', function () { var q = $('#rms-q'); q.value = RMS.q = ''; this.hidden = true; rmsFilter(); q.focus(); });
+$('#rumus-out').addEventListener('click', function (e) {
+  var f = e.target.closest('.rms-f'), i, on;
+  if (!f || e.target.closest('.rms-vars')) return;
+  i = f.getAttribute('data-i'); on = RMS.open[i] = !RMS.open[i];
+  f.classList.toggle('on', on);
+  $('.rms-b', f).setAttribute('aria-expanded', String(on));
+  $('.rms-vars', f).hidden = !on;
+});
+var rmsResizeT;
+window.addEventListener('resize', function () { clearTimeout(rmsResizeT); rmsResizeT = setTimeout(rmsFit, 150); });
 
 hydrate();
 update();
