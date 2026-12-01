@@ -2052,7 +2052,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
     </main>
   </div>
 
-  <!-- halaman back vertex power -->
+  <!-- halaman vertex power (back dan front) -->
   <div id="v-bvp" hidden>
     <header class="top">
       <div class="brand">
@@ -2060,7 +2060,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
         </button>
         <div>
-          <h1 id="bvp-h" tabindex="-1" data-t="bvp.back_vertex_power"></h1>
+          <h1 id="bvp-h" tabindex="-1" data-t="bvp.vertex_power"></h1>
         </div>
       </div>
       <button type="button" class="ghost" id="bvp-reset" data-t="js.atur_ulang"></button>
@@ -2929,23 +2929,26 @@ var TEKS = {
   "radius.input": "Input",
   "radius.data_lensa": "Data lensa",
   "radius.hasil": "Hasil",
-  // ----- Back vertex power -----
+  // ----- Vertex power (back dan front) -----
   "bvp.kembali_ke_beranda": "Kembali ke beranda",
-  "bvp.back_vertex_power": "Back Vertex Power",
+  "bvp.vertex_power": "Vertex Power",
+  "bvp.back_vertex_power": "Back vertex power",
+  "bvp.front_vertex_power": "Front vertex power",
   "bvp.input": "Input",
   "bvp.data_lensa": "Data lensa",
   "bvp.hasil": "Hasil",
   "bvp.f1_depan": "F1 (depan)",
   "bvp.f2_belakang": "F2 (belakang)",
   "bvp.tebal_t": "Tebal t",
-  "bvp.petunjuk": "Isi F1, F2, tebal t, dan indeks bias n untuk menghitung F′v.",
+  "bvp.petunjuk": "Isi F1, F2, tebal t, dan indeks bias n untuk menghitung F′v (back) dan Fv (front).",
   "bvp.isi_f1": "Isi F1 (dioptri). Tulis 0 jika permukaan datar.",
   "bvp.f1_tidak_valid": "F1 tidak valid. Isi dalam dioptri.",
   "bvp.isi_f2": "Isi F2 (dioptri). Tulis 0 jika permukaan datar.",
   "bvp.f2_tidak_valid": "F2 tidak valid. Isi dalam dioptri.",
   "bvp.isi_tebal_t": "Isi tebal t dalam mm, lebih dari 0.",
   "bvp.tebal_t_tidak_valid": "Tebal t tidak valid. Isi dalam mm, lebih dari 0.",
-  "bvp.penyebut_nol": "Penyebut 1 − (t ÷ n) × F1 sama dengan 0, jadi F′v tidak bisa dihitung. Periksa lagi t, n, dan F1.",
+  "bvp.penyebut_nol_back": "Penyebut 1 − (t ÷ n) × F1 sama dengan 0, jadi F′v tidak bisa dihitung. Periksa lagi t, n, dan F1.",
+  "bvp.penyebut_nol_front": "Penyebut 1 − (t ÷ n) × F2 sama dengan 0, jadi Fv tidak bisa dihitung. Periksa lagi t, n, dan F2.",
   "bvp.power_nominal": "Power nominal",
 
   // ----- Kerato -----
@@ -3960,7 +3963,7 @@ function blank() {
     ft: { sph: '', cyl: '', axis: '', bc: '', tr: false, tmat: 'same', tn: '', mat: 'cr39', n: '', pt: '', pad: '' },   // halaman Tools, bc kosong = otomatis dari resep. Kompensasi: tmat 'same' = tanpa kompensasi indeks, tn = indeks tool, mat dan n = lensa, pt = power tool yang diisi langsung (D), pad = pad (D)
     bc: { sph: '', cyl: '', tr: false },
     rad: { sph: '', cyl: '', axis: '', mat: 'cr39', n: '', bc: '', tr: false },   // halaman Radius Kelengkungan, bc kosong = otomatis dari resep
-    bvp: { F1: '', F2: '', t: '', mat: 'cr39', n: '' },   // halaman Back Vertex Power: F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). t diisi dalam mm, dibagi 1000 sebelum dihitung
+    bvp: { F1: '', F2: '', t: '', mat: 'cr39', n: '' },   // halaman Vertex Power. Back: F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). Front: Fv = F1 + (F2 ÷ (1 − (t ÷ n) × F2)). t diisi dalam mm, dibagi 1000 sebelum dihitung
     et: { sph: '', cyl: '', axis: '', dia: '', mat: 'cr39', n: '', thick: '1.4', tr: false, rem: false },   // halaman Ketebalan Lensa, Base Curve
     calc: { expr: '', deg: true, ans: 0, sci: false, fr: false, mx: false, hist: [] },   // kalkulator scientific
     lk: { hvid: '', h: '', v: '', src: 'own', mode: 'auto', lim: '0.20' },   // halaman Parameter LK
@@ -4207,7 +4210,7 @@ $('#rad-fields').innerHTML = '' +
   ('<div class="f"><label for="rad-n">' + _T('js.indeks_bias') + ' ' + '<small>' + _T('js.n') + '</small></label>') +
     '<input type="text" id="rad-n" data-k="rad.n" data-rule="n" inputmode="decimal" autocomplete="off" placeholder="0.00" enterkeyhint="done"></div>';
 
-// Isian halaman Back Vertex Power
+// Isian halaman Vertex Power (dipakai bersama oleh back dan front vertex power)
 $('#bvp-fields').innerHTML = '' +
   powerField('bvp', 'F1', _T('bvp.f1_depan'), '') +
   powerField('bvp', 'F2', _T('bvp.f2_belakang'), '') +
@@ -4665,8 +4668,9 @@ function radHTML(ev) {
   return '<section class="card">' + head + body + '</section>';
 }
 
-/* ---------- Halaman Back Vertex Power ---------- */
-// F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). t dalam meter: isian mm dibagi 1000 dulu
+/* ---------- Halaman Vertex Power (back dan front) ---------- */
+// Back vertex power: F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). Front vertex power: Fv = F1 + (F2 ÷ (1 − (t ÷ n) × F2)).
+// t dalam meter: isian mm dibagi 1000 dulu. Isiannya sama untuk keduanya (F1, F2, t, n)
 function bvpMat() { return SURF_MATERIALS.filter(function (x) { return x.id === S.bvp.mat; })[0] || SURF_MATERIALS[0]; }
 function evalBVP() {
   var s = S.bvp, f1 = num(s.F1), f2 = num(s.F2), tmm = num(s.t), m = bvpMat();
@@ -4678,10 +4682,13 @@ function evalBVP() {
   if (tmm === null) errs.push(_T('bvp.isi_tebal_t')); else if (Number.isNaN(tmm) || tmm <= 0) errs.push(_T('bvp.tebal_t_tidak_valid'));
   if (bad(n) || n <= 1) errs.push(_T('js.isi_indeks_bias_n'));
   if (errs.length) return { state: 'error', errs: errs };
-  var tm = tmm / 1000, tn = tm / n, den = 1 - tn * f1;
-  if (Math.abs(den) < 1e-9) return { state: 'error', errs: [_T('bvp.penyebut_nol')] };
-  var front = f1 / den;
-  return { state: 'ok', f1: f1, f2: f2, tmm: tmm, tm: tm, n: n, m: m, tn: tn, den: den, front: front, nom: f1 + f2, fv: f2 + front };
+  var tm = tmm / 1000, tn = tm / n, den = 1 - tn * f1, denF = 1 - tn * f2;
+  if (Math.abs(den) < 1e-9) errs.push(_T('bvp.penyebut_nol_back'));
+  if (Math.abs(denF) < 1e-9) errs.push(_T('bvp.penyebut_nol_front'));
+  if (errs.length) return { state: 'error', errs: errs };
+  var bTerm = f1 / den, fTerm = f2 / denF;   // bTerm: sumbangan permukaan depan di titik belakang, fTerm: sumbangan permukaan belakang di titik depan
+  // bv = back vertex power (F′v), fv = front vertex power (Fv)
+  return { state: 'ok', f1: f1, f2: f2, tmm: tmm, tm: tm, n: n, m: m, tn: tn, den: den, denF: denF, bTerm: bTerm, fTerm: fTerm, nom: f1 + f2, bv: f2 + bTerm, fv: f1 + fTerm };
 }
 function bvpHTML(ev) {
   var head = '<div class="eye-h"><h2>' + _T('js.hasil') + '</h2></div>', body;
@@ -4694,7 +4701,8 @@ function bvpHTML(ev) {
     var t = '<div class="spec"><b>F1 ' + f1 + ' · F2 ' + f2 + '</b><br><span>' + mname + (ev.m.id === 'custom' ? ' · n ' + nn : '') + ' · t ' + trim(ev.tmm) + ' ' + _T('js.mm') + '</span></div>' +
       '<div class="tbl" style="--cols:1">' +
       row(_T('bvp.power_nominal') + ' D', [sgn(ev.nom, DECP)], 1, { fx: 'bvp:D' }) +
-      row('F′v', [sgn(ev.fv, DECP)], 1, { key: true, fx: 'bvp:FV' }) +
+      row(_T('bvp.back_vertex_power') + ' F′v', [sgn(ev.bv, DECP)], 1, { key: true, fx: 'bvp:BV' }) +
+      row(_T('bvp.front_vertex_power') + ' Fv', [sgn(ev.fv, DECP)], 1, { key: true, fx: 'bvp:FV' }) +
       '</div>';
     body = t;
   }
@@ -7647,7 +7655,7 @@ function update() {
   var rs = num(S.rad.sph), rc = num(S.rad.cyl);   // isian BC kosong = tampilkan nilai otomatis sebagai petunjuk
   $('#rad-bc').placeholder = (!bad(rs) && !Number.isNaN(rc)) ? Lx(sgn(calcBaseCurve(rs, rc || 0).BC)) : 'otomatis';
 
-  // Halaman Back Vertex Power
+  // Halaman Vertex Power
   var bvv = evalBVP(), bvm = bvpMat(), bvn = $('#bvp-n');
   setHTML($('#bvp-out'), L(bvpHTML(bvv)));
   if (bvm.id === 'custom') { bvn.disabled = false; setVal(bvn, S.bvp.n); }
@@ -7961,7 +7969,7 @@ var FEATURES = [
     ico: SVG('<path d="M4 17h16"/><path d="M4 17c3-9 13-9 16 0"/><path d="M12 17V9.8"/>') },
   { route: 'et', ready: true, title: _T('js.ketebalan_lensa'), desc: _T('js.tebal_tepi_tengah_dan'),
     ico: SVG('<path d="M5 4c3 3 11 3 14 0v16c-3-3-11-3-14 0z"/>') },
-  { route: 'bvp', ready: true, title: 'Back Vertex Power', desc: 'F′v dari F1, F2, tebal, dan indeks bias',
+  { route: 'bvp', ready: true, title: 'Vertex Power', desc: 'F′v dan Fv dari F1, F2, tebal, dan indeks bias',
     ico: SVG('<path d="M7 4c4 3 4 13 0 16"/><path d="M13 4c4 3 4 13 0 16"/><path d="M3 12h4M17 12h4" opacity=".6"/>') },
   { cat: 'kontak', route: 'kerato', ready: true, title: _T('js.keratometer'), desc: _T('js.radius_kekuatan_dan_astigmat'),
     ico: SVG('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>') },
@@ -8024,7 +8032,7 @@ var VIEWS = {
   ft: { el: '#v-ft', h: '#ft-h', title: _T('js.tools') },
   radius: { el: '#v-radius', h: '#rad-h', title: _T('js.radius_kelengkungan') },
   et: { el: '#v-et', h: '#et-h', title: _T('js.ketebalan_lensa') },
-  bvp: { el: '#v-bvp', h: '#bvp-h', title: 'Back Vertex Power' },
+  bvp: { el: '#v-bvp', h: '#bvp-h', title: 'Vertex Power' },
   kerato: { el: '#v-kerato', h: '#kr-h', title: _T('js.keratometer') },
   parlk: { el: '#v-parlk', h: '#lk-h', title: _T('js.parameter_lk') },
   bagan: { el: '#v-bagan', h: '#bg-h', title: _T('js.bagan_refraksi') },
@@ -9080,6 +9088,7 @@ var SEARCH_KW = {
   radius: 'radius jari-jari jari kelengkungan lengkung curvature mm r bc f1 f2 permukaan depan belakang tool indeks bias resep',
   sagita: 'sag tinggi lengkung approximate exact indeks bias diameter power',
   et: 'et ct edge thickness center thickness tebal tepi tengah blank grinding finning polishing dibuang',
+  bvp: 'back front depan belakang vertex power bvp fvp fv f′v lensa tebal tengah indeks bias power nominal f1 f2 thick lens',
   kerato: 'keratometri kornea radius astigmat horizontal vertikal k dioptri with the rule against the rule',
   parlk: 'lk lensa kontak hvid diameter total base curve bc flat radius kornea',
   bagan: 'retina cahaya mata miopia hiperopia emetropia astigmatisme sturm fokus lensa koreksi',
@@ -9567,8 +9576,9 @@ var CALC_TPLS = [
   { g: 'Ketebalan', n: 'Finning 20% (meridian plus)', h: '(t − CT) × 20%.', e: '({t}−{CT})×20%' },
   { g: 'Ketebalan', n: 'Polishing 10% (meridian minus)', h: '(t − ET) × 10%.', e: '({t}−{ET})×10%' },
   { g: 'Ketebalan', n: 'Polishing 10% (meridian plus)', h: '(t − CT) × 10%.', e: '({t}−{CT})×10%' },
-  { g: 'Back vertex power', n: 'Power nominal lensa (D)', h: 'D = F1 + F2, tanpa memperhitungkan tebal lensa.', e: '{F1}+{F2}' },
-  { g: 'Back vertex power', n: 'Back vertex power (F′v)', h: 'F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). t dalam meter (mm ÷ 1000), mis. 2.2 mm ditulis 0.0022. F1 muncul dua kali, isi dengan angka yang sama.', e: '{F2}+(⟦{F1}¦1−(⟦{tm}¦{n}⟧)×{F1}⟧)' },
+  { g: 'Vertex power', n: 'Power nominal lensa (D)', h: 'D = F1 + F2, tanpa memperhitungkan tebal lensa.', e: '{F1}+{F2}' },
+  { g: 'Vertex power', n: 'Back vertex power (F′v)', h: 'F′v = F2 + (F1 ÷ (1 − (t ÷ n) × F1)). t dalam meter (mm ÷ 1000), mis. 2.2 mm ditulis 0.0022. F1 muncul dua kali, isi dengan angka yang sama.', e: '{F2}+(⟦{F1}¦1−(⟦{tm}¦{n}⟧)×{F1}⟧)' },
+  { g: 'Vertex power', n: 'Front vertex power (Fv)', h: 'Fv = F1 + (F2 ÷ (1 − (t ÷ n) × F2)). t dalam meter (mm ÷ 1000), mis. 2.2 mm ditulis 0.0022. F2 muncul dua kali, isi dengan angka yang sama.', e: '{F1}+(⟦{F2}¦1−(⟦{tm}¦{n}⟧)×{F2}⟧)' },
   { g: 'Data precal frame', n: 'ED biasa (frame kotak)', h: 'ED = A + 2. Frame bulat: ED = A.', e: '{A}+2' },
   { g: 'Data precal frame', n: 'ED Pythagoras', h: 'Diagonal kotak A × B.', e: '√({A}²+{B}²)' },
   { g: 'Data precal frame', n: 'DEC, PD binocular', h: '|A + DBL − PD| ÷ 2', e: '⟦abs({A}+{DBL}−{PD})¦2⟧' },
@@ -11160,26 +11170,42 @@ function lgPreSheet(pre, key) {
   return { title: title, blocks: bl };
 }
 
-// ---- Back Vertex Power ----
+// ---- Vertex Power (back dan front) ----
 function lgBVPSheet(ev, key) {
   var f1 = ev.f1, f2 = ev.f2, nn = lgN(ev.n, 0), sub = 'F1 ' + sgn(f1) + ' · F2 ' + sgn(f2) + ' · t ' + trim(ev.tmm) + ' mm · n ' + trim(ev.n), shown;
   var dkF = [['F1', 'power permukaan depan (dioptri)', lgN(f1)], ['F2', 'power permukaan belakang (dioptri)', lgN(f2)]];
   if (key === 'D') return { title: 'Power nominal', sub: sub, blocks: [{ dk: dkF }, { eq: lgChain('D', ['F1 + F2', lgN(f1) + ' + ' + lgP(f2), lgFS(ev.nom, DECP)]) }] };
-  shown = lgFS(ev.fv, DECP);
-  return { title: 'Back vertex power (F′v)', sub: sub, blocks: [
-    { dk: dkF.concat([['t_{mm}', 'tebal pusat lensa', lgMm(trim(ev.tmm))], ['n', 'indeks bias', nn]]) },
+  var dkT = dkF.concat([['t_{mm}', 'tebal pusat lensa', lgMm(trim(ev.tmm))], ['n', 'indeks bias', nn]]);
+  var tBlocks = [
     { h: 'Tebal dalam meter' },
-    { eq: lgChain('t', [lgFr('t_{mm}', 1000), lgFr(trim(ev.tmm), 1000), lgG(ev.tm) + lgTx(' m')]) },
+    { eq: lgChain('t', [lgFr('t_{mm}', 1000), lgFr(trim(ev.tmm), 1000), lgG(ev.tm) + lgTx(' m')]) }
+  ];
+  if (key === 'FV') {   // front vertex power: sama dengan back, permukaan depan dan belakang bertukar peran
+    shown = lgFS(ev.fv, DECP);
+    return { title: 'Front vertex power (Fv)', sub: sub, blocks: [{ dk: dkT }].concat(tBlocks, [
+      { h: 'Front vertex power' },
+      { eq: lgChain('Fv', [
+        'F1 + (' + lgFr('F2', '1 − (' + lgFr('t', 'n') + ') × F2') + ')',
+        lgN(f1) + ' + (' + lgFr(lgN(f2), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f2)) + ')',
+        lgN(f1) + ' + (' + lgFr(lgN(f2), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f2)) + ')',
+        lgN(f1) + ' + (' + lgFr(lgN(f2), lgG(ev.denF)) + ')',
+        lgN(f1) + ' + ' + lgP(ev.fTerm, 2, 6),
+        [lgSg(ev.fv, shown), shown]
+      ]) }
+    ]) };
+  }
+  shown = lgFS(ev.bv, DECP);
+  return { title: 'Back vertex power (F′v)', sub: sub, blocks: [{ dk: dkT }].concat(tBlocks, [
     { h: 'Back vertex power' },
     { eq: lgChain('F′v', [
       'F2 + (' + lgFr('F1', '1 − (' + lgFr('t', 'n') + ') × F1') + ')',
       lgN(f2) + ' + (' + lgFr(lgN(f1), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f1)) + ')',
       lgN(f2) + ' + (' + lgFr(lgN(f1), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f1)) + ')',
       lgN(f2) + ' + (' + lgFr(lgN(f1), lgG(ev.den)) + ')',
-      lgN(f2) + ' + ' + lgP(ev.front, 2, 6),
-      [lgSg(ev.fv, shown), shown]
+      lgN(f2) + ' + ' + lgP(ev.bTerm, 2, 6),
+      [lgSg(ev.bv, shown), shown]
     ]) }
-  ] };
+  ]) };
 }
 
 // ---- Keratometer ----
@@ -11325,9 +11351,10 @@ var RUMUS = (function () {
     I(x[0] + ' (meridian plus)', T(x[0]), '(t − CT) × ' + x[1] + '%', [hasil, t, ['CT', 'Tebal tengah meridian itu (mm)']]);
   });
 
-  G('optik', 'Back vertex power');
+  G('optik', 'Vertex power');
   I('Power nominal lensa', 'D', 'F1 + F2', [['D', 'Power nominal lensa (dioptri), tebal lensa tidak dihitung'], F1, F2]);
   I('Back vertex power', 'F′v', 'F2 + (' + F('F1', '1 − (' + F('t', 'n') + ') × F1') + ')', [['F′v', 'Back vertex power (dioptri)'], F2, F1, ['t', 'Tebal tengah lensa dalam meter, mis. 2.2 mm = 0.0022'], N]);
+  I('Front vertex power', 'Fv', 'F1 + (' + F('F2', '1 − (' + F('t', 'n') + ') × F2') + ')', [['Fv', 'Front vertex power (dioptri)'], F1, F2, ['t', 'Tebal tengah lensa dalam meter, mis. 2.2 mm = 0.0022'], N]);
 
   G('optik', 'Data precal frame');
   var PD2 = ['PD', 'PD binocular, jarak kedua pupil (mm)'], MBS = ['MBS', 'Minimum blank size, diameter blank terkecil (mm)'];
