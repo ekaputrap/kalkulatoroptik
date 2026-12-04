@@ -164,6 +164,29 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .inst-dlg { width: min(26rem, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgba(0,0,0,.3); overflow: auto; }
 .inst-dlg::backdrop { background: rgba(0,0,0,.5); }
 .inst-dlg-b { padding: 18px; display: grid; gap: 14px; }
+.top-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.pr-btn { display: inline-flex; align-items: center; gap: 6px; }
+.pr-btn svg { width: 17px; height: 17px; flex: none; }
+@media (max-width: 520px) { .pr-btn span { display: none; } .pr-btn { padding: 8px 10px; } }
+.pr-dlg { width: min(54rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgba(0,0,0,.3); overflow: auto; }
+.pr-dlg::backdrop { background: rgba(0,0,0,.5); }
+.pr-b { padding: 18px; display: grid; gap: 14px; }
+.pr-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pr-hd h2 { font-size: 1.1rem; line-height: 1.25; }
+.pr-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 0; }
+.pr-x svg { width: 18px; height: 18px; }
+.pr-tgl { grid-column: 1 / -1; }
+.pr-tg { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.9fr) minmax(0, 1.1fr); gap: 6px; max-width: 24rem; }
+.pr-tg input[type="text"], .pr-tg select { padding: 0 9px; }
+.pr-dlg .msg { margin-top: 0; }
+.pr-prev { overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 8px; cursor: zoom-in; }
+.pr-prev.zoom { cursor: zoom-out; }
+.pr-prev:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pr-prev svg { display: block; width: 100%; height: auto; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.pr-prev.zoom svg { min-width: 842px; }
+.pr-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pr-act .alt { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); }
+@media (max-width: 420px) { .pr-act { grid-template-columns: 1fr; } }
 .inst-dlg h2 { font-size: 1.1rem; }
 .inst-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: ist; }
 .inst-steps li { counter-increment: ist; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; font-size: .95rem; line-height: 1.45; }
@@ -294,7 +317,17 @@ input:disabled, select:disabled { opacity: .62; }
 .r .l { min-width: 0; }
 .r .l small { display: block; color: var(--ink-2); font-size: .76rem; line-height: 1.3; font-family: var(--f-num); }
 .v { text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; font-size: .98rem; }
-.v.s { grid-column: 2 / -1; }
+/* tabel dua kolom (meridian 180° / 90°, OD / OS, H / V): dua nilai dipisah tanda "/" (elemen .sl di kolom selebar 0 tepat di sumbu tengah, bukan bagian dari sel angka,
+   jadi tidak ikut dilipat efek Transposisi). Nilai pertama rata kanan dan nilai kedua rata kiri, keduanya menempel ke "/" dengan jarak sama (margin, bukan padding,
+   supaya kotak sel dan salinan angka lama di efek flip tetap pas).
+   Nilai yang berlaku untuk kedua kolom (BC, F1, t, ...) satu sel gabungan di tengah, tepat di atas "/", supaya tidak terbaca milik satu kolom saja */
+.v.s { grid-column: 2 / -1; text-align: center; }
+.tbl[style*="--cols:2"] .r { grid-template-columns: minmax(0, 1fr) minmax(calc(5.2rem + 7px), max-content) 0 minmax(calc(5.2rem + 7px), max-content); column-gap: 0; }   /* kolom 3 = sumbu "/" */
+.tbl[style*="--cols:2"] .r > :first-child { padding-right: 14px; }
+.tbl[style*="--cols:2"] .r > :nth-child(2):not(.s) { margin-right: calc(.6em + 7px); }
+.tbl[style*="--cols:2"] .r > .sl + .v { margin-left: calc(.6em + 7px); text-align: left; }
+.sl { justify-self: center; color: var(--ink-2); font-family: var(--f-num); font-size: .98rem; font-weight: 400; white-space: nowrap; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.r.hd .sl { font-size: .78rem; }
 .r.hd { border-top: 0; padding: 12px 0 2px; }
 .r.hd .v { color: var(--ink-2); font-size: .78rem; font-weight: 700; }
 .r.hd .v small { display: block; font-size: .72rem; font-weight: 500; }
@@ -937,6 +970,7 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
   .a-enter > .top .back { animation: a-pop-s .5s cubic-bezier(.3,1.4,.5,1) .06s backwards; }
   .a-enter > .top .brand > div { animation: a-rise .5s cubic-bezier(.2,.7,.2,1) .1s backwards; }
   .a-enter > .top > .ghost { animation: a-pop-s .5s cubic-bezier(.3,1.4,.5,1) .2s backwards; }
+  .a-enter > .top > .top-acts { animation: a-pop-s .5s cubic-bezier(.3,1.4,.5,1) .2s backwards; }
   /* kartu muncul saat masuk layar (kelas a-sr dan a-sr-in dipasang skrip; hanya berlaku bila animasi nyala) */
   html[data-anim="on"] .a-sr:not(.a-sr-in) { opacity: 0; transform: translateY(18px); }
   html[data-anim="on"] .a-sr { transition: opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
@@ -1773,7 +1807,13 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         <h1 id="kartu-h" tabindex="-1" data-t="kartu.kartu_kerja_surfacing"></h1>
       </div>
     </div>
-    <button type="button" class="ghost" id="reset" data-t="js.atur_ulang"></button>
+    <div class="top-acts">
+      <button type="button" class="ghost pr-btn" id="pr-open" data-t-aria-label="cetak.cetak_kartu_kerja" data-t-title="cetak.cetak_kartu_kerja">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+        <span data-t="cetak.cetak"></span>
+      </button>
+      <button type="button" class="ghost" id="reset" data-t="js.atur_ulang"></button>
+    </div>
   </header>
 
   <div class="note" id="sample" hidden data-t="kartu.isian_di_bawah_adalah"></div>
@@ -1827,7 +1867,6 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
             </div>
           </div>
         </div>
-        <p class="live dim" id="pre-live" aria-live="polite"></p>
       </section>
 
       <button type="button" class="primary go" id="go" data-t="kartu.lihat_hasil"></button>
@@ -1843,6 +1882,39 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
   </div>
 
   <!-- Halaman data precal -->
+  <dialog class="pr-dlg" id="pr-dlg" aria-labelledby="pr-t">
+    <div class="pr-b">
+      <div class="pr-hd">
+        <h2 id="pr-t" data-t="cetak.cetak_kartu_kerja"></h2>
+        <button type="button" class="pr-x" id="pr-close" data-t-aria-label="cetak.tutup" data-t-title="cetak.tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="pr-nama" data-t="cetak.nama_cust"></label><input type="text" id="pr-nama" maxlength="60" autocomplete="off" autocapitalize="words"></div>
+        <div class="f"><label for="pr-lok" data-t="cetak.lokasi_magang"></label><input type="text" id="pr-lok" maxlength="60" autocomplete="off"></div>
+        <div class="f pr-tgl"><label for="pr-tg-d" id="pr-tg-l" data-t="cetak.tanggal"></label>
+          <div class="pr-tg" role="group" aria-labelledby="pr-tg-l">
+            <input type="text" id="pr-tg-d" inputmode="numeric" maxlength="2" autocomplete="off" data-t-placeholder="cetak.tgl_hari" data-t-aria-label="cetak.tgl_hari_aria">
+            <select id="pr-tg-m" data-t-aria-label="cetak.tgl_bulan"></select>
+            <input type="text" id="pr-tg-y" inputmode="numeric" maxlength="4" autocomplete="off" data-t-placeholder="cetak.tgl_tahun" data-t-aria-label="cetak.tgl_tahun">
+          </div>
+        </div>
+      </div>
+      <div class="msg warn" id="pr-warn" hidden></div>
+      <div class="seg" role="radiogroup" data-t-aria-label="cetak.pratinjau">
+        <label><input type="radio" name="prpg" id="pr-pg1" value="1" checked><span data-t="cetak.halaman_1"></span></label>
+        <label><input type="radio" name="prpg" id="pr-pg2" value="2"><span data-t="cetak.halaman_2"></span></label>
+      </div>
+      <div class="pr-prev nosg" id="pr-prev" role="button" tabindex="0" aria-pressed="false" data-t-aria-label="cetak.perbesar"></div>
+      <div class="msg info" id="pr-msg" role="status" hidden></div>
+      <div class="pr-act">
+        <button type="button" class="primary" id="pr-pdf" data-t="cetak.unduh_pdf"></button>
+        <button type="button" class="primary alt" id="pr-doc" data-t="cetak.unduh_word"></button>
+      </div>
+    </div>
+  </dialog>
+
   <div id="v-mbs" hidden>
     <header class="top">
       <div class="brand">
@@ -2843,6 +2915,29 @@ var TEKS = {
   "kartu.kembali_ke_beranda": "Kembali ke beranda",
   "kartu.kartu_kerja_surfacing": "Kartu Kerja Surfacing",
   "kartu.isian_di_bawah_adalah": "Ini contoh isian. Ubah angkanya atau ketuk Atur ulang untuk mulai dari awal.",
+  "cetak.cetak": "Cetak",
+  "cetak.cetak_kartu_kerja": "Cetak Kartu Kerja",
+  "cetak.tutup": "Tutup",
+  "cetak.nama_cust": "Nama Cust",
+  "cetak.tanggal": "Tanggal",
+  "cetak.tgl_hari": "Tgl",
+  "cetak.tgl_hari_aria": "Tanggal (hari)",
+  "cetak.tgl_bulan": "Bulan",
+  "cetak.tgl_tahun": "Tahun",
+  "cetak.lokasi_magang": "Lokasi Magang",
+  "cetak.pratinjau": "Pratinjau halaman",
+  "cetak.perbesar": "Perbesar pratinjau",
+  "cetak.halaman_1": "Halaman 1",
+  "cetak.halaman_2": "Halaman 2",
+  "cetak.unduh_pdf": "Unduh PDF",
+  "cetak.unduh_word": "Unduh Word",
+  "cetak.pdf_diunduh": "PDF diunduh:",
+  "cetak.word_diunduh": "File Word diunduh:",
+  "cetak.gagal": "File gagal dibuat. Coba lagi.",
+  "cetak.baris_kosong": "Baris berikut belum bisa dihitung, jadi dicetak kosong:",
+  "cetak.resep_belum_diisi": "resep belum diisi",
+  "cetak.precal_belum_lengkap": "data precal belum lengkap",
+  "cetak.isian_tidak_valid": "ada isian yang belum valid",
   "kartu.input": "Input",
   "kartu.data_precal": "Data precal",
   "kartu.a": "A",
@@ -3157,8 +3252,6 @@ var TEKS = {
   "js.isi_a_dbl_dan_2": "Isi A, DBL, dan PD di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
   "js.isi_a_b_dbl_dan": "Isi A, B, DBL, dan PD OD atau PD OS di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
   "js.isi_a_b_dbl_dan_2": "Isi A, B, DBL, dan PD di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_b_dbl_dan_3": "Isi A, B, DBL, dan PD OD atau PD OS untuk melihat ED, DEC, MBS, dan Ø.",
-  "js.isi_a_b_dbl_dan_4": "Isi A, B, DBL, dan PD untuk melihat ED, DEC, MBS, dan Ø.",
   "js.lengkapi_data_precal_a_b": "Lengkapi data precal (A, B, DBL,",
   "js.ed_sama_dengan_a": "ED sama dengan A",
   "js.ed_sama_dengan_a_2": "ED sama dengan A ditambah 2",
@@ -3374,12 +3467,6 @@ var TEKS = {
   "js.pindah_ke_baris_yang_2": "Pindah ke baris yang lebih kecil",
   "js.acak": "Acak",
   "js.chart_memenuhi_layar": "Chart memenuhi layar",
-  "js.dec_3": "·  DEC",
-  "js.mbs_2": "·  MBS",
-  "js.melebihi": "(melebihi",
-  "js.isi_pd_2": "·  isi PD",
-  "js.isi_a_dbl_dan_3": "Isi A, DBL, dan PD OD atau PD OS untuk melihat ED, DEC, MBS, dan Ø.",
-  "js.isi_a_dbl_dan_4": "Isi A, DBL, dan PD untuk melihat ED, DEC, MBS, dan Ø.",
   "js.pd": "PD",
   "js.monocular": "Monocular",
   "js.binocular": "Binocular",
@@ -4344,8 +4431,8 @@ function preHTML(pre, o) {
     var cell = function (fn) { return eyes.map(function (k) { return pre[k] ? fn(pre[k]) : '–'; }); };
     var overEyes = eyes.filter(function (k) { return pre[k] && pre[k].dia > DIA_MAX; });
     var t = '<section class="card"><div class="eye-h"><h2>' + title + '</h2></div><div class="tbl" style="--cols:2">' +
-      '<div class="r hd"><span></span>' + eyes.map(function (k) { return '<span class="v"><span class="chip ' + k + '">' + k.toUpperCase() + '</span></span>'; }).join('') + '</div>' +
-      row('ED', [mm(pre.ED), mm(pre.ED)], 2, { fx: pc + ':ED' }) +
+      '<div class="r hd"><span></span>' + eyes.map(function (k) { return '<span class="v"><span class="chip ' + k + '">' + k.toUpperCase() + '</span></span>'; }).join(sepSl()) + '</div>' +
+      row('ED', [mm(pre.ED)], 2, { fx: pc + ':ED' }) +
       row('PD', cell(function (e) { return mm(e.PD); }), 2) +
       row(_T('js.dec'), cell(function (e) { return mm(e.DEC); }), 2, { fx: pc + ':DEC' }) +
       row(_T('js.mbs'), cell(function (e) { return mm(e.MBS); }), 2, { fx: pc + ':MBS' }) +
@@ -4363,11 +4450,12 @@ function preHTML(pre, o) {
     lgTile(_T('js.diameter_2'), pre.dia, pc + ':dia', { main: true, cls: over ? 'over' : '' }) + '</div>' +
     (over ? ('<div class="msg bad">' + _T('js.diameter_2') + ' ') + pre.dia + ' mm melebihi ' + DIA_MAX + (' ' + _T('js.mm_di_luar_ukuran') + ' ') + (o.what || 'data precal') + '.</div>' : '') + '</section>';
 }
+function sepSl() { return '<span class="sl" aria-hidden="true">/</span>'; }   // pemisah dua nilai meridian
 function row(label, vals, cols, o) {
   o = o || {};
   var h = '<div class="r' + (o.key ? ' key' : '') + (o.fx ? ' lng' : '') + '"' + (o.fx ? lgAttr(o.fx, label) : '') + '><span class="l">' + label + (o.fx ? LG_FX : '') + (o.note ? '<small>' + o.note + '</small>' : '') + '</span>';
   if (vals.length === 1 && cols === 2) h += '<span class="v s">' + vals[0] + '</span>';
-  else h += vals.map(function (v) { return '<span class="v">' + v + '</span>'; }).join('');
+  else h += vals.map(function (v) { return '<span class="v">' + v + '</span>'; }).join(cols === 2 ? sepSl() : '');
   return h + '</div>';
 }
 function eyeHTML(k, ev) {
@@ -4389,7 +4477,7 @@ function eyeHTML(k, ev) {
     t += '<div class="tbl" style="--cols:' + cols + '">';
     if (two) t += '<div class="r hd"><span></span>' + [ev.ax, ax2].map(function (a, i) {
       return '<span class="v">' + a + '°' + (mixed ? '<small>' + r.kinds[i] + '</small>' : '') + '</span>';
-    }).join('') + '</div>';
+    }).join(sepSl()) + '</div>';
     t += ('<div class="g">' + _T('js.base_curve_dan_tools') + '</div>');
     t += row(_T('js.base_curve_bc'), [sgn(r.BC)], cols, { fx: k + ':BC' });
     t += row('F1', [sgn(r.F1)], cols, { fx: k + ':F1' });
@@ -4560,7 +4648,7 @@ function ftHTML(ev) {
     var t = '<div class="spec">' + trSpec(spec, ev, 'ft') + '</div>' + '<div class="tbl" style="--cols:' + cols + '">';
     if (ev.two) t += '<div class="r hd"><span></span>' + axes.map(function (a, i) {
       return '<span class="v">' + a + '°' + (mixed ? '<small>' + ev.kinds[i] + '</small>' : '') + '</span>';
-    }).join('') + '</div>';
+    }).join(sepSl()) + '</div>';
     t += row(_T('js.base_curve_bc'), [sgn(ev.BC)], cols, { fx: 'ft:BC' });
     t += row('F1', [sgn(ev.F1)], cols, { fx: 'ft:F1' });
     t += row('F2', ev.F2.map(function (x) { return sgn(x); }), cols, { fx: 'ft:F2' });
@@ -4654,7 +4742,7 @@ function radHTML(ev) {
     var t = '<div class="spec">' + trSpec(spec, ev, 'rad') + '<br><span>' + mname + (ev.m.id === 'custom' ? ' · n ' + nn : '') + '</span></div>' + '<div class="tbl" style="--cols:' + cols + '">';
     if (ev.two) t += '<div class="r hd"><span></span>' + axes.map(function (a, i) {
       return '<span class="v">' + a + '°' + (mixed ? '<small>' + ev.kinds[i] + '</small>' : '') + '</span>';
-    }).join('') + '</div>';
+    }).join(sepSl()) + '</div>';
     t += row(_T('js.base_curve_bc'), [sgn(ev.BC)], cols, { fx: 'rad:BC' });
     t += row('F1', [sgn(ev.F1)], cols, { fx: 'rad:F1' });
     t += row('F2', ev.F2.map(function (x) { return sgn(x); }), cols, { fx: 'rad:F2' });
@@ -4744,7 +4832,7 @@ function etHTML(ev) {
     t += '<div class="tbl" style="--cols:' + cols + '">';
     if (ev.two) t += '<div class="r hd"><span></span>' + axes.map(function (a, i) {
       return '<span class="v">' + a + '°' + (mixed ? '<small>' + ev.kinds[i] + '</small>' : '') + '</span>';
-    }).join('') + '</div>';
+    }).join(sepSl()) + '</div>';
     t += row(_T('js.sagita'), ev.sag.map(fD), cols, { fx: 'et:SAG' });
     t += row('ET', ev.ET.map(fD), cols, { fx: 'et:ET' });
     t += row('CT', ev.CT.map(fD), cols, { fx: 'et:CT' });
@@ -4870,7 +4958,7 @@ function krHTML(ev) {
       : (ev.kind === 'wtr' ? _T('js.with_the_rule_meridian') : _T('js.against_the_rule_meridian')) + (' ' + _T('js.bentuk_minus_cylinder') + ' ') + 'C ' + sgn(-ev.diff) + ' X ' + cyl + '.';
     body = ('<div class="spec"><b>' + _T('js.k') + ' ') + f2(ev.Kh) + ' @ 180 / ' + f2(ev.Kv) + (' @ 90</b><br><span>' + _T('js.indeks_keratometri') + ' ') + KR_N + '</span></div>' +
       '<div class="tbl" style="--cols:2">' +
-        ('<div class="r hd"><span></span><span class="v"><span class="chip hv">' + _T('js.h') + '</span></span><span class="v"><span class="chip hv">' + _T('js.v') + '</span></span></div>') +
+        ('<div class="r hd"><span></span><span class="v"><span class="chip hv">' + _T('js.h') + '</span></span>' + sepSl() + '<span class="v"><span class="chip hv">' + _T('js.v') + '</span></span></div>') +
         row(_T('js.keratometer_mm'), [f2(ev.rh), f2(ev.rv)], 2) +
         row(_T('js.keratometri_d'), [f2(ev.Kh), f2(ev.Kv)], 2, { fx: 'kr:K' }) +
         row(_T('js.astigmat_kornea_d'), [f2(ev.diff)], 2, { note: kt, fx: 'kr:AST' }) +
@@ -6637,18 +6725,6 @@ document.addEventListener('keydown', function (e) {
 });
 
 
-function setLive(el, pre, mono, pyth) {
-  if (pre && pre.mono) {
-    var over = ['od', 'os'].some(function (k) { return pre[k] && pre[k].dia > DIA_MAX; });
-    el.className = 'live' + (over ? ' over' : '');
-    el.innerHTML = L('ED ' + mm(pre.ED) + ['od', 'os'].map(function (k) {
-      var e = pre[k], nm = k.toUpperCase();
-      return '<br>' + nm + (e ? ('  ' + _T('js.dec_3') + ' ') + mm(e.DEC) + ('  ' + _T('js.mbs_2') + ' ') + mm(e.MBS) + '  ·  Ø ' + e.dia + ' mm' + (e.dia > DIA_MAX ? (' ' + _T('js.melebihi') + ' ') + DIA_MAX + ')' : '') : ('  ' + _T('js.isi_pd_2') + ' ') + nm);
-    }).join(''));
-  }
-  else if (pre) { el.className = 'live' + (pre.dia > DIA_MAX ? ' over' : ''); el.textContent = Lx('ED ' + mm(pre.ED) + ('  ' + _T('js.dec_3') + ' ') + mm(pre.DEC) + ('  ' + _T('js.mbs_2') + ' ') + mm(pre.MBS) + '  ·  Ø ' + pre.dia + ' mm' + (pre.dia > DIA_MAX ? (' ' + _T('js.melebihi') + ' ') + DIA_MAX + ')' : '')); }
-  else { el.className = 'live dim'; el.textContent = pyth ? (mono ? _T('js.isi_a_b_dbl_dan_3') : _T('js.isi_a_b_dbl_dan_4')) : (mono ? _T('js.isi_a_dbl_dan_3') : _T('js.isi_a_dbl_dan_4')); }
-}
 // Tombol PD binocular / monocular (satu tombol di tiap kartu precal). k = kunci S: pre (kartu kerja) atau mbs (Data Precal)
 // Tulisan tombol = mode yang aktif, berganti tiap diketuk. Monocular terisi warna (kelas on), binocular polos
 var PD_SW = {
@@ -7614,8 +7690,6 @@ function update() {
   var okCount = (ev.od.state === 'ok' ? 1 : 0) + (ev.os.state === 'ok' ? 1 : 0);
   var badge = $('#badge'); badge.hidden = okCount === 0; badge.textContent = okCount;
 
-  setLive($('#pre-live'), pre, S.pre.mono, S.pre.ed === 'pyth');
-
   // Halaman Data Precal
   var mpre = evalPre(S.mbs);
   setHTML($('#mbs-out'), L(preHTML(mpre, { title: _T('js.hasil'), hint: S.mbs.ed === 'pyth' ? (S.mbs.mono ? _T('js.isi_a_b_dbl_dan_5') : _T('js.isi_a_b_dbl_dan_6')) : (S.mbs.mono ? _T('js.isi_a_dbl_dan_5') : _T('js.isi_a_dbl_dan_6')), what: 'data frame', ctx: 'mbs' })));
@@ -7923,7 +7997,7 @@ document.addEventListener('keydown', function (e) {
 
 bindReset('#reset', function () {
   var keepMbs = S.mbs, keepSag = S.sag, keepBc = S.bc, keepFt = S.ft, keepRad = S.rad, keepBvp = S.bvp, keepEt = S.et, keepCalc = S.calc, keepKr = S.kr, keepBg = S.bg, keepSn = S.sn, keepLk = S.lk;   // Atur ulang di kartu kerja tidak menghapus isian halaman lain
-  S = blank(); S.mbs = keepMbs; S.sag = keepSag; S.bc = keepBc; S.ft = keepFt; S.rad = keepRad; S.bvp = keepBvp; S.et = keepEt; S.calc = keepCalc; S.kr = keepKr; S.bg = keepBg; S.sn = keepSn; S.lk = keepLk; hydrate(); save(); update(); setTab('input');
+  S = blank(); S.mbs = keepMbs; S.sag = keepSag; S.bc = keepBc; S.ft = keepFt; S.rad = keepRad; S.bvp = keepBvp; S.et = keepEt; S.calc = keepCalc; S.kr = keepKr; S.bg = keepBg; S.sn = keepSn; S.lk = keepLk; prResetFields(); hydrate(); save(); update(); setTab('input');
 });
 bindReset('#mbs-reset', function () {
   S.mbs = blank().mbs; hydrate(); save(); update();
@@ -7946,6 +8020,539 @@ bindReset('#et-reset', function () {
 bindReset('#bc-reset', function () {
   S.bc = blank().bc; hydrate(); save(); update();
 });
+
+/* ---------- Cetak Kartu Kerja: tata letak, PDF, dan Word ---------- */
+// Semua dibuat di perangkat, tanpa internet dan tanpa pustaka luar.
+// Satu data kartu (card) dipakai untuk tiga keluaran: pratinjau SVG, PDF, dan Word, jadi isinya selalu sama.
+// Ukuran halaman PDF dan Word dalam pt: A4 landscape (297 × 210 mm). Isi dibagi dua halaman: Lembar 3 (terisi) dan Lembar 4 (kosong).
+// Tabel utama, tabel lensa, dan tabel inspeksi diskalakan selebar area cetak A4. Tabel Data Precal tetap seukuran file Word asli.
+var PRX = (function () {
+  var PW = 842, PH = 595, MX = 28, CW = 786;
+  var LOGO = { w: 235, h: 228, b64: '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCADkAOsDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAYEBQIDBwEI/8QAURAAAQMCBQEFBQMHCAYHCQAAAQIDBAURAAYSITFBBxMiUWEUMnGBkRVCUhcjU2KhsdEWJTNygpSywSSSotLh8DU2Q1VjwsMmN1ZzdHWl4vH/xAAbAQACAwEBAQAAAAAAAAAAAAAABQIDBAYBB//EADkRAAEDAgMECQMDAgcBAAAAAAEAAgMEESExQRITUXEFImGBkaHB0fBSseEUMkIjcjNTYoKSsvHC/9oADAMBAAIRAxEAPwD6RwYMGBCMGDBgQjBgwYEIwYMGBCMGDBgQjBgwYEIxitaUJKlEADzxGnVGPT2FvSHEtoQCpRUbADzJ6D1xxPOvay/UVLh0NammCCFSSClR/qeW3U777Wtcrait2XbqEbT/ACHP2VE9RHTt2pCui1ntJolGrLNPfkgOKPj2JDdxsVEe7f67gmw3w0Q5zE+Oh5hxK0LSFApNwQRcEHHyKSVKJUSSTck8nDNlPPdUys8lCFqkwt7x1Ktp63Sem/yNzt1GVpqoTvNrb4jLw/KVQ9MNe+0gsND7r6dx7hcyxnKmZmhB2I+kqAGtB2UgngKHQ8+htsThiwzp6mOobdh5jUc07BBFxkvcGDBjSvUYMGDAhGDBgwIRgwYMCEYMGDAhGDBgwIRgwYMCEYMGDAhGDBgwIRgwYMCEYMGNTryGUFa1BI9cQe9rGlzjYIWwkDfCxmvPFMyvD1yHbuL2bQjxKWfQf58fuwo557WGIHe0+jlMiWPCpfLbfncjk+nHmdrY5jRadKzjmOQ5UJTyylpUp9aU6nFoTbwoHnuABwP2YRVFc6Vpc07LBrqeXul89aGu3UPWd5BTKtXcw9olWEVhlamwStMZs+FI/EtR56C5sPIC+KbMVDdy7VzT3nA64ltC1KCSlJJTc2vyAbi/p0xd1qiPU1DVRy7FrkVjuv8ASA8yptTek3Ciocg6QryFuegYHm43aRk9MsrYi1mmgJeddVpSU8kqI4Sd1cbEEcXJVisEDmPZ/hHA8QeJSl1O6cObIf6mY4Edi5hgxskMiPKdZDrbobWUd42bpVY2uD5Y146MEEXSMgg2UqnVOZSZiZUCS5HeTtqQeR5EdRtwcdtyP2qxauUQakExJhISgXOlwn8JPBv0PmLE4S4+XsvZbyYxWK8wZ8uYgLYYDikjcXCRa3QjUTe3TpeoqVFptTyi5mSjxnICIz3cyIi3O8SPdspCjv8AeFwfM+W6D9ZHNJtxgtsbbWhPDtCf04noxmDhct7F9KtOoeQFoVqBxsx8+5K7U5tFcbh1Va5MQm3fqJU42PX8Q/aN+dhjuNJrUKswm5MN9DrbgulSTcH/AJOHsFbdwinGy7yPL2TunqY6hu1Ge5WODBgwzWhGDBgwIRgwYMCEYMGDAhGDBgwIRgwYMCEYMGDAhGDBgwIXmDHilJQkkmwHU4SM59pFOy013KD7RLV7rLahqG3Kj90cb8+QOMlRVsgwOJOQGZUXuaxpc82CZKzX4FChOSpj6Gm2xclR4/ifQbnHCc6dps/MSnYkEriwFDSq+zjo6g+Q6WHPU72wtV/MdTzLNEmov69N9DaRZDd/If584ZJfZrJeoEOqUd72oPR0OrYcsldykE6TweTseLdcIqidrXNdWutfIaDnxKRzVc1WHMpRgM+JVjQez37Nbjz6zD9udXIbbEVCwUNAqAK3D96x+6LjbfYm1LXaxX6Lnh+rBEiOlLimY/etKS0tlKtkAG3htY7dTfnG/s5r0ui5iNGeYeU1Lc0KasQplwbatP8Ai9Bf7tsMuYc9nLrkuG1NZq8pThCUFrSmMOqVqBss9LCx2NzhI91S2rMb2iQEYZ2sfECysa2A0wc1xYQceN/uvWM0VJpuHXqlWqaikuMFaobCPzrqrWKUpVckhRA9622+2Ob0pqs1dKqNTA8408rvlR0Ksjb7xubAcbn09MTYFEl19x+tVaUmDAUpTjs11Ng4rqEJHvG4PH79se1PM7aYBpVAYVTqcU6XVEjv5Pq4odP1Rtuemw301O2ElkABcc8MB7n5gsU8xlAfKSAMuJ9gphjZSoaxT56natIdTZ+VFXZEY2/7P8Zva5O3pynFVWstP0phqbHeTPpkgXalsg6fgofcV6H/ACNqXFpRMwzqC84qOUOMPJKHozw1NOptwpP/AD9CcMf080PXY7aOoOvLgsW+ik6r22GhGnumJUyDnKiUinyqmxS5lMQWiZAs26jwjUFX2ICRseb4m5jq1DomSP5MUmQie88UqefatpvcKKiobEmwAFzYDc7b0z9AgZhjOTcsakPNN94/THFFTiPMtn76f2/MgYVighzQrwEGx1C1vjjDDRxTOHWIa032eBzWuSpkjaeqCXC21xCscvUj7drsem993Jf1AL0arEJJ4+WLmNNzH2c1nQpKkNlR/NqJLL42upJ8+NxuNgeow25chUrIFE+1qjNYlPTnEspdjfnEBF+Em1yNion0A5teuzLPo8PITlNFZTWp0yR7QhxIB7tRUFKNrnuxa4tzdR8zbO6vdUVO7a3ajJAy11N9LK9lIIId4XWeMc/Ad66Xk7tCpuZ44QHO6lJSFOMr95Hn8R6jzF7cYcQbi44x8jwWZ6EO1GEl5CYdlLfbJT3dzpG/mSf+d8dXyT2uJWUQa8pDK9gmRwhfTxfhPW/HPGHkdS+lOy47bB4jnx+620nSIlAbNgT4FdjwY0sSG5CAptVxjbhzHI2Rocw3BTVe4MGDFiEYMGDAhGDBgwIRgwYMCEYMGA4EIxGlzWILCnX3EoSkFRJNthziozLm6m5agKflvpBAOlAN1LI6JHU8fDrbHC8w5wree6mmnxUOBh5QS3FQd1kb3Uf2/hFvS+FE9cXXZT6Zu0HuVlqKplPgcXHIJpzv2tqcU5AoK7kK0qlbFProHX4nbba974U6Vk+TNgPZgr6pTVPCC8ooGuQ/f7wB4HUqPTfg3FnEyrBy5LpcaswV1OoVRZaDIUUssJPhJKgPEoA9OOegJ05fr0jKea5VHrCnV09xXcLbdX3gbHCFbgXTpsOBdJBtsBjnZKgvY40pu7Mk5uGtuHglbg58rXVeRwtoDpdQM75bptEapk2lPPOxai2XEhzoAEkEbA7hXBwwUCtVRjsuTIpvcNu0+Qtpx19W3d/0m1+pKkotvz8xc5lzG5lt19iqog1WDJUCzGUQH0pIJ8SdOkoChYHn42xzxJq2c6n7HAjpYiBetMdq6I8YWtqPQbAknqSbDe2KIN5WUzRUjqtN9o43HljovZtilnJgOJFrD7qyzVnQ16Y2xS4bYeBShMxDNpDp8kcqQkkna5P1IxHYolPyw0zOzIkvylgqZpSDZR8lOq+6PTn6EY9XVablNvuKEUTqqCpLtSWi6EdNLST9NXXfkHZUddcfeW684pxxwlSlqN1KJ5JPXDSmprsDIhss8z7BL557OL5Os/yHup9Yrs2uPtrlLSltlOhlhtOltlP4Up6dPoPLFdiTCp02orUiDDflKSLqDLZXp+NuMXv8gK4yQqcmJTmiP6WVKQlPw2JON++p6YbFwOxY91POdqxKWcGGf+RJt/1ly7/fv/1xgvIVfLa3YsdmewkXDsZ9C0q+Avc/TB+up9XW5oNHN9KX2H3Yr6H47q2nUG6VoUUqSfQjDSalTM3oUisrbp1Y0hLc8DS0+RtZ0Dg/rD9wAKxLhSoD3czIz0Zy19DqCg2+Bxpx7LCyez2mxGRCI5Xw9VwuOBVtVI9ay+HqHNU6wytYdLWq7bhHCgev/AX3TtU4YaVmcIgGk1thVRpaiNIKvzsf9ZtR4/q8dNrm+NZy0qFHNVpUhNSo+uyZCR4mz+FxPQ/KxuOLgYpinMJ3cwsTrofyrHxb0bcRuOGo/CvOzlVcqcwU9qXajxrqkNOIStCkq+5Yj71j8Nz8deZMv0KVBqFbokxMaPHkFlbLifzbi7A/miL3BvsOOuwxtdz1GkZFmwIsaNSJzigFNx2bIfSrZWm3umw31X2452RQ4sNFvWruyQopvtfzt8zhfBTTy1D5z1MbW4jUnjdbZp4Y4Ww/vwz4HSybsndolRyu62w6VSoAULtk+NsddBP7jtt0uTjvWXsz0/MUBEqE+lxKtj0srqCDuD6euODZUycxW8vVCbPUYLSCCxMUrwi19Q09U8b35G3XFHCqc7K9cW5T5iFLZWUKU0rU08B/iSf+ItjXFKN88UhxbmND7H4VfT1ctKxpnxYcuIX1eDj3HO8kdp8LMCG4cv8A0efp3bJ2XbkpPXztzzza+OhIWlaQpJBB6jDqnq2T9XJwzBzT5j2yN22G4WWDBgxtU0YMGDAhGPMHTECqVeJSYi5Ep9tpCBcqWrSB8T0xTNMyFu3IbBCmuOJaQVLUABjm+d+1OJRdcKnaZUzcEBXhbPHiI63+6N9tyMJmdO1WZV3Fw6MtyNGCiC+NluD9UfdHrzxxxispHZ05LLLVTqbVLlyU62Iqka3VJ8yLi3w554scc9V120Nqc7DOGp58AlctY+QmOkFzx0UGFS67nqoOVCW84thoWelLRdLaRuUpSkbmx91PU9L3xurFNoisppqVFizkBiUYxkuKCu9GlJusX8PvbWHTfcjEmFXqlkTNn2ZLkuSoMT8yplJsChXjCkjjV4r/AOzfDTmWIUdw+mrRYGVH2bONttJN9RCrIRpN1KsCFcp8R+KmapkjnYAOocW2vYjUc1kjhY+JxP7xg6+YPHkouQ8wSK/QpOXXZLkaYwwe4lI3UEcfVNwOhsehF8IFbL0WrNgVr7SdYQkCQ24o92ofdSo9AeCNuvpiXW687WMxzHqM1KipqADa2G1XL3TdKfPy33J3N8TBS6ZlFBcrSW6hV7JU1T0qu21fe7pHP9UftCrjTTxNpZDIBi/+Gt9ceCzzSGoYIycG/wAuzRaINBfqTK69mCY5EpxWNT7pKnpB/C2DydrX4HrY401jM3tMM0qkx/s6kJXqDKT43T+JxXU+nA25sDivrFanV6oLmT3i4tWyUjZKB+FI6D/k748o1Hl1ypNwoaNS1bqUdktp6qUegH/Dk4YNgDRvqk5aaD3KxmUk7uDXXUrXTqZNq0xMWBGckPKF9KRwPMngDfk4YlR8u5XNpZRX6og7tNrKYzR2IurlZ9OOQceuzjo/kvlNtbqZCtEiSkWcmHr/AFWxvt5Xvyb5Oro+THCyy2zWa0i2p1YvGjK6pSPvq9TxtwQRjNLM+Y2xAOTRgT2k6BXxxMiF8L6k5cgNSpLb+c6/ES4wfsilIAIU2REjtpI5B5Un684rTlygx7on5ujJkDdSY0ZchHyWLA4z+zMyZuR9p1KWGoaeJU53umU3sPCPUgDwi18YCBk6CSmXWKhUlHj2GOGwg9blz3vliltmnZa6x4MF/Em/orHXd1iL9rjbwC8+zsoH82K7OSr9IqJdH0vfGbeXKQ84k0nN8QyEHV/pTS4gHqFG++MArI2qxRX9PnqZv9LY9+ycqVJVqfXJFPcI0paqLIIUrzLiPClPxxMlzcS545gEeQUQAcg08iQfurKRPzhl6NprEUVSmqOr/S0iS0rcWOvcjpYE9eMQU0qhZlSTRXDSqjbanyXNTbp2ADbh6nyPJPQC+Dus0ZH0SWHiYDhuHWV97GeBtuRxuNrmx8sZph0jN7azT226TWgkH2XUEx5J693f3Ffq8cepFY6g3jSB/qbl/uapnrdRw7nZ9xSxMhyKfLciy2VsPtGykLFiMSqNXJ9Cl+0Qnim9u8aVu26PwqT1G5+u1sXzM9NfV9iZmuxPaHdRp7gs42ro275pv1O4PxJwsz4MmmT3oUtpTT7KtKkq/Yfgeb4aRStqAYZhj5EcQsEkZhIkiOHmOwpkcpNNzW2qTQQmHUyolylrWAlfUlo7DzOnpvwAL0lLYpyKsY9d9rjsAltZaSAttd7eIEcDe45xAadcZeQ60tTbiFBSVpNikjgg9MNbFYpuaWmoWYT7LPB0t1VCRvtsl0dR+t8ONyaZGS07S0ElnmPf7qxjo5nBxADvI+ysO0KtNtxYNCpIDVJSyl1JaWCl4XNuCTYEHncq3PAOF3KmWXc01ZUNEhMZDbZcW4U6rC4FgNrm58x1xFrFCn0N9LcxoaHQS082rU28nzSrqOPXcYf8oMISugzsuMIfKW1R6sC4lK06iDqIJ4B1EEC5CbYxSPbQ0VqY3Jv1u3PHtP3WtjTVVV5xgNOzsSdW8tppdNi1anVFFQp76y2HkoLSkOC/hKSb9Dv6fC7fkntYkU0ohVxanWAAEyQCpQ/r+e3Ub7b3vhXzzVUy8wSocOV3tMZeLjSEG6AtQHeEHr4tXpubc40UHKM7MdKmSoCkqdirSkNKGkLBBvZR2uLDb154voYQaZs1S6x0ORF8r+uii2R8VSW0oyzGhtmvpqBUY1RjoejuocQsagUqBBHmCORiXj5ey3m2sZNnKbQFd0F/nort02I5t1Srp+8G2O9ZUzvTMzw+8jvEOJ2W2vwrQfUf58fuwzhrXRkMqdcnaHnwKe01ZHUiwwdwTRgwA3GDDcG62JQzfn+m5YiK1uh2SpN22UHxq6D4D1O23U7Y4LmXNlTzRMU5LdKGAq7cdJ8COgPqfU+Z4G2HPtqoyo9WiVNKVFDiSws22BHiT8zdX+rjmGOfp2mc76Y3cCR2C3D3XM9K1UokMIwb91uiS3oExqVGcLb7KgtCwL2I9Djq+VK4nNlHQl5qK5XqUNbC5AJC9rBexvvwebHSryGORYm0yrSqQ889DUlt5xotB211NgkXKT0Nha/kTirpKgFXH1cHDI/NFjoKw0z8f2nMfNU+5mqeWkBxVYy13VbTYqjofACtVzqUts77b+Iatx03wpxYtbzlLup1KmojYCnXCGmIzYHoNKRYcAdCehxvp2XWkxE1jMklcOC6C40gWMiWf1Qen6x8x53EWtZnfqcZEGIymnUtoAIiMqNj+ss/fN+p/fcnJTQbsbuDEj+RxA5XWmeXbO3NgDoMzzVhIrlPy5Hdg5ZUXpDiAh6qOCyz5paT9wevP0BwqrWpxalrUVLUbkk3JPmcW1CyvVsxPaYEYloHSt9fhbRxyfPcbC59MdCjZLyzlCGmfmCSiW6OA4PAT5Jb5Vz1v52GJS1tLQHYB25DoMSfZRjpZ6sbR6rB3ALnlFyvV8wOAQIa1N3sp5XhbTuL+I82vwLn0xeVlpWVqaMrwHFPVScUqnOM76gdkMp62INztc38jbDTTc/u1WoyFxYqYdGpjCn3bi63AAQlAPupuSLD9XnFJlGl1SbPqOaJcQqkJQXYxfTobW4u/wCcubDQkb/S24GMT6yd7i6pAa1trNvmTlf7rW2lia0NgJJOZ7NbKsqb7OUaaqiwHNVVfSPtCUn/ALMWv3KD5eZHP7EjFNg5TpyZ1bjIlVV9OqLTnB4Wh0cdH/l/zvpt6Nl6m0RxeZq5XI08R3rpEZReS48dwSs+8rrb4Em2MoreVav9oV6dHq8xhoan35riU3WbBKEBu1zwLXAAtxtj01DQCACR/IgYk8B2LwQOvc2B0B0HFLwi5gzu85UJclKYrJsqTJc7thnbgeXA4HUX5vjIt5NpfvPT62+nf82BHYV+qb+MfEYYoeZpOaXRFp+XaY1Cht6lmaorjx0i/iI8KR16X56A401TOWWoie4p2XabUHgmypBiJZaKuhCCCojnYkcY9305du9gjsaQLDtP/iN1CG7zbBPEgm/IKj+3cq//AAb/APknf4YEwspVayIk+ZSJKtwmYkOMknhIUndI/WV0xtOb3wwl5WVKCGSdl+wEJPzvi7pubMs1Nkx3aFSaXNVYNuPxUuME7e8QAU38+BzfE3mSIbTGu7nbXkbqDBG87LnDvbbzCXdWYcjSAk6VQ5Qva4eiykH9huB6Ksel8Z1SlwavAcrmXm1MhoapkC91Rz+NB6o/d6DZN9KzIxl5T9ArWV20sPEF1LUhXdKQT77aFbDqdiNxvYjbNSMs5SrUSoQpFWjCSjvGH0BLsZaDykg+I+qeRtxscQFQ8EPLCHHIjEOHaBfFT3DDdoddo45t5XVI3ozrSFJcX/7QwW7oNrma0ke6fNaenUjz5E6ixWu0OnNwZsssVenIs2/3YV3zNxYK8yk/4upJxul5Xaj1eNX8uVynx2JCy9GbkOdySQd0J23F7i23NjjDMFPn5WzlHzJFgPIjOaZDyEjUlpStnGyrcb3O/Hi24xW6Zjxswu2Tm2+YIzGOikInNO1KLjI9o0Koa1kau0MLcfiF+OgXL8c602tckjkAeZAwvY6TPzrVspZkeiLUKnS3LPR+9J1FtV1DS5uSATa5v7vTFmmn5P7QmnHYgMOo2KlhIDbg3O6k+6rc7nncbjF8fSlRTsD6pl2H+TfUaKl/R8Mzi2ndZw0PoUg0TM64EcU6ox01KkKJ1RXPuE/eQrlJ3PHmepvjOqZYR7AKrQnlVCmkanBYd9G/VcSP8Q22PS19uYshVjL+t4t+2Q03PfsgnSN/eTynYeo35xS0qrzqJOTMp8hTDwGkkbhQ8iOoxvj3cw39G4G+Y0PsVkftxHc1IOGuo9wtlFpKq3U0QUS40VxY8CpCilKjcDSLA7m+ww7Zzq0fK9HaynRCtpYSFSnkmylX3sTzdWxPpYcbCn9gpWcU66Wlql1kIuuEfCzJV/4R+6f1fh5FWF2quVJU0t1VUkyWUhvTIJ1IT0G/Tf8AbioxisnaZDYNx2Tx0PaFYH/poXbAxd/Ls4diiuOOPurddWpxxxRUpajcqJ5JONsKfKps1uXDfUw+0dSVp5H8R6Y0YMOnMa4bJGCVBxadoHFduyP2sMzi1T6xpYlHwpc4bc8rH7p9Dt5He2OooktLQFJWCD64+Vcs0sVnM8CAoBSHXQVgm10DxKF/6oOPqeMx3UZtFtwN/jjJAZYpjDEbtAvY6cvNdj0bUPqIi6XTC/FKPanRk1XJkshILrCe+QSCSCnfb1KdQ+ePnNtpx5RS02pwhJUQkXsALk/ADfH13Ma76KtAFyRtj5obT/IztISlSi0zDlWKleMhlXXbroVjyUugnkDBfaG0B2jA+nisfSsDXOZIcBkVT02iVOsLCafBfk+LSVIQdCT6q4HzxLrlJeylmgxgsPqjFDrbi2rJc2CvdJNxe4+Rwx1vtRqrsp5ikliLEQ4Q04GtS1JGwuFbC/NrbYpK1HrdQoMWu1ZZUhKhEaLiSlxxJClhXG6dyL4xRz1T3g1ADWuwte5xS58MDWEQ3c4Y3tgpGfG3pebEPsqdktVBlp6Im5WrQsbJA6eLV4fXF7lzs7Yjq9pzAQtTawlURtezZNra1A7qNxZCdzdPQnFFIcXUez+BObWoSqLJVHUUm6g2vxIWTyAFDSMdHp1aTUqNCrOlJCQZK0BOyCBofsLHTa+tO5Uq6hwThXWTzw07YY8ACWnjhl4hMaSGGWd0j8SbEevgtOZc7wsqRjAiR2lzEps3HQNKGhbYqtx5hI3tbi+OfCkVXMd65mCoiFDPhEqVyoWvpbb69dhYc23vjfFgQqJ2hPxMw6ZDa1KLUiTdSCpW6HVi/iB6723N+MVeb/tsZhdRXlqXJT7hH9GUdCj9X/jfe+LKCjjhcGQnrOFy45nkqqypfIC6QYA22RkOaaU1Wm5dyO7Oy2wvU/MEYvTRrWvSkrCwn3RpJ226b4rM5VWc/l2gxJ0hb0l9pU94m2lWsnu7eVk6thtviFW0pRkDK+kW1qlqV6nvEj9wxjnRZNSpsfpGp0doHz8N/wDzYtggZvWvOJu43OeGChNM7dlowFmiwyxxWzNahTqRRaG2bBiMJT6b2PfObkKA6pHHWxxszQ05CTS8pxElTkdKVvoTy5Jc3seAqwICT5G2JeZ2G5XbF3DqdTbsqM2tPmClsEYzpqftLtqWJRLmma8QSeO7Cij6aU/TE2O2Y2POjS/vPwqDhtPc3i4N7goWY3xAQxlCnSEJjMKT7W6VBKXnza5Ur8Kdhvxbe9gcdLyrk2k0GI08yhEuUpIUZagFE7fc/CN+nPUnHK8tUB7O1emJfm9w6pCpLjvd6tSioX2uLe9jo+X8sZhyu+hmLVI9QpxvqYfCmtF+qCAq37jv8cJ+mXtbCKdkuy/Mj6r9qZ9GNc6UzOju3IHh3Jzwo5syDT67HdkRWkRKlYqS6gaUuHc2WOt/xc/G1sN2C2OJpqyalkEkTrFdRPTRzsLHhcSpSn8xUiRlieFfaEFKnKeVps4lSffYN+hA2HS3oBiPRz9t5NqVJcN3qck1CKpX3Uj+lTfoCDcAfeN8XFcbVTe2mK5GKW+/ksKIQLe/ZK/r4r/HEXLTDbHa49CbSExlPymC2PdKAlfht5bD6Y+lNkDojI3AWDx2HXxXDlmzIGOxxLT2jRQKUo1XIdWpyiVu09aZ7CQd9Puuc/dA3t5nE+h1ypxuzuYYEt2O9SpbburYpLbl06ADsfFdW4xX5IUPaay0R/TUqQj4bA/5YxywpT1EzJCJ/Nrgh8/FtYI/ecXTsadsEXALT44H1VcL3DZIOjh4ZJgqdVpNayvSKnmCC6++93kZ2XDUELZKFXSNJ8J1Dffi5tzihfypJQ19p5cnpq0dlQVrjXQ+yb7Et+8N72I8r7Y9sPyTX8qx/wCjikpDtQZq0dVKU6mbqAb7r3ifK3UenGJ08BjY/dusATgcreijNMHvbttuSBiM7+q6VkztHM21OrK0JlHZmQfAhw/hVYeE+vB+PJmTI9LrKTJpgTTJpWG1tKGloK/CsD3CdrEeFW1r6gStZxbYnVKn05htmRmA/m5rsZIQ246o7JPQruTdW3+SXyMwww0ll14LbYYMFchexW03u+tXivpuNA38JJPBwimjbSvbU012F2Y0/wDCnELjUNdBP1g3XX/1cbl06bAqKoUmO41KQrT3drm/S1ub9Lc4YO0CUXMwMwlve0OU6K1GcfJuXVgXUo/NX1BxIossZi7RH65MBEaLrnuDqhDY8A25Isj474r6BDZzHmWVMq7waiNpcmy1Da4vuBYHlSht5Xtvjod6d4JZRixuNuJ0HzVIxH1DHGf3HDkEvYMdOgv9n2Yy1SW6c7AdI0MuKToUVH9YKNz5a7459WaY7Rq1Kp7p1KjuFGq1tQ6Kt0uLH5400teKhxjc0tIxsdQqKijMLQ8ODgeC6H2KUYyKtLqa0q0NpDCDa4JJ1K+Ysn/Wx3QDbCT2XUUUnJsXUkB19PfLNiCSrff1A0j5Yd7Y29HN2g6Y/wAj5DAe66yki3MDWdn3Xh4xwbtoovsddjVFtB0PpLSyEWAUNwSfMgkf2Md5widrFFFUydIcSlJdjDv0kki2m5P+zqHzGDpFuyGTD+Jx5HA+68q4t7A5uuY7kiZWzllaPDhuVCK3FqcdlLBkez67hA0pIULn3bX+nAGJ+bWKvPyvKkO1WnqpzzSVhDsZcdQKTqGgKJVqVa1jzfYYU+zdmkqrEyVU2yswY5ktlQuhASfEojkkXFvn1ti0q/aBRJFYZnop8+ethQLSX3wy2yR95CUg3J66scdUUjmVt6dpNsSTYjkL5eKww1IdS/1nAXwAGfM2zVDkkic/UaCs3TVYqktg+6HkeNtRPIAsrFj2d1V1CpNLbst5KvbYabganEiy0C/Vbd03PFr4W11BqDmgVOmtLQw3J9oYbcToITquE7E7dOcWmY1roGfjU4CyW3Vpnx1k2S4lfiPFvDcqT8MN6iHfFzLfvFxzHwJbDLugH/SbHkVfZxpTVQoveRB3jlNbS8wQN3YLm6dtz+bNxvayRc84XqZmGLNgsUbMaFvwWzZiSj+mi/D8Sf1fL4AYelvtNJMiOjvYzDZqDLRF+9hPf07RTsnwq8Vjf7oxzXMlG+xK27GbWHIywHozgOoONK3Sb9fL4g4zdHFszdxJmMQdR8z8QtFcDG7fMyOB4JjzRRHY+QaM7HktTokJ15IfZBIUhxV0qI+7uNJB4O2KzOiUlVDfRY99SmCpQ4KhcH6WGLHJVYnRst1yLBdAkx0JnNIUm6SlJs7fzumwt9MTjIo2ccnh+cPsdVJcKD7I3qabDlrLKLXsVAiySSDvxiDXyU0lpBcNccdetjlzXpaydl2GxIGH9vbyVVnKWuL2gNVppOpt4R5se599ISm3w3ScbZ76MudrXtwc/wBGckCR3qhcFt0XURbkDUobeWJ1Wy29XcrU5VKlxqvKpwLKlMLAUpg3U3qBsUlNradzv8cQqjSZ1Xyew7JhvR6pRm+7Wh5soU9GHuqSCBfRwfS5J3GJRSxOY1pOQLDx7D84qL4pA5xA1Dh6hbcuvNZL7TZMKSe6jLK44W4r3UKIU2okbb2TfyueMdjxxBgM5zorENyQlquwG+6j94QlMtocIv0WOnn67lNnQ+0Op5aX9lV6G8+lkhN1eF5pNuLH3h5XtzzxhN0t0ZJWkPj/AMRosRx4EJn0dXMpQWv/AGHEHh2Fdcxi4tLbalrUEISLqUTYAed8Ix7W6Da/stQv5d2j/fwr1jOVczs99lUeE4ywsELbbOpSxflatglPHpvuThHT9A1T3/1W7DRmSms3S1Oxv9M7R0AWMaU1mbtVcqgUW4MVftSnL7JbZAso36EpTt+tiNlKUuRm6pZiWkJ9jZkTlIHClKBARfp737Ma6u/Ey1RHKBTZIkzZJBqMls+DbhpHoL7n5ddKZT9HqFLykKNDhPyqjUVIfnBlpSyw2N221bbG51dCONwRjt7MEewMAQGi/wBIzPzsXLdYv2jiRdx5nIKDk38xEzDNX4WW6Y41rPRayAgfMg4xy+lLWT8zzBs6lphhO/3VueL/AA4YEZYcpWRjCn1CFSZE98OyvaHBr7lHuoSkX1G/i2tzbBPfoeUMrQqcloVxcxft6S9dlA2shRTyU7e6ed+NsQfVNkc4RjaJcLW4N7cuKkyncwAvwABvzPYodNoM6qdmjMdlKG0u1BctT7qglttpLegqUegvf6HEJ6s07LESRAy64qTOd8D1UUNNk9UtDoP1v3+EiT2h1WSt2nUhZQyIkZC347Q0obeUL6bDYhKbW8rnfCpTKc/VqnHgRU6npCwhPNh5k26Abn0GNdNEZIzNOeqSTbTv4rPPIGSCKEdYAC/twTZkSlPMtKrCBaU8v2Kn3HDigdbvqEJ1HfY2I5xaZuqbVOyx3EFZS3NPscWyuIzRstdx1Wvk8KTpxPZQgpaZpa9CCTSaWsab25kShYi/BspJ5HrhAzZVGqrX3DGAEKKkRYqQbgNo2Fj1vud/PGGFpq6rbdkMe4ZD52rZK4UtNsNzOHjn85KdC/mns6nSjdL9XfTGb+6Q0jxLUk9QT4TjPK9VOWaeuZOpjc6m1NfcKSrkFuxvYggjxceaelsa862gv06go2TSoyUuDoXl+NageSDcYfMv5ZrMWGukVNuPJo6YWhLKiAFvKVrO4uoWKlDULcAgYnVTxsp9qW3XN87EgZW7clXTwvfNsx/wFu/W/mlaTLyvWM5d/JqCIdJgIaRGaZjLHfJF1KFwPDZZPS5B+eKVgOZzz8jWlemdJ1KTqAUlobkX8wgfsxOztkdeWVJlxnu+p7itIKyAtCvwn8Ww5Hkb2633YvRTLrkmpOIOhhIaQSi4Kjuqx8wAB/bxph3Rg30DibgNF9L/AJzUNiWSpFPK0DG5su4w2u5ioR1A3+OJGPLW2x7jq4YxFG2MZAWXSnFGI05nv4TiLXJGwxJx4RcYJ4hNG6N2osgL5Rn0hilZwXS5q3GYjUoIW4feDJUPFxzoN+MOMehUOmZinqgyKkxOozKnkx7pSt3QASvXYjSoKtptxc23tjztloohZjYqDaAESkFC7J+8ngk/1SB/ZxtHaBHpeX6fNYgRJNXlsFqQ8XB3iVIskFyw1HVYGxIxx1U6ofGzdgk4tIyxHHswK56OOGGZ7JMLG45dnkqfOaKhUcv0itVKI8xNTrhyS433eog6kEJO+4KrkbXHTbEOqJ+1Mg0qpbl6nuqp7qjuVJ99v5AbfPEmu5mzLVaLIFWppECToUy4YykJaINwUKPNxfknnbEbJo+0GKxQCLqqMXUykbFTzXjQm/AHN7+WLYWvjpw99uo6+BuLHPwuqJXMfMWtv1hrx0+ytco1hf2BqSC5JoLhkJbFruRVmzyLbce9c36YkZipKJlFkwWl967SUe2QXNWrvoS+RcnfR5+SQAN8KGWasKLmCPJc8UZR7qQg3IW0rZQI67b28wMPK1vUgrba1PTcsPFxsFV1SILnIv1KQRvayRjPVRmnqNtmuI+c/wDsr6Z4mg2H8j85fZImXauaFmGJULFSGl2cSBcqQRZQt52Jt62xfpDGTs5ux3SHqLUmikkKJC4znCgRv4fPk2NucU+aqQ1SayTEOqBLQJMRVju0rcDffbjffa/XFjQ3mcyUZOW50hDMllRXTXljbUeWlHyV09fPZON9QGyNFQP2kWd79xWKHajcYTmDce3etbLkjImbVIXaVDcTpWQnwyY6uqfl5HkWvzi1qtXzHll1ufTq0/UaPNIWw+8e9B/8NWrdKhYg2tex4IIEGFMblxTlXM14y4yimJLWPFFX+BXmg/s26WKY6ZVVyVMk0ioxESYT5u7Gc3beT0WhXQ7e8OCBcXTtmMYkd1mgutlo4cR2q8PLG9UkN/6ngexNMetw8yxg7S6RQzWLkuxJsdOp7a+pty4v8DvzvtvFqWeHGkCDmPKLTrqQrSH1FJAJ3KStKj05B6Yo15ap1dWp3LE9K3FEn7OlkNvJ9EqJsvgnnYWvc4zdrmc8vtKjTzKEfUUqTMZDqF9CApQNx8DbFApISQGY20JLSO/5zV5qZQ3rYX1ABBWtNfyqlWoZNFwb71Fw/sthghZzmVRlVPy/lGOhtRu42g3bJIt49ISLEC3i2NsLpzuux05dy+hXRQhbj15xuTOzrmthMdozH4y7oHcthloi26SoAJtbzOLZaRrh12gAaueT5KqOoLT1HE8mgJhm5mgZZY8VNortd38EGMEojHiyl3JKvQW4PoTCpNXrc5gV/MNZlR6RFNkpaIaVLX+jSE2vuNz8eNyKlNFomXT3lflpnzEg2psNdwFW4ccHu2IIIG/B3xgPtfPtTBPcxYUJu1wNEeG0P3cfE28htBtPDslwy1cfs1TM8u0Ac9Gj7lewUO5zzTJqlWX3cBj8/KcsdLbQ4QLdTaw68nc4kwJKMy5ul5gqKO6pdOT3629rBKdm2hfa6iONgfF540ypZqpj5UyyhZgly6lkaVSnOri/JItcDpa54AGnMVRhwqc1lyjvqehsKLkp/gSXvMfqi1h0+Ngo3hhkcGMFiRYD6W6nmVSXBgLnG9jc9p4cgqOpVB+qVOROkG7shZWq17C/QX6DgemGzKdOeh0f25gAVSrrMKnnktp4de23GkXFxuLeRws0OkvVytRqcxcKeXZSrX0J5UrkcC59cPb04qaeqdPQRr00ahN3tZPuqdGqx9Aq+xNjizpGQMaKdnzh84AqFDGXOM7/AJx+cV5U6izS6NNmwjpjsI+x6XY+91ef22ubbLT8xhVyVBRMzXFceJRGh3lvL6IS2NVz6XsPnjZnOS03UI9FiKColHb9nBAsFu8uKt0JVt1931xspQNLyFVqmNnqg4mntKHKU21ufIiw+OIRRmKlJH7n4DkfxipyybyoxyZj4fLLCgxXs257K1FTKn3XJSlpQHA1yoXB2KdWkWPnbE2rsZ/hPOPSnKqErKnCY7yltpHX3CQkem2Fmn1WbSlurgyVxlvI7tS29labg2B5G4HGOy0Z6ru0GhTIVTjPxAxqnLmKKlm9iohQ6p8Q34tvfpn6SkkpJGvAaW5AH37VbQsZUsc0kh2eC4xPjzI0kCclxLy0Jc/OG6iFC4P0OPoHsooopeTYy1JAdkjv1EEm5VuP9nSPljjDoVnDtEUlKluNzZWkKSAlQZB538kJ/Zj6ZgshiG2i1rDjDinBmlja4WsNojtyHr4LR0ZCA98oNxkFJwYMGOhTtGDBgwISB2uUb7Syc+6hBU5Gs+nxWHhvf/ZKv2Y5J2fIhorcuoTGQ+mmw3JaEc+JJG9uL2Jt62OPo6pRkS4DrS0BaVJN0kXBHl/lj5tpbqcnZ9djTAVREOLiyA4nZxlW2oixuLaVW62xzFbE5pmib/IXHqB81SiuY1k8c5yyPomKm9oFezBWExW6OxJguLCHmUMqcs0o2OpV7cHk2HphXnIXk7tAX3SSEQpIcQhK9y2fEE39UGx+OL+r9qEtpbsKhRYsSI0S206EaiQCbKSmwABHQg4ps0tVeoUqmZhqjbaVSkli6GtBUE7pWr1VdVrACyRhbSQujeA9gYx4ta+JPasdTI17LteXuab3tgoWb6cimZqmstaTHcX3zJQLJKF+IafQXt8sMdOrA+xKVXinvVUo/ZtQaAv3kZXuEpuBYXsL8q+GKqufzpkuiVYWLkTVTXzxbT4mwB/Vvc41ZLlNfbC6VMP+hVZsxXBa+lR/o1AfiCrWPS98a5GGWlBObMD3YHxGIVEb93UEDJ2I+4V7OovtNKnZcSrvpFMvOpbgOrv4691JBA8XntyrYbDHP8PjEiYzRW5KAPtrKkgtOJBv3kckixPJCTceQTfzxQ5tprESpomwB/NtSR7THsNk395G2wKTtYcC2POjpdlxidkfv+c/FFbFtNEjdPt+MlPZqdPzXT0wq4+mJVWQExqir3XB+B3/AHvmeurJ2bVMtI+xMy00VKmlV20OqIAsOWnBxyNvltc4UMXdIzXPpcT2FxLM6nH3okpGtHN9vL9197Y0TURb/hi7eGVv7ToqIqoH9+B48eY1U05bpFXGugVlsLPEOoENO36JCvdWSfK1ri+JjaO0KgOBttFUNkaQkD2lCU+nvJHGIXdZOqw1JkS8vu8qQtBlM+VkkWVfrc7c4lQ6BWIjQaouaoLgdOpLESoltSjbnTtvsMY3Pw2ZDhwe31GC1NaM2D/ifTNbhmbtDK9ITOKvIU9N/wDBjU9Cz9mPvRIbqJbUAFodPs7ZH9U6Un6Yk/YPaNYXkTwPP7RTb/HiHLoE2WErrubafpZJ1IdmqkOt+dkb3O3AOK2vhBvHsA9guVNzZCLP2u82WgUXL9FV3lYq6Kk8ncRKcdSVb7anTYAbEEDfe4xuDlazgx7DTorVMokUEqSFFDDaRvqcWfeVwfle3JxpSvJ9GIKES8wSE9Vgx2Pjb3rjyOxxXVjM1RrTSGHlNsQ2/wCjix0d20j4Ac/O/ONLIpJnBwBPa7ADk33VDpI4xYm3YNeZ9lYVKrQKNCcpOXHC4HUaZdQUNK3vNCPwo/f+0rGDFplyj/bdaairX3UZILsh0nSG2k7qVc7DyudrkYZNYykjLzjqTqVhc99S8NHcOCYaLTn6flttuOk/a+ZD7MwCD+ajX8azsdlf4dxxizM2PBmS6kxb7Oy4x7FABAs9JVsV9Are5Vbe1jiO5V9MapZsDfc6x9nUhrTp7pNrFQHSyb8G1yoYqM1kUimU3LKNlxUe0zLdX1i9j56U2APkfTHPtY6pls7MnH18BYcyU4c9sEeGg/8APE4+CV1KUtZUtRUpRuVE3JPxwzZxH2exR6CAAqnRdbw5KXnTrWm/BHFreeIOUacip5qhMPae4QvvnisXToR4jq9Da3zxHqcmTmCuT57bLzpcUt8pAKy22OL26JFhfDqSzqhrRkwX7zgPVK2XbCXauNu4Yn0TlDcynkwJgVinO1GqFtK5BUwhxLSlC+gBRtsCNxe9+eghZwptFVQmK7l10txJL3cvxwpQAXYqHhPBFjtxxbFwleUM8xmplVmJplUQhKXyHEs94bWv4rhQ2+IFgemFzNM2jwqUzl6hPKlRm31SX5CzfU5bSAkiwItfgW4secI6YF9Q09bbv1r/ALfbkm0xDYSOrs2wtn84q87GqKJ2YX6g4kFEZAQi6fvK5IPokEf2sd9HGELslo32bk2O6tGl2TeQre/vWt/sBGH7pjqejhtbc5/kcOQw9ymlHFuYGt7/ABRgwYMNVrRgwYMCF4dxbHz72xUYQM0NTUJSlMtuyrE3Kk2F/wDVKBt5HH0Hjnva9RjUcoPPtpUpyKQ+ACB7vvXv+qVH5DCrpAbBZOP4mx5HD72WSti30Dm9/gkDIGUqbKgis1BTc1zxFmEFJ+6SPECQCSRsDt587XWdYFfq7NUbdZjIpDEdMlha7FYWgXUNlbKIKhcgiwFub45bBpcqosS3YyAsRGu+cSD4tNwCQOTa9z5Yu+z+jSqtmhpbDjjDMUa33UEpISdtAItYqFxze1z0xzdVSlkrqx8oOzoRlyx9Enp6gOjbTNjI2tQc/JGVf5yo9aoRN1vse0xxye9b30pHmoXHwGFgEggjYjDGCrJvaJ99DcOV6KUWT/mUK/biDmilijZonwUAJbadJbCTcBCvEkfQjDWne0zG2TwHD7H0S+Zp3YJzabe3qmxyrNoqdIzW4kLiVJr2GqJI1J1ABK9QF7XTZQT1CfXGpVHW41VMmuq1yYizLpa1HdabXUi/6yTew21aieMVmUyKtTqllpzxLlo9oiX+6+gXsOg1JBBPkMb0zZE/KcKsxHC3VMvrSw4ocllR/Nni2xum29xcnCqSIxP2AbWOH/yf/lMGSCRm0cb/ABw9Utw6RUqg2XIdPlSUA2KmmVLA+YGLWPkLM0loON0l1IPRxaGz9FEHFnq7RK1JB/nZC9NgReKi3+ynEZ3IGb5DhW/BW4sm5UuS2Sf9rG91Y8YOkY3z9lkFKw4hjj5e6iSciZmiI1uUh5Q/8JSXD9Ek4q5VGqkFrvJdNlxm721OsqQPqRi/ZyJnGKsOMQXWlJ3Cm5TYI+isYrqWeKEtUh96rNJb8JXICnGx0+9dOPWVT3YNex3l7rx1OxuJY5vn7LEf+6Y//eP/AEMU0WiVWc0HYlMmSGzsFtsKUk/MDF7+Uiv+yd1eJ32vvPafZ094FWtf8N7bXtxj1uTnuuupfacq60vDwqb1NNEfKycQjdPDtFwa25vifwpvEUtg3aNhbAKMz2f5ofaDiKSsJVwFuIQfoVXx672fZoZaUtdJWQnkIdQo/QKucbV9nubXV6nacpSjuSqS2T/iwI7Pc2tL1N04pI6pktg/4sH613+czw/K8/St/wAp3zuVLJoVXhsl2TS5jDaeVuMKSkfMjDJGgvU3LUSlRQPtjMhSVG5/Nxr+EEg7BXJ/VuDxjUo5/o8jWo1i7Qvc6n2wLf2knEim1KYzT6jnOoul2eu0KGopCfzhTYrAAsNKR5WO4xXUSyStFy0i+hzOndr3KcMbI3GwIPboNe/RT0qhqzShIH8yZTZKifd7x0euw1KcHHB0+uEGdMdqE9+ZIILr7inF22Fyb4Yqrah5HgUtPhl1S06SRz3fDSb9R963Qg+eFbGno+INvJ3DuzPeVRWyXtH3n0HcEz0P+a8mVurEgOStNNYPN9XicBH9UCxxlkqt0mgLnyqk05IW62mOhhCQoLQo3cvfbbSna+9/p5mk/ZtEolCBIWwx7VIHunvHDfSpPmkbXPQ9MEvIFZbpcOfDjrmsvxkPr7u2pBV93TfUdiOBjO50Mkbt+7Z3hwxtgMvt5q9olY8bpt9gY8ynOXkzJ06pRYIEqlz5DPtCY6VEKKT56gpIIsdgehxz4U+NWs6in0xvu4b8ru2u71Ks3f3vESfdBUcNMjtAq5pLyXqCU1OG33Tk9SCCwVbXKdPgJ+Nr9OmDsdown5odnLSlSYaNKbkgha7i4/shY+YxjomVEMb3SOJ0GN8T8Ga2TCGomjjjAxxOFsPl13emx0xYDTSUBASkAJAsB6WxKwAWAx7jtIIhDG2MaCyfHFGDBgxehGDBgwIRiDVojc2mPMOtpcQtJCkkXBHUfMXGJ2PCLg4oqIhNE6M6hAXzNltT2V+0ZMJx1xA75UNakjTqCvClVj0vpV8sdHkPUii0aRFrdQgxpMoBUr2VOhburYnSLqN9wSAOSRbCZ2v0f7Oza3MSmyJje51XJWiw+XhKP24V4sOr5xzAoIBky3zqdcICUpHGpVhYD/nnHGVNC2ra2eV+yAOtzaUgjqHUb3U7G7Rvh3qzzzIo06RAmUV1BZDJjKa0kLT3dglSr7m6SACfw/IYZjP2plih1lN1KQ0ae/bcJU3ui/qpJJwx5kotGy9kxzL5nqXUQRUElzwhagQggfEarJ52wu5cBqmVq7R1XUtpoVBi/CVN7L+akkDFtNMwwsljvZjszmWnXl7KmeNwlcx9ruF7DQj55pegzHafUI8xggOx3EuIvxcG+GqvT5dBzGa5Qn1MR6yx36F6Qv3iCtBvcagoXNuLjCdi8pucq9R4KIcGoFqOgkpR3SFWubncpJ5w0qqd0jhIwA6EHIjzS6nmaxpY8kagjQrY5CzfW0IS8xV5bTh1J71LhbPrvtjd+TrNNv8Aouw/+e1/vYq5GY61LSpL9WmuIX7yS+rSfle2KzEWwVAHV2W91/UKTpYTntHvt7pmHZ3mhXFMB+Ehr/exJWjPmW1BSjU0IZRe4JfaQn195IthRxPp9cqlJUkwahIjhKgrQhw6SfVPB+eIvpp3DrbLu63qV6yeIHDaHf8AgK4Gfqmm7yIdMROPM5MRPfk9TfjcbcYySznXNAP/AEnJZkDV4lFthQ9L2RgVn2bYPinUwVI8z/Zh3p22UOgVzvb5bYpqjX6tViv26oyH0LOotqWQi/okbD6YqZTSX6sTW9px8OzvVr52W60hdywVqrIdYj7z3IFO8jJloTf6E48GSJjp0RapR5bnRtmakqPwvbC3gxp/T1FsXj/j+Vn30P0nx/Cb00HPdDioUw3UWmUq2bjSO8F+fcQo7fLBFcrGbs0Q4OYnl9xBKnXw80Gu6bFivVYJIvYC54vhWizJMF7vYkh2O7a2tpZQfqMXC865gdpL1OeqC347rfdnvACsAkE+L3jfjcnYnGeSknzAaTxtYj7q9lRFkS63C9wfsoWYKsquZgmVFQID67oSRYpSNkj6AY2ZYpgrOZ4EFQCm3HQXATa6E+JQv/VBxVYaMtn7MyxXayq6VLaEBi5sFKcPisfxJSAcaqj+hT7EfId+Czw/1Z9t/MrQ4h3O+fnEsuFPtz50LWkAobA2JHmEJ462xZVGvZ4oNSefmSJrQWrRqeaSWlW40ixQNh93FRlijV2qS1mjNLSFJUy4+RZtKVDSoFR9FcDfqMdAgvU7s7hhFVrsmfK0BIhtrKktjb3UE7c8m1xwMJq2ZkLhCAJLCwba5/CaUsbpGmUksub7Wn5Srm7OM2uZdgQ5sNUZ9azJX+bUhC0WIQU3JuDc7+mOpdkNGNNygy+4lSXZRL5BIPvW02t+qEn5nHG6hNkZ4zkyUtqY9qW2w22DrDKOD5bcq+uPpilRG4dNZZaQG0ISAlKRYAdB9MMKKnDXxwhuza7iOB0HzgtlDeWZ85N7YAqbgwYMdQm6MGDBgQjBgwYEIwYMGBC5z2xUX2/Ki5TaCp2IoPCyeg2V8tJJ/s45Ll7PVSy1AVEiRYTiFLKypxs6j6XBF/nj6QrMJqfSpEd5AcbWgpUk9QRYj6Xx8pVCE5TqlJhOkFyO4ppRTwSDa49Mc7LTRvmfTyi7T1h6+f3SLpQvge2oiNjknFjtEYfq0aZVaFHecZSWg60tQUlBuCLEkK2Udj54X8uVJijZvhzW1n2Zt/SVupsQ2q6SSB10kn44j0ig1OvPONU2IqQpsalkEJCfK5JA/wD5iNPgSqZNciTGFMPtGykK/wCdx64hHS0rC6CM4kYi+nJKn1FQ4NleMAc7JlndntWTUJCYaGFxQ4oNKXJbBKL+Enfm2NH5Pq/+hjf3pv8Ajj3KOU4uaQ619r+yzG7q7j2crugafFquByq1ucUVRYixqg41Cme2x020P92W9ewv4TuN7j5YqikmdIYGyC7c+qfdTkZGGCV0Zsf9Q9lefk+r/wChjf3pv+OD8n9f/Qxv7y3/ABxqm5QlQ8mw8wFalJfVZbPdkFtJJ0qv5Gw8veGK+g06PV6wxBkzTCD5CEOBouXWTYJtcc35x62aV7HSNlBDb36p07146KNrgx0ZBOWPHuVr+T6v/oY396b/AI4Pyf1/9DG/vLf8cXbvZnCZlvx3cyd2qO0HnVLhlKEJJsLrK9O++1+hwkVJiJFnragzfbo6baX+6Lerbfwncb7YrpqqSpNopQf9pHqrJ6dkAvJHb/cFefk/r/6GN/em/wCOD8n9f/Qxv7y3/HGqTk+XGyUxmFTh0urALOixQgkgLJv1Nun3hisosBmqVmNBfl+yIkL7vve7K7KPuiw8zYfPFjJZZGOe2UENvfq8O9VujjY4NdGQTljx7lcfk/r/AOhjf3pv+OD8n9f/AEMb+9N/xxdu9lzIqC6czmBK6gGPaEsriqSCm+m5VqNt9up9MK9Gy8uoZkcpUx4Qu47z2h1RSQ1oBuTvY7gdfXFEVa6ZpcyUYC/7Tl4q6SlEZDXRnHD9w9lN/J/X/wBDG/vLf8cH5P6/+hjf3lv+OLBGRKWugrrIzOkwGzpU77EvY3CeL35I6YXcx0dFBrjtPbkiUltKFB0J0hWpIVsLnzxKCrfO/YjlF/7TpzKjLTshbtPjNv7h7Ky/J9X/ANDG/vLf8cbM0NGiZfpOXypHfALmSu7UFJUtRKU7+aUgjyxEq+UpVIyzTaw46FomjxIAt3dxqRvfe6b9NrWxRNNOPOoaabU444QlCEi5UTwAOpxfCDUWldIHNaTkLYjDiqpbQgxtYQXDjfDwVrRc01jL6FIp0wtNLUFqbUkKST8CNvli8g5pokx6VLq1Bprc1thao62219045bZKm9wSST4j5Yoqvles0Jht6pQVsNuHSlepKxfyJSTb5+vlipxaaalqbyx2x1B9lAT1EFo36aH8p/7H6MKjmxcxSQUQ29jqsQtdwPj4QvH0KNgBjnXY9RTT8qIlOIKXZai8dSbbHZO/lpAP9rHRsbOj27RfNxNhyGH3uuooot1A1pzOPijBgwYbLYjBgwYEIwYMGBCMGDBgQvCLgjHzv2uUZVOzcJYSe7mNg3JG60WSR/q6D88fRGOddreWnq3Q23YbHey2HApCUpupQPhUkHpyD/Ywp6QtG5lRoDY8j+bLHWw7+BzRnmFz/s5zfS6BElQqkruA4vvUPBBVfYDSbAn1HxPzp8/Zgh5izGmTB1KYZZDIWoW12Uo3t0HixG/kRmX/ALof/Z/HB/IfMn/dD/7P44TMgoY6o1gkG0e0WSB8lW+nFMWHZHYrzsj/AOtkr/6NX+NGFaiUeRXayzBjocUFrAcWhGru0XAKj6C+H+hw5uX6EFwsrzhXSytlT5Ke7OpVwrcm9rJ2thTj5SzbEKjHp8xgrGlRbXp1DyNj6DFMU7XTzShwbcAC5Gl8c1dJC5sUUZaTa5NgdbYLpsZ6HX01nLPsMuMywjuQXmrtoASEp0eXCVgHc8jHLcv0ioR89QYjkN4PxZTS3kBBJQkLTdRt921t+NxiX/J/O+pau5qV3CCs98bqIFhfxb7ADGIy5nRMtcoRqiJDg0rdDp1qG2xN7ngfTFVLBHTCRrJW2cOOts1OolknLHOiN2nyXVcwUuPmViVRH25EdQSl9uSlB0atwN+CR1Seh28xxprK1VVmJFHciPNvlYCj3ZISjVp7z1Rfrxi2NGz4UaCKqU+RkKt/ixqVl7Oyny+pipF0t90Vl4lWi99N78X6Y8oIRRMdG2ZpB+/FSrJDVOD3ROuPsukRJMOtO1bKvsU1hiO13ALrae7bSAEp0nm52Um972vjldIpU6FninwJER1EhqW2VN6STYKBKh5iwJvxbfEwZezsFuLDFSCnbaz3xuuwsL772GPDlvOhmiYY1Q9pSNIe73xgWtbVe/BtidLDFTbYbK2zhx1tn3qNRJJPsF0Zu08NF1uQ8DmZyIWExnn4QEecGgVatStSNR5tZKgn0UTjhdbp8+mVd9ipJc9pK1KLi7/ndz4wTyCQd8XhoGeCWyWqmS0SUHvj4SRY28W3JxolZUzdOcS5LgTZC0p0hTq9RA8tzxvjzo2CKicTvWkEAHuRXSyVTQN24EFNUSk1Adi8yGYMj2lx0KQz3StZHeIPu2vwCcJOVqC/mCux4yGXFRw4n2hxINkI5N1W2JAIHri2FGz6lWpKaqFWtcSFA2/1sRo2Vc3w0rTGgzmEuWKw2vSFW4vY723xdAGQslAlbd5JHZdVS7cjoyY3WaAOdl0hUhGdKPXKUIk2MUnSgykd2kLG6QLDYApSSDvZWOWUKavK2bIsqfDdSqMr84ytOlYCkkXsetlXHniwGX87p1kM1Ia194qzx8SuNR352G/piPIyhmuW+p+TTpb7qveW4rUo9OScQo4IKdskRlBY7S/ZY+KnUyzTlkgjO03sTfnrPdFqmWHadTnlSnZJSCe7UgNhKgq51AX4ttjm1PhLqNSjQmiAuQ6lpJPAJNrnFt/IjMn/AHRI/Z/HDd2bZKqcfNzcupQnYzbCFd2VEbrO3H9Uq/Zi6mbS0FO6KmfcnLG5uVF7amvqGumbbu0XaqNCagUphhlAbbQgJSkdABYD6WxPxikWAGMsdRTxCGJsY0C6YowYMGNCEYMGDAhGDBgwIRgwYMCEYxUlKh4gD8cGDEHAEEFehY9y3+BP0wdy3+BP0wYMVbpn0jwRdHct/gT9MHct/gT9MGDHu6Z9IRdHct/gT9MHdN/gT9MGDHm6Z9IQjum/wJ+mDuW/wJ+mDBg3TPpCLo7pv8Cfpg7pv8CfpgwY93TPpCEd03+BP0wdy3+BP0wYMG6Z9I8EXR3Tf4E/TB3Lf4E/TBgwbpn0jwQjum/wJ+mDum/wJ+mDBjzdM+kIR3Tf4E/THobQk3CQD8MGDHrY2A5BCzwYMGL14jBgwYEIwYMGBC//2Q==' };
+  var HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500], HB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];   // lebar huruf Helvetica dan Helvetica Bold per 1000 em, kode WinAnsi 32 sampai 255
+
+  /* ----- teks: kode WinAnsi dan lebar ----- */
+  var W1252 = { 8364: 128, 8218: 130, 402: 131, 8222: 132, 8230: 133, 8224: 134, 8225: 135, 710: 136, 8240: 137, 352: 138, 8249: 139, 338: 140, 381: 142, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151, 732: 152, 8482: 153, 353: 154, 8250: 155, 339: 156, 382: 158, 376: 159 };
+  function code(ch) {
+    var c = ch.charCodeAt(0);
+    if (c === 0x2212) return 150;   // tanda minus: huruf standar PDF tidak punya, dipakai tanda pisah panjang yang lebarnya sama
+    if (c >= 32 && c < 127) return c;
+    if (c >= 160 && c <= 255) return c;
+    if (W1252[c]) return W1252[c];
+    if (c === 9) return 32;
+    var d = ch.normalize ? ch.normalize('NFD').charCodeAt(0) : 63;   // é jadi e. Selain itu tanda tanya
+    return d >= 32 && d < 127 ? d : 63;
+  }
+  function chars(s) { return Array.from(String(s == null ? '' : s)); }
+  function tw(s, size, bold) {
+    var t = bold ? HB : HW, w = 0;
+    chars(s).forEach(function (ch) { w += t[code(ch) - 32] || 0; });
+    return w * size / 1000;
+  }
+  function fit(s, size, bold, maxW, min) {
+    min = min || 6.5;
+    while (size > min && tw(s, size, bold) > maxW) size = Math.round((size - 0.25) * 100) / 100;
+    return size;
+  }
+  function clip(s, size, bold, maxW) {
+    if (tw(s, size, bold) <= maxW) return s;
+    var a = chars(s);
+    while (a.length > 1 && tw(a.join('') + '\u2026', size, bold) > maxW) a.pop();
+    return a.join('') + '\u2026';
+  }
+  function N(x) { return String(Math.round(x * 100) / 100); }
+  function sw(a, total) {   // skala lebar kolom supaya jumlahnya pas selebar area cetak (dibulatkan ke 1/20 pt = 1 twip)
+    var sum = a.reduce(function (x, y) { return x + y; }, 0), out = [], used = 0;
+    a.forEach(function (w, i) { var v = i === a.length - 1 ? Math.round((total - used) * 20) / 20 : Math.round(w * total / sum * 20) / 20; out.push(v); used += v; });
+    return out;
+  }
+
+  /* ----- data kartu -> isi sel ----- */
+  function stk(a) { a = a || []; return a.length > 1 && a[0] === a[1] ? [a[0]] : a; }   // dua meridian sama = satu angka
+  function cv(a) { a = stk(a); return a.length > 1 ? { fr: [a[0], a[1]] } : (a[0] || ''); }   // dua angka berbeda = pecahan bertumpuk
+
+  /* ----- spesifikasi tabel: dipakai pratinjau, PDF, dan Word ----- */
+  // tb = { cw: lebar kolom (pt), rh: tinggi baris minimal (pt), cells: [{ r, c, rs, cs, t, b, sz, al, pad }] }
+  // t: teks, daftar teks (beberapa baris), { fr: [atas, bawah] } pecahan, atau { runs: [{ s, strike }] } teks dengan coretan
+  function mainTable(card) {
+    var cells = [];
+    function add(r, c, t, o) { var x = { r: r, c: c, t: t }; if (o) for (var k in o) x[k] = o[k]; cells.push(x); }
+    add(0, 0, '', { rs: 2 });
+    ['Spheris', 'Cylinder', 'Axis', 'Prisma', 'Base', 'ADD', ['Base', 'Curve'], 'Tools', 'ET', 'CT'].forEach(function (t, i) { add(0, i + 1, t, { rs: 2, b: 1 }); });
+    add(0, 11, 'Tebal yang akan dibuang', { cs: 3, b: 1 });
+    add(0, 14, 'Keterangan Bahan', { cs: 4, b: 1 });
+    ['Grinding', 'Fining', 'Polishing', '\u00D8', 'n', 't', 'Jenis'].forEach(function (t, i) { add(1, 11 + i, t, { b: 1 }); });
+    card.rows.forEach(function (d, i) {
+      var r = 2 + i;
+      add(r, 0, d.lbl, { b: 1, sz: 12 });
+      add(r, 1, d.sph); add(r, 2, d.cyl); add(r, 3, d.ax); add(r, 4, ''); add(r, 5, ''); add(r, 6, '');
+      add(r, 7, d.bc);
+      add(r, 8, d.tools ? { fr: d.tools } : '');
+      add(r, 9, cv(d.et)); add(r, 10, cv(d.ct));
+      add(r, 11, cv(d.gr)); add(r, 12, cv(d.fn)); add(r, 13, cv(d.po));
+      add(r, 14, d.dia); add(r, 15, d.n); add(r, 16, d.t); add(r, 17, d.jenis);
+    });
+    return { cw: sw([34, 60, 66, 40, 48, 40, 40, 58, 90, 48, 42, 56, 52, 60, 40, 46, 36, 44], CW), rh: [16, 16, 50, 50], cells: cells };
+  }
+  function preTable(card) {   // ukuran kolom dan tinggi baris sama dengan tabel Data Precal di file Word asli (154,25 pt)
+    var p = card.pre, fr = p.frame;
+    var cells = [{ r: 0, c: 0, cs: 5, t: 'Data Precal' }];
+    ['A', 'B', 'E', 'DBL', 'PD'].forEach(function (t, i) { cells.push({ r: 1, c: i, t: t }); });
+    [p.A, p.B, p.E, p.DBL, p.PD].forEach(function (t, i) { cells.push({ r: 2, c: i, t: t, b: 1 }); });
+    cells.push({ r: 3, c: 0, cs: 5, t: 'MBS : ' + p.MBS, al: 'l', pad: 4 });
+    cells.push({ r: 4, c: 0, cs: 5, al: 'l', pad: 4, t: [
+      'Jenis Frame: ' + p.shape,
+      { runs: [{ s: 'Full', strike: fr !== 'full' }, { s: ' / ' }, { s: 'Nylon', strike: fr !== 'nylon' }, { s: ' / ' }, { s: 'Rimless', strike: fr !== 'rimless' }] }] });
+    return { cw: [26.7, 28.35, 28.35, 35.4, 35.45], rh: [16, 16, 22.85, 16.15, 28], cells: cells };
+  }
+  function lensaTable() {
+    var cells = [], h = ['No', 'Lapisan LENSA', ['Desain Lensa :', 'Spherical / Aspherical'], ['Model segmen lensa :', 'Kry / Flat / Blended / .....'], ['Desain corridor PAL :', 'Short / Long'], 'Extra Fitur Lensa'];
+    h.forEach(function (t, i) { cells.push({ r: 0, c: i, t: t, b: 1 }); });
+    ['1', '', '', '', '', ''].forEach(function (t, i) { cells.push({ r: 1, c: i, t: t }); });
+    return { cw: sw([34, 130, 120, 170, 220, 226], CW), rh: [44, 44], cells: cells };
+  }
+  function inspTable() {
+    var cells = [];
+    function add(r, c, t, o) { var x = { r: r, c: c, t: t }; if (o) for (var k in o) x[k] = o[k]; cells.push(x); }
+    add(0, 0, '', { rs: 2, cs: 2 });
+    ['Blocking', 'Grinding', 'Fining', 'Polishing', 'Deblocking', 'Pencucian'].forEach(function (t, i) { add(0, i + 2, t, { rs: 2, b: 1 }); });
+    add(0, 8, 'Pemeriksaan Lensa', { cs: 4, b: 1 });
+    ['Power', 'CT', 'ET', 'Kualitas'].forEach(function (t, i) { add(1, 8 + i, t, { b: 1 }); });
+    [['Metode', 2], ['Time', 4]].forEach(function (g) {
+      add(g[1], 0, g[0], { rs: 2, b: 1 });
+      ['R', 'L'].forEach(function (lb, j) {
+        add(g[1] + j, 1, lb, { b: 1 });
+        for (var c = 2; c < 12; c++) add(g[1] + j, c, '');
+      });
+    });
+    return { cw: sw([66, 36, 80, 80, 80, 80, 84, 80, 78, 70, 70, 96], CW), rh: [22, 22, 52, 52, 52, 52], cells: cells };
+  }
+
+  /* ----- tabel -> gambar (ops). y ke bawah, titik asal kiri atas ----- */
+  function T(o, s, x, y, size, bold, al) { if (s !== '' && s != null) o.push({ k: 'text', s: s, x: x, y: y, z: size, b: !!bold, al: al || 'l' }); }
+  function cellInk(o, c, x, y, w, h) {
+    var sz = c.sz || 10, b = !!c.b, pad = c.pad == null ? 3 : c.pad, al = c.al || 'c', t = c.t, cx = x + w / 2, cy = y + h / 2, maxW = w - 2 * pad;
+    if (t == null || t === '') return;
+    if (t.fr) {   // pecahan bertumpuk: garis di tengah sel
+      var a = t.fr[0], d = t.fr[1], z = Math.min(sz, fit(a, sz, b, maxW), fit(d, sz, b, maxW)), m = Math.max(tw(a, z, b), tw(d, z, b)) / 2 + 1.5;
+      T(o, a, cx, cy - 3, z, b, 'c'); T(o, d, cx, cy + 3 + 0.72 * z, z, b, 'c');
+      o.push({ k: 'line', x1: cx - m, y1: cy, x2: cx + m, y2: cy, w: 0.6 });
+      return;
+    }
+    // t: satu teks, atau daftar baris. Satu baris boleh { runs: [{ s, strike }] } untuk teks dengan bagian yang dicoret
+    var ls = Array.isArray(t) ? t : [t], lead = sz * 1.2, n = ls.length;
+    ls.forEach(function (it, i) {
+      var runs = it && it.runs ? it.runs : null, all = runs ? runs.map(function (r) { return r.s; }).join('') : it, z = fit(all, sz, b, maxW), by = cy + (i - (n - 1) / 2) * lead + 0.36 * z;
+      if (!runs) { T(o, it, al === 'l' ? x + pad : al === 'r' ? x + w - pad : cx, by, z, b, al); return; }
+      var px = al === 'l' ? x + pad : al === 'r' ? x + w - pad - tw(all, z, b) : cx - tw(all, z, b) / 2;
+      runs.forEach(function (r) {
+        var rw = tw(r.s, z, b);
+        T(o, r.s, px, by, z, b, 'l');
+        if (r.strike) o.push({ k: 'line', x1: px, y1: by - 0.3 * z, x2: px + rw, y2: by - 0.3 * z, w: 0.7 });
+        px += rw;
+      });
+    });
+  }
+  function tableInk(o, tb, x0, y0) {
+    var xs = [x0], ys = [y0];
+    tb.cw.forEach(function (w) { xs.push(xs[xs.length - 1] + w); });
+    tb.rh.forEach(function (h) { ys.push(ys[ys.length - 1] + h); });
+    tb.cells.forEach(function (c) {
+      var x = xs[c.c], y = ys[c.r], w = xs[c.c + (c.cs || 1)] - x, h = ys[c.r + (c.rs || 1)] - y;
+      o.push({ k: 'rect', x: x, y: y, w: w, h: h });
+      cellInk(o, c, x, y, w, h);
+    });
+    return ys[ys.length - 1];
+  }
+
+  function page1(card) {
+    var o = [], bw = 170, bx = MX + CW - bw;
+    o.push({ k: 'img', x: MX, y: 26, w: 66, h: 64 });
+    T(o, 'KARTU KERJA SURFACING ( KO 1 )', PW / 2, 52, 14, 1, 'c');
+    T(o, 'AKADEMI REFRAKSI OPTISI & OPTOMETRY GAPOPIN', PW / 2, 72, 14, 1, 'c');
+    T(o, 'Lembar 3', bx, 42, 10, 0);
+    var lk = 'Lokasi Magang: ' + card.lokasi, lz = fit(lk, 10, 0, bw, 8);
+    T(o, clip(lk, lz, 0, bw), bx, 56, lz, 0);
+    var nm = 'Nama Cust : ' + card.nama, nz = fit(nm, 10, 0, 520, 8);
+    T(o, clip(nm, nz, 0, 520), MX, 110, nz, 0);
+    T(o, 'Tanggal : ' + card.tgl, MX + CW, 110, 10, 0, 'r');
+    T(o, 'KARTU KERJA', PW / 2, 136, 11, 1, 'c');
+    T(o, 'PRAKTIKUM LABORATORIUM SURFACING', PW / 2, 150, 11, 1, 'c');
+    var ye = tableInk(o, mainTable(card), MX, 160);
+    T(o, 'Keterangan :', MX, ye + 18, 10, 1);
+    ye = tableInk(o, preTable(card), MX, ye + 24);
+    tableInk(o, lensaTable(), MX, ye + 18);
+    return o;
+  }
+  function page2() {
+    var o = [], dots = '( ................................ )';
+    T(o, 'Lembar 4', MX + CW, 44, 10, 0, 'r');
+    T(o, 'KARTU KERJA', PW / 2, 74, 11, 1, 'c');
+    T(o, 'PRAKTIKUM LABORATORIUM SURFACING', PW / 2, 88, 11, 1, 'c');
+    T(o, 'PROSES PENGGOSOKAN & INSPEKSI:', MX, 124, 10.5, 1);
+    tableInk(o, inspTable(), MX, 138);
+    T(o, 'Pemeriksa', MX + CW / 4, 436, 10.5, 1, 'c');
+    T(o, 'Pembimbing / Instruktur', MX + CW * 3 / 4, 436, 10.5, 1, 'c');
+    T(o, dots, MX + CW / 4, 510, 10, 0, 'c');
+    T(o, dots, MX + CW * 3 / 4, 510, 10, 0, 'c');
+    return o;
+  }
+
+  /* ----- pratinjau SVG ----- */
+  function xe(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function svg(ops) {
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PW + ' ' + PH + '" font-family="Helvetica, Arial, \'Liberation Sans\', sans-serif" role="img" aria-hidden="true">' +
+      '<rect width="' + PW + '" height="' + PH + '" fill="#fff"/><g fill="none" stroke="#000" stroke-width="0.7" stroke-linecap="square">';
+    ops.forEach(function (p) {
+      if (p.k === 'rect') s += '<rect x="' + N(p.x) + '" y="' + N(p.y) + '" width="' + N(p.w) + '" height="' + N(p.h) + '"/>';
+      else if (p.k === 'line') s += '<line x1="' + N(p.x1) + '" y1="' + N(p.y1) + '" x2="' + N(p.x2) + '" y2="' + N(p.y2) + '"' + (p.w ? ' stroke-width="' + p.w + '"' : '') + '/>';
+    });
+    s += '</g><g fill="#000" stroke="none">';
+    ops.forEach(function (p) {
+      if (p.k === 'text') s += '<text xml:space="preserve" x="' + N(p.x) + '" y="' + N(p.y) + '" font-size="' + N(p.z) + '"' + (p.b ? ' font-weight="700"' : '') + (p.al === 'c' ? ' text-anchor="middle"' : p.al === 'r' ? ' text-anchor="end"' : '') + '>' + xe(p.s) + '</text>';
+      else if (p.k === 'img') s += '<image href="data:image/jpeg;base64,' + LOGO.b64 + '" x="' + N(p.x) + '" y="' + N(p.y) + '" width="' + N(p.w) + '" height="' + N(p.h) + '"/>';
+    });
+    return s + '</g></svg>';
+  }
+
+  /* ----- PDF ----- */
+  function latin1(s) { var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; }
+  function pstr(s) {   // string PDF dengan kode WinAnsi, karakter di atas 127 ditulis oktal
+    var o = '(';
+    chars(s).forEach(function (ch) {
+      var c = code(ch);
+      o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : c > 126 ? '\\' + ('00' + c.toString(8)).slice(-3) : String.fromCharCode(c);
+    });
+    return o + ')';
+  }
+  function inkPdf(ops) {
+    var c = ['0 g 0 G 0.7 w'];
+    ops.forEach(function (p) {
+      if (p.k === 'rect') c.push(N(p.x) + ' ' + N(PH - p.y - p.h) + ' ' + N(p.w) + ' ' + N(p.h) + ' re S');
+      else if (p.k === 'line') c.push((p.w ? 'q ' + p.w + ' w ' : '') + N(p.x1) + ' ' + N(PH - p.y1) + ' m ' + N(p.x2) + ' ' + N(PH - p.y2) + ' l S' + (p.w ? ' Q' : ''));
+      else if (p.k === 'text') {
+        var w = tw(p.s, p.z, p.b), x = p.al === 'c' ? p.x - w / 2 : p.al === 'r' ? p.x - w : p.x;
+        c.push('BT /' + (p.b ? 'F2' : 'F1') + ' ' + N(p.z) + ' Tf ' + N(x) + ' ' + N(PH - p.y) + ' Td ' + pstr(p.s) + ' Tj ET');
+      } else if (p.k === 'img') c.push('q ' + N(p.w) + ' 0 0 ' + N(p.h) + ' ' + N(p.x) + ' ' + N(PH - p.y - p.h) + ' cm /Im1 Do Q');
+    });
+    return c.join('\n');
+  }
+  function b64bytes(b64) { var b = atob(b64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function pdf(card) {
+    var pages = [page1(card), page2()], parts = [], offs = [], len = 0;
+    function put(x) { var u = typeof x === 'string' ? latin1(x) : x; parts.push(u); len += u.length; }
+    function obj(n, body) { offs[n] = len; put(n + ' 0 obj\n' + body + '\nendobj\n'); }
+    function stream(n, dict, bytes) { offs[n] = len; put(n + ' 0 obj\n<< ' + dict + ' /Length ' + bytes.length + ' >>\nstream\n'); put(bytes); put('\nendstream\nendobj\n'); }
+    var n = 6 + pages.length * 2, kids = pages.map(function (_, i) { return (7 + i * 2) + ' 0 R'; }).join(' ');
+    var ttl = 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : ''), hex = 'FEFF';
+    for (var i = 0; i < ttl.length; i++) hex += ('000' + ttl.charCodeAt(i).toString(16)).slice(-4);
+    put('%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>');
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    var jpg = b64bytes(LOGO.b64);
+    stream(5, '/Type /XObject /Subtype /Image /Width ' + LOGO.w + ' /Height ' + LOGO.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', jpg);
+    obj(6, '<< /Title <' + hex + '> /Producer (Kalkulator Optik) >>');
+    pages.forEach(function (ops, i) {
+      obj(7 + i * 2, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents ' + (8 + i * 2) + ' 0 R >>');
+      stream(8 + i * 2, '', latin1(inkPdf(ops)));
+    });
+    var xr = len, x = 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n';
+    for (var k = 1; k <= n; k++) x += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
+    put(x + 'trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xr + '\n%%EOF\n');
+    var out = new Uint8Array(len), p = 0;
+    parts.forEach(function (u) { out.set(u, p); p += u.length; });
+    return out;
+  }
+
+  /* ----- Word (.docx): paket ZIP tanpa kompresi ----- */
+  var CRC = null;
+  function crc32(u) {
+    if (!CRC) { CRC = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } }
+    var c2 = 0xFFFFFFFF;
+    for (var i = 0; i < u.length; i++) c2 = CRC[(c2 ^ u[i]) & 255] ^ (c2 >>> 8);
+    return (c2 ^ 0xFFFFFFFF) >>> 0;
+  }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function zip(files) {
+    var d = new Date(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((Math.max(d.getFullYear(), 1980) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var out = [], cen = [], off = 0;
+    files.forEach(function (f) {
+      var nm = utf8(f.name), crc = crc32(f.data), sz = f.data.length;
+      var lh = new Uint8Array(30 + nm.length), v = new DataView(lh.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, 0, true);
+      v.setUint16(10, tm, true); v.setUint16(12, dt, true); v.setUint32(14, crc, true); v.setUint32(18, sz, true); v.setUint32(22, sz, true); v.setUint16(26, nm.length, true); lh.set(nm, 30);
+      var ce = new Uint8Array(46 + nm.length), w = new DataView(ce.buffer);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true);
+      w.setUint16(12, tm, true); w.setUint16(14, dt, true); w.setUint32(16, crc, true); w.setUint32(20, sz, true); w.setUint32(24, sz, true); w.setUint16(28, nm.length, true); w.setUint32(42, off, true); ce.set(nm, 46);
+      out.push(lh, f.data); cen.push(ce); off += lh.length + sz;
+    });
+    var cs = cen.reduce(function (a, u) { return a + u.length; }, 0), end = new Uint8Array(22), e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    var all = out.concat(cen, [end]), tot = all.reduce(function (a, u) { return a + u.length; }, 0), res = new Uint8Array(tot), p = 0;
+    all.forEach(function (u) { res.set(u, p); p += u.length; });
+    return res;
+  }
+
+  var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  var RF = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>';
+  function tw20(pt) { return Math.round(pt * 20); }
+  function rpr(sz, b, strike) { var h = Math.round(sz * 2); return '<w:rPr>' + RF + (b ? '<w:b/><w:bCs/>' : '') + (strike ? '<w:strike/>' : '') + '<w:sz w:val="' + h + '"/><w:szCs w:val="' + h + '"/></w:rPr>'; }
+  function run(s, sz, b, strike) { return s === '' ? '' : '<w:r>' + rpr(sz, b, strike) + '<w:t xml:space="preserve">' + xe(s) + '</w:t></w:r>'; }
+  function par(inner, o) {   // o: al, before, after, ind (twips), keep, pb (halaman baru), tab (posisi tab kanan), sz (ukuran paragraf kosong)
+    o = o || {};
+    var p = (o.keep ? '<w:keepNext/>' : '') + (o.pb ? '<w:pageBreakBefore/>' : '') + (o.tab ? '<w:tabs><w:tab w:val="right" w:pos="' + o.tab + '"/></w:tabs>' : '') +
+      '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="240" w:lineRule="auto"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '"/>' : '') + (o.al ? '<w:jc w:val="' + o.al + '"/>' : '') + (o.sz ? '<w:rPr><w:sz w:val="' + Math.round(o.sz * 2) + '"/><w:szCs w:val="' + Math.round(o.sz * 2) + '"/></w:rPr>' : '');
+    return '<w:p><w:pPr>' + p + '</w:pPr>' + (inner || '') + '</w:p>';
+  }
+  function frac(a, d, sz, b) {   // pecahan bertumpuk (persamaan Word), sama dengan cara templat aslinya
+    function mr(t) { return '<m:r><m:rPr><m:nor/></m:rPr>' + rpr(sz, b) + '<m:t xml:space="preserve">' + xe(t) + '</m:t></m:r>'; }
+    return '<m:oMathPara><m:oMath><m:f><m:fPr><m:ctrlPr><w:rPr>' + RF + '<w:i/></w:rPr></m:ctrlPr></m:fPr><m:num>' + mr(a) + '</m:num><m:den>' + mr(d) + '</m:den></m:f></m:oMath></m:oMathPara>';
+  }
+  function cellXml(c, w) {
+    var sz = c.sz || 10, b = !!c.b, al = c.al === 'l' ? 'left' : c.al === 'r' ? 'right' : 'center', t = c.t, inner;
+    var ind = c.al === 'l' ? tw20(Math.max((c.pad == null ? 3 : c.pad) - 3, 0)) : 0;
+    if (t == null || t === '') inner = par('', { al: al });
+    else if (t.fr) {
+      var z = Math.min(sz, fit(t.fr[0], sz, b, w - 6), fit(t.fr[1], sz, b, w - 6));
+      inner = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>' + frac(t.fr[0], t.fr[1], z, b) + '</w:p>';
+    } else {
+      inner = (Array.isArray(t) ? t : [t]).map(function (it) {   // satu baris = satu paragraf; { runs } = teks dengan bagian yang dicoret
+        var runs = it && it.runs ? it.runs : [{ s: it }], all = runs.map(function (r) { return r.s; }).join(''), zz = fit(all, sz, b, w - 6);
+        return par(runs.map(function (r) { return run(r.s, zz, b, r.strike); }).join(''), { al: al, ind: ind });
+      }).join('');
+    }
+    return inner;
+  }
+  function tableXml(tb, o) {
+    o = o || {};
+    var nr = tb.rh.length, nc = tb.cw.length, org = {}, cov = {}, sum = tb.cw.reduce(function (a, x) { return a + x; }, 0);
+    tb.cells.forEach(function (c) {
+      org[c.r + ',' + c.c] = c;
+      for (var i = 0; i < (c.rs || 1); i++) for (var j = 0; j < (c.cs || 1); j++) if (i || j) cov[(c.r + i) + ',' + (c.c + j)] = { o: c, di: i, dj: j };
+    });
+    function span(c, a, k) { var s = 0; for (var i = 0; i < k; i++) s += tb.cw[a + i]; return s; }
+    var bd = o.noBorder ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="nil"/>'; }).join('') + '</w:tblBorders>'
+      : '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('') + '</w:tblBorders>';
+    var x = '<w:tbl><w:tblPr><w:tblW w:w="' + tw20(sum) + '" w:type="dxa"/>' + bd + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
+      tb.cw.map(function (w) { return '<w:gridCol w:w="' + tw20(w) + '"/>'; }).join('') + '</w:tblGrid>';
+    for (var r = 0; r < nr; r++) {
+      x += '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + tw20(tb.rh[r]) + '" w:hRule="atLeast"/></w:trPr>';
+      for (var c = 0; c < nc;) {
+        var cell = org[r + ',' + c], cv2 = cov[r + ',' + c];
+        if (cell) {
+          var cs = cell.cs || 1, w = span(cell, c, cs);
+          x += '<w:tc><w:tcPr><w:tcW w:w="' + tw20(w) + '" w:type="dxa"/>' + (cs > 1 ? '<w:gridSpan w:val="' + cs + '"/>' : '') + ((cell.rs || 1) > 1 ? '<w:vMerge w:val="restart"/>' : '') + '<w:vAlign w:val="' + (o.top ? 'top' : 'center') + '"/></w:tcPr>' + cellXml(cell, w) + '</w:tc>';
+          c += cs;
+        } else if (cv2 && cv2.dj === 0) {
+          var cs2 = cv2.o.cs || 1;
+          x += '<w:tc><w:tcPr><w:tcW w:w="' + tw20(span(cv2.o, c, cs2)) + '" w:type="dxa"/>' + (cs2 > 1 ? '<w:gridSpan w:val="' + cs2 + '"/>' : '') + '<w:vMerge/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc>';
+          c += cs2;
+        } else c++;
+      }
+      x += '</w:tr>';
+    }
+    return x + '</w:tbl>';
+  }
+  function logoXml() {
+    var cx = 66 * 12700, cy = 64 * 12700;
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="1" name="Logo" descr="Logo Akademi Refraksi Optisi &amp; Optometry Gapopin"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="logo.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+  }
+  function boxTable(widths, cells, h) {   // tabel tanpa garis untuk kop dan tanda tangan: cells = isi paragraf per kolom, tiap kolom { x: xml, va }
+    var sum = widths.reduce(function (a, x) { return a + x; }, 0);
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + tw20(sum) + '" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="nil"/>'; }).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
+      widths.map(function (w) { return '<w:gridCol w:w="' + tw20(w) + '"/>'; }).join('') + '</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + tw20(h) + '" w:hRule="atLeast"/></w:trPr>' +
+      cells.map(function (c, i) { return '<w:tc><w:tcPr><w:tcW w:w="' + tw20(widths[i]) + '" w:type="dxa"/><w:vAlign w:val="' + (c.va || 'center') + '"/></w:tcPr>' + c.x + '</w:tc>'; }).join('') + '</w:tr></w:tbl>';
+  }
+  function body1(card) {
+    var tab = tw20(CW), lk = 'Lokasi Magang: ' + card.lokasi, lz = fit(lk, 10, 0, 160, 8);
+    var head = boxTable([166, 410, 210], [
+      { x: par(logoXml(), { al: 'left' }) },
+      { x: par(run('KARTU KERJA SURFACING ( KO 1 )', 14, 1), { al: 'center', after: 120 }) + par(run('AKADEMI REFRAKSI OPTISI & OPTOMETRY GAPOPIN', 14, 1), { al: 'center' }) },
+      { x: par(run('Lembar 3', 10), { ind: 800, after: 60 }) + par(run(clip(lk, lz, 0, 160), lz), { ind: 800 }), va: 'top' }], 70);
+    var nm = 'Nama Cust : ' + card.nama, nz = fit(nm, 10, 0, 520, 8);
+    return head +
+      par(run(clip(nm, nz, 0, 520), nz) + '<w:r><w:tab/></w:r>' + run('Tanggal : ' + card.tgl, 10), { before: 80, tab: tab }) +
+      par(run('KARTU KERJA', 11, 1), { al: 'center', before: 160 }) + par(run('PRAKTIKUM LABORATORIUM SURFACING', 11, 1), { al: 'center', after: 140 }) +
+      tableXml(mainTable(card)) +
+      par(run('Keterangan :', 10, 1), { before: 120, after: 60, keep: 1 }) +
+      tableXml(preTable(card)) +
+      par('', { sz: 4, after: 280 }) +
+      tableXml(lensaTable());
+  }
+  function body2() {
+    var dots = '( ................................ )';
+    function sig(t) { return par(run(t, 10.5, 1), { al: 'center', after: 1000 }) + par(run(dots, 10), { al: 'center' }); }
+    return par(run('Lembar 4', 10), { al: 'right', pb: 1 }) +
+      par(run('KARTU KERJA', 11, 1), { al: 'center', before: 140 }) + par(run('PRAKTIKUM LABORATORIUM SURFACING', 11, 1), { al: 'center', after: 300 }) +
+      par(run('PROSES PENGGOSOKAN & INSPEKSI:', 10.5, 1), { after: 140, keep: 1 }) +
+      tableXml(inspTable()) +
+      par('', { sz: 4, after: 400 }) +
+      boxTable([393, 393], [{ x: sig('Pemeriksa'), va: 'top' }, { x: sig('Pembimbing / Instruktur'), va: 'top' }], 110) +
+      par('', { sz: 4 });
+  }
+  function docx(card) {
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    var doc = X + '<w:document ' + NS + '><w:body>' + body1(card) + body2() +
+      '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape" w:code="9"/><w:pgMar w:top="560" w:right="560" w:bottom="560" w:left="560" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var styles = X + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:eastAsia="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="id-ID" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+      '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+    var ct = X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+    var rels = X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+    var drels = X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.jpg"/></Relationships>';
+    var core = X + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xe('Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : '')) + '</dc:title><dc:creator>Kalkulator Optik</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + new Date().toISOString().replace(/\.\d+Z$/, 'Z') + '</dcterms:created></cp:coreProperties>';
+    return zip([
+      { name: '[Content_Types].xml', data: utf8(ct) }, { name: '_rels/.rels', data: utf8(rels) }, { name: 'docProps/core.xml', data: utf8(core) },
+      { name: 'word/document.xml', data: utf8(doc) }, { name: 'word/styles.xml', data: utf8(styles) }, { name: 'word/_rels/document.xml.rels', data: utf8(drels) },
+      { name: 'word/media/logo.jpg', data: b64bytes(LOGO.b64) }]);
+  }
+
+  return { page1: page1, page2: page2, svg: svg, pdf: pdf, docx: docx };
+})();
+
+/* ---------- Cetak Kartu Kerja: dialog dan unduhan ---------- */
+var PRS = { nama: '', tgl: '', tglEdit: false, lokasi: '', pg: 1 };   // nama dan tanggal hanya selama aplikasi terbuka. Lokasi magang diingat
+var PR_JENIS = 'SFB';   // jenis bahan lensa selalu SFB, diisi otomatis tanpa isian
+var PR_KEY = 'kks-print-v1';
+try {
+  var _pj = JSON.parse(localStorage.getItem(PR_KEY) || '{}');
+  if (typeof _pj.lokasi === 'string') PRS.lokasi = _pj.lokasi.slice(0, 60);
+} catch (e) { /* penyimpanan tidak tersedia: pakai bawaan */ }
+function prStore() { try { localStorage.setItem(PR_KEY, JSON.stringify({ lokasi: PRS.lokasi })); } catch (e) { /* abaikan */ } }
+function prResetFields() { PRS.nama = ''; PRS.tglEdit = false; }
+function prEsc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function prP2(n) { return (n < 10 ? '0' : '') + n; }
+function prToday() { var d = new Date(); return d.getFullYear() + '-' + prP2(d.getMonth() + 1) + '-' + prP2(d.getDate()); }
+var PR_BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+function prDays(y, m) { return new Date(y, m, 0).getDate(); }   // jumlah hari dalam bulan m (1 sampai 12)
+function prTglText(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+
+// Satu baris mata (R atau L) dari hasil hitung yang sama dengan yang tampil di halaman. Yang dicetak resep setelah transposisi, sama seperti yang dipakai hitungan
+function prRow(lbl, ev, jenis) {
+  var z = { lbl: lbl, sph: '', cyl: '', ax: '', bc: '', tools: null, et: [], ct: [], gr: [], fn: [], po: [], dia: '', n: '', t: '', jenis: '' };
+  if (!ev || ev.state !== 'ok') return z;
+  var r = ev.r, th = ev.thick;
+  var tv = function (x) { return Lx(Math.abs(x - th) < 1e-9 ? trim(th) : fD(x)); };   // angka yang sama dengan tebal minimal ditulis apa adanya (1.4), hasil hitung 3 desimal
+  var fx = function (x) { return Lx(fD(x)); };
+  z.sph = Lx(sgn(ev.sph));
+  if (r.hasCyl) { z.cyl = Lx(sgn(ev.cyl)); z.ax = trim(ev.ax) + '\u00B0'; }
+  z.bc = Lx(sgn(r.BC));
+  z.tools = [Lx(sgn(r.F1)), Lx(r.F2.map(function (x) { return sgn(x); }).join('/'))];
+  z.et = r.ET.map(tv); z.ct = r.CT.map(tv);
+  z.gr = r.grinding.map(fx); z.fn = r.finning.map(fx); z.po = r.polishing.map(fx);
+  z.dia = String(r.dia); z.n = Lx(trim(ev.n)); z.t = String(r.t); z.jenis = jenis;
+  return z;
+}
+function prCard() {
+  var pre = evalPre(), P = S.pre;
+  var ev = { od: evalEye('od', preOf(pre, 'od')), os: evalEye('os', preOf(pre, 'os')) };
+  var good = function (v) { return !bad(v) && v > 0; };
+  var f = function (v) { return good(v) ? Lx(mm(v)) : ''; };
+  var pd = '', mbs = '', E = pre ? Lx(mm(pre.ED)) : '';
+  if (P.mono) {
+    var a = num(P.PDod), b = num(P.PDos);
+    pd = good(a) && good(b) ? f(a + b) : good(a) ? 'R ' + f(a) : good(b) ? 'L ' + f(b) : '';   // cetak PD binocular = PD OD + PD OS. Bila baru satu mata terisi, tampil mata itu saja
+    if (pre) {   // MBS di cetak satu angka, rumus PD binocular (PD = PD OD + PD OS). Bila baru satu mata terisi, pakai MBS mata itu
+      var one = pre.od || pre.os;
+      if (good(a) && good(b)) one = calcPrecal({ A: pre.A, DBL: pre.DBL, PD: a + b, shape: pre.shape, ed: pre.ed, B: pre.B });
+      if (one) mbs = Lx(mm(one.MBS));
+    }
+  } else { pd = f(num(P.PD)); if (pre) mbs = Lx(mm(pre.MBS)); }
+  var jenis = PR_JENIS;
+  return {
+    nama: PRS.nama.trim(), tgl: prTglText(PRS.tgl), lokasi: PRS.lokasi.trim(),
+    rows: [prRow('R', ev.od, jenis), prRow('L', ev.os, jenis)],
+    pre: { A: f(num(P.A)), B: f(num(P.B)), E: E, DBL: f(num(P.DBL)), PD: pd, MBS: mbs, shape: P.shape === 'bulat' ? 'Bulat' : 'Kotak', frame: P.frame === 'nylon' || P.frame === 'rimless' ? P.frame : 'full' },
+    ev: ev
+  };
+}
+function prFileName(card, ext) {
+  var base = 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : '') + (card.tgl ? ' - ' + card.tgl : '');
+  base = base.replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).trim();
+  return base + '.' + ext;
+}
+
+var prDlg = $('#pr-dlg');
+function prRender() {
+  var card = prCard(), h = '';
+  [PRX.page1(card), PRX.page2()].forEach(function (ops, i) { h += '<div data-pg="' + (i + 1) + '"' + (PRS.pg === i + 1 ? '' : ' hidden') + '>' + PRX.svg(ops) + '</div>'; });
+  $('#pr-prev').innerHTML = h;
+  var w = [];
+  [['R', card.ev.od], ['L', card.ev.os]].forEach(function (x) {
+    var st = x[1].state;
+    if (st !== 'ok') w.push(x[0] + ': ' + _T(st === 'empty' ? 'cetak.resep_belum_diisi' : st === 'wait' ? 'cetak.precal_belum_lengkap' : 'cetak.isian_tidak_valid'));
+  });
+  var el = $('#pr-warn');
+  el.hidden = !w.length;
+  el.innerHTML = w.length ? prEsc(_T('cetak.baris_kosong')) + '<ul>' + w.map(function (x) { return '<li>' + prEsc(x) + '</li>'; }).join('') + '</ul>' : '';
+}
+// Tanggal diisi urut tanggal, bulan, tahun (tiga kolom), tidak bergantung pada bahasa atau format tanggal perangkat. PRS.tgl tetap berbentuk yyyy-mm-dd
+$('#pr-tg-m').innerHTML = '<option value="">' + prEsc(_T('cetak.tgl_bulan')) + '</option>' + PR_BLN.map(function (n, i) { return '<option value="' + (i + 1) + '">' + n + '</option>'; }).join('');
+function prTglSet(iso) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  $('#pr-tg-d').value = m ? String(+m[3]) : ''; $('#pr-tg-m').value = m ? String(+m[2]) : ''; $('#pr-tg-y').value = m ? m[1] : '';
+  $('#pr-tg-d').removeAttribute('aria-invalid');
+}
+function prTglRead() {
+  var dEl = $('#pr-tg-d'), d = parseInt(dEl.value, 10), mo = parseInt($('#pr-tg-m').value, 10), y = parseInt($('#pr-tg-y').value, 10);
+  var ok = d >= 1 && mo >= 1 && y >= 1000 && d <= prDays(y, mo);
+  PRS.tgl = ok ? y + '-' + prP2(mo) + '-' + prP2(d) : '';
+  PRS.tglEdit = true;
+  if (d >= 1 && mo >= 1 && y >= 1000 && !ok) dEl.setAttribute('aria-invalid', 'true'); else dEl.removeAttribute('aria-invalid');
+}
+function prOpen() {
+  if (!PRS.tglEdit) PRS.tgl = prToday();
+  PRS.pg = 1;
+  $('#pr-prev').classList.remove('zoom'); $('#pr-prev').setAttribute('aria-pressed', 'false');
+  $('#pr-nama').value = PRS.nama; prTglSet(PRS.tgl); $('#pr-lok').value = PRS.lokasi;
+  $('#pr-pg1').checked = true;
+  $('#pr-msg').hidden = true;
+  prRender();
+  if (typeof prDlg.showModal === 'function') prDlg.showModal(); else prDlg.setAttribute('open', '');
+}
+function prDownload(kind) {
+  var card = prCard(), msg = $('#pr-msg');
+  try {
+    var pdf = kind === 'pdf', name = prFileName(card, pdf ? 'pdf' : 'docx');
+    var blob = new Blob([pdf ? PRX.pdf(card) : PRX.docx(card)], { type: pdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    msg.className = 'msg info'; msg.textContent = _T(pdf ? 'cetak.pdf_diunduh' : 'cetak.word_diunduh') + ' ' + name;
+  } catch (e) {
+    msg.className = 'msg bad'; msg.textContent = _T('cetak.gagal');
+  }
+  msg.hidden = false;
+}
+$('#pr-open').addEventListener('click', prOpen);
+$('#pr-close').addEventListener('click', function () { prDlg.close(); });
+prDlg.addEventListener('click', function (e) { if (e.target === prDlg) prDlg.close(); });
+$('#pr-nama').addEventListener('input', function () { PRS.nama = this.value; prRender(); });
+['#pr-tg-d', '#pr-tg-y'].forEach(function (sel) {
+  $(sel).addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); prTglRead(); prRender(); });
+});
+$('#pr-tg-y').addEventListener('change', function () { prTglClamp(); prTglRead(); prRender(); });
+$('#pr-tg-m').addEventListener('change', function () { prTglClamp(); prTglRead(); prRender(); });
+function prTglClamp() {   // ganti bulan atau tahun: hari yang kelewat batas (mis. 31 ke Februari) diturunkan ke hari terakhir bulan itu
+  var d = parseInt($('#pr-tg-d').value, 10), mo = parseInt($('#pr-tg-m').value, 10), y = parseInt($('#pr-tg-y').value, 10);
+  if (d >= 1 && mo >= 1 && y >= 1000 && d > prDays(y, mo)) $('#pr-tg-d').value = String(prDays(y, mo));
+}
+$('#pr-lok').addEventListener('input', function () { PRS.lokasi = this.value; prStore(); prRender(); });
+[1, 2].forEach(function (n) {
+  $('#pr-pg' + n).addEventListener('change', function () {
+    PRS.pg = n;
+    Array.prototype.forEach.call(document.querySelectorAll('#pr-prev [data-pg]'), function (d) { d.hidden = d.getAttribute('data-pg') !== String(n); });
+  });
+});
+function prZoom() { var el = $('#pr-prev'); el.classList.toggle('zoom'); el.setAttribute('aria-pressed', el.classList.contains('zoom') ? 'true' : 'false'); }
+$('#pr-prev').addEventListener('click', prZoom);
+$('#pr-prev').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); prZoom(); } });
+$('#pr-pdf').addEventListener('click', function () { prDownload('pdf'); });
+$('#pr-doc').addEventListener('click', function () { prDownload('docx'); });
 
 /* ---------- Beranda dan perpindahan halaman ---------- */
 // Fitur baru: tambah satu baris di FEATURES. Isi ready: true dan route jika halamannya sudah ada
@@ -9081,7 +9688,7 @@ document.addEventListener('keydown', function (e) {
 // SEARCH_KW menambah istilah yang tidak ada di judul, mis. "pinhole", "grinding", "astigmat", biar menu tetap ketemu
 // Menu baru di FEATURES otomatis ikut dicari. Tambah kata kuncinya di SEARCH_KW (kunci = route menu) jika perlu
 var SEARCH_KW = {
-  kartu: 'surfacing precal data frame ed dec mbs diameter base curve bc tools f1 f2 radius jari-jari kelengkungan sagita ketebalan et ct blank grinding finning polishing resep spheris cylinder axis transposisi',
+  kartu: 'surfacing precal data frame ed dec mbs diameter base curve bc tools f1 f2 radius jari-jari kelengkungan sagita ketebalan et ct blank grinding finning polishing resep spheris cylinder axis transposisi cetak print pdf word unduh download',
   mbs: 'precal frame kacamata ed dec mbs diameter lensa pd binocular monocular decentration dbl',
   bc: 'bc se spherical equivalent lengkung dasar kelengkungan permukaan depan',
   ft: 'f1 f2 permukaan depan belakang tool',
@@ -10658,7 +11265,7 @@ function lgSpeak(src) {
       .replace(/\^\{([^{}]*)\}|\^(\w)/g, function (m, a, b) { return ' pangkat ' + (a || b) + ' '; })
       .replace(/_\{([^{}]*)\}|_(\w)/g, function (m, a, b) { return ' ' + (a || b) + ' '; });
   } while (s !== p);
-  return s.replace(/\\,/g, ' ').replace(/[{}]/g, '').replace(/−/g, ' minus ').replace(/\+/g, ' tambah ').replace(/[×·]/g, ' kali ').replace(/÷/g, ' dibagi ')
+  return s.replace(/\\,/g, ' ').replace(/[{}]/g, '').replace(/−/g, ' minus ').replace(/\+(?=\d)/g, ' plus ').replace(/\+/g, ' tambah ').replace(/[×·]/g, ' kali ').replace(/÷/g, ' dibagi ')
     .replace(/=/g, ' sama dengan ').replace(/≈/g, ' kira-kira ').replace(/≤/g, ' kurang dari atau sama dengan ').replace(/≥/g, ' lebih dari atau sama dengan ')
     .replace(/→/g, ' menjadi ').replace(/\s+/g, ' ').replace(/^\s|\s$/g, '');
 }
@@ -10716,7 +11323,7 @@ function lgNum(x, min, max) {
 }
 function lgN(x, min, max) { return lgNum(x, min == null ? 2 : min, max); }   // dioptri: paling sedikit 2 desimal
 function lgP(x, min, max) { var s = lgN(x, min, max); return s.charAt(0) === MIN ? '(' + s + ')' : s; }   // angka minus dalam kurung (operan di tengah rumus)
-function lgS(x, min) { var s = lgN(x, min); return (s.charAt(0) === MIN || Number(s) === 0) ? s : '+' + s; }   // selalu bertanda, seperti hasil di layar (+4.75)
+function lgS(x, min, max) { var s = lgN(x, min, max); return (s.charAt(0) === MIN || Number(s) === 0) ? s : '+' + s; }   // selalu bertanda, seperti hasil di layar (+4.75)
 function lgF(x, d) { var s = Math.abs(x).toFixed(d); return (x < 0 && Number(s) !== 0 ? MIN : '') + s; }   // jumlah desimal tetap
 function lgFS(x, d) { var s = lgF(x, d); return (s.charAt(0) === MIN || Number(s) === 0) ? s : '+' + s; }
 function lgG(x) { return lgNum(Number(x.toPrecision(6)), 0, 10); }   // angka antara, 6 angka berarti
@@ -10798,8 +11405,8 @@ function lgPowSym(i) { return i ? '(Sph + Cyl)' : 'Sph'; }
 function lgDkN(n) { return ['n', 'indeks bias', lgN(n, 0)]; }
 function lgDkDia(d) { return ['Ø', 'diameter lensa', lgMm(lgN(d, 0))]; }
 function lgDkRx(o) {
-  var r = [['Sph', 'spheris (dioptri)', lgN(o.sph)]];
-  if (o.two) r.push(['Cyl', 'cylinder (dioptri)', lgN(o.cyl)]);
+  var r = [['Sph', 'spheris (dioptri)', lgS(o.sph)]];
+  if (o.two) r.push(['Cyl', 'cylinder (dioptri)', lgS(o.cyl)]);
   return r;
 }
 function lgDkTh(kind, v) { return [kind, kind === 'ET' ? 'tebal tepi' : 'tebal tengah', lgMm(v)]; }
@@ -10815,11 +11422,11 @@ function lgTrNote(o, noAx) {
 function lgTrSheet(o, noAx) {
   var b = o.orig, bl, ao, dk;
   if (!o.tr || !b) return null;
-  dk = [['Sph', 'spheris (dioptri)', lgN(b.sph)], ['Cyl', 'cylinder (dioptri)', lgN(b.cyl)]];
+  dk = [['Sph', 'spheris (dioptri)', lgS(b.sph)], ['Cyl', 'cylinder (dioptri)', lgS(b.cyl)]];
   if (!noAx) dk.push(['Axis', 'axis lensa', String(b.ax) + lgTx('°')]);
   bl = [{ p: 'Transposisi mengubah bentuk resep (cylinder plus menjadi minus, atau sebaliknya) tanpa mengubah power lensa.' }, { dk: dk },
     { h: 'Spheris baru' },
-    { eq: lgChain('Sph′', ['Sph + Cyl', lgN(b.sph) + ' + ' + lgP(b.cyl), lgFS(o.sph, 2)]) },
+    { eq: lgChain('Sph′', ['Sph + Cyl', lgS(b.sph) + ' + ' + lgP(b.cyl), lgFS(o.sph, 2)]) },
     { h: 'Cylinder baru' },
     { eq: lgChain('Cyl′', ['−Cyl', MIN + '(' + lgFS(b.cyl, 2) + ')', lgFS(o.cyl, 2)]) }, { p: 'Tanda cylinder dibalik.' }];
   if (!noAx) {
@@ -10836,9 +11443,9 @@ function lgTrSheet(o, noAx) {
 
 // SE = Sph + ½ (Cyl)
 function lgSEChain(o) {
-  var shown = lgFS(o.SE, 2), exact = lgN(o.SE, 2, 6), steps;
+  var shown = lgFS(o.SE, 2), exact = lgS(o.SE, 2, 6), steps;
   if (!o.two) return lgChain('SE', ['Sph', lgFS(o.SE, 2)]);
-  steps = ['Sph + ' + LG_HALF + ' (Cyl)', lgN(o.sph) + ' + ' + LG_HALF + ' (' + lgN(o.cyl) + ')', lgN(o.sph) + ' + ' + lgP(o.cyl / 2)];
+  steps = ['Sph + ' + LG_HALF + ' (Cyl)', lgS(o.sph) + ' + ' + LG_HALF + ' (' + lgS(o.cyl) + ')', lgS(o.sph) + ' + ' + lgP(o.cyl / 2)];
   if (Math.abs(lgVal(exact) - lgVal(shown)) < 1e-9) steps.push(shown);
   else { steps.push(exact); steps.push(['≈', shown]); }   // SE punya 3 desimal (mis. −1.625), tampilan 2 desimal
   return lgChain('SE', steps);
@@ -10846,32 +11453,32 @@ function lgSEChain(o) {
 // BC = ½ (SE) + 6 (SE ≤ 0) atau SE + 6 (SE > 0), lalu dibulatkan ke kelipatan 0.25. Rantai ditulis dari rumus, diisi resep, sampai hasil
 function lgBCBlocks(o) {
   var two = o.two, minus = o.SE <= 0, st = [], bl = [{ dk: lgDkRx(o) }], same = Math.abs(o.BCraw - o.BC) < 1e-9, sph = o.sph, cyl = o.cyl;
-  bl.push({ p: minus ? 'Karena $SE = ' + lgN(o.SE) + ' ≤ 0$ (lensa minus), dipakai $BC = ' + LG_HALF + ' (SE) + 6$.' : 'Karena $SE = ' + lgN(o.SE) + ' > 0$ (lensa plus), dipakai $BC = SE + 6$.' });
+  bl.push({ p: minus ? 'Karena $SE = ' + lgS(o.SE) + ' ≤ 0$ (lensa minus), dipakai $BC = ' + LG_HALF + ' (SE) + 6$.' : 'Karena $SE = ' + lgS(o.SE) + ' > 0$ (lensa plus), dipakai $BC = SE + 6$.' });
   if (minus) {
     st.push(LG_HALF + ' (SE) + 6');
     if (two) {
       st.push(LG_HALF + ' (Sph + ' + LG_HALF + ' (Cyl)) + 6');
-      st.push(LG_HALF + ' (' + lgN(sph) + ' + ' + LG_HALF + ' (' + lgN(cyl) + ')) + 6');
-      st.push(LG_HALF + ' (' + lgN(sph) + ' + ' + lgP(cyl / 2) + ') + 6');
-      st.push(LG_HALF + ' (' + lgN(o.SE, 2, 6) + ') + 6');
+      st.push(LG_HALF + ' (' + lgS(sph) + ' + ' + LG_HALF + ' (' + lgS(cyl) + ')) + 6');
+      st.push(LG_HALF + ' (' + lgS(sph) + ' + ' + lgP(cyl / 2) + ') + 6');
+      st.push(LG_HALF + ' (' + lgS(o.SE, 2, 6) + ') + 6');
     } else {
       st.push(LG_HALF + ' (Sph) + 6');
-      st.push(LG_HALF + ' (' + lgN(sph) + ') + 6');
+      st.push(LG_HALF + ' (' + lgS(sph) + ') + 6');
     }
-    st.push(lgN(o.SE / 2, 2, 6) + ' + 6');
+    st.push(lgS(o.SE / 2, 2, 6) + ' + 6');
   } else {
     st.push('SE + 6');
     if (two) {
       st.push('Sph + ' + LG_HALF + ' (Cyl) + 6');
-      st.push(lgN(sph) + ' + ' + LG_HALF + ' (' + lgN(cyl) + ') + 6');
-      st.push(lgN(sph) + ' + ' + lgP(cyl / 2) + ' + 6');
-      st.push(lgN(o.SE, 2, 6) + ' + 6');
+      st.push(lgS(sph) + ' + ' + LG_HALF + ' (' + lgS(cyl) + ') + 6');
+      st.push(lgS(sph) + ' + ' + lgP(cyl / 2) + ' + 6');
+      st.push(lgS(o.SE, 2, 6) + ' + 6');
     } else {
       st.push('Sph + 6');
-      st.push(lgN(sph) + ' + 6');
+      st.push(lgS(sph) + ' + 6');
     }
   }
-  st.push(same ? lgFS(o.BC, 2) : lgN(o.BCraw, 2, 6));
+  st.push(same ? lgFS(o.BC, 2) : lgS(o.BCraw, 2, 6));
   bl.push({ eq: lgChain('BC', st, { nofin: !same }) });
   if (!same) {
     bl.push({ p: 'Dibulatkan ke kelipatan 0.25 terdekat.' });
@@ -10881,12 +11488,12 @@ function lgBCBlocks(o) {
 }
 // F2 = P − F1 di tiap meridian (P = Sph, atau Sph + Cyl)
 function lgF2Blocks(o) {
-  var bl = [{ dk: lgDkRx(o).concat([['F1', 'power permukaan depan (dioptri)', lgN(o.F1)]]) }], i, st;
+  var bl = [{ dk: lgDkRx(o).concat([['F1', 'power permukaan depan (dioptri)', lgS(o.F1)]]) }], i, st;
   for (i = 0; i < o.P.length; i++) {
     if (o.two) bl.push({ h: lgMer(o, i) });
     st = [lgPowSym(i) + ' − F1'];
-    st.push(i ? '(' + lgN(o.sph) + ' + ' + lgP(o.cyl) + ') − ' + lgP(o.F1) : lgN(o.sph) + ' − ' + lgP(o.F1));
-    if (i) st.push(lgN(o.P[i]) + ' − ' + lgP(o.F1));
+    st.push(i ? '(' + lgS(o.sph) + ' + ' + lgP(o.cyl) + ') − ' + lgP(o.F1) : lgS(o.sph) + ' − ' + lgP(o.F1));
+    if (i) st.push(lgS(o.P[i]) + ' − ' + lgP(o.F1));
     st.push(lgFS(o.F2[i], 2));
     bl.push({ eq: lgChain('F2', st) });
   }
@@ -10984,18 +11591,18 @@ function lgRemBlocks(o, which) {
 function lgCompChain(Ft, cp, lhs, out) {
   var idx = cp.idx, pad = cp.pad !== 0, k = cp.k, pp = pad ? ' + ' + lgP(cp.pad) : '', exact = Ft * k + cp.pad, shown = lgFS(out, 2), st;
   st = ['F_{t}' + (idx ? ' × ' + lgFr('n_{m} − 1', 'n_{t} − 1') : '') + (pad ? ' + pad' : '')];
-  st.push(lgN(Ft) + (idx ? ' × ' + lgFr(lgN(cp.nm, 0) + ' − 1', lgN(cp.nt, 0) + ' − 1') : '') + pp);
+  st.push(lgS(Ft) + (idx ? ' × ' + lgFr(lgN(cp.nm, 0) + ' − 1', lgN(cp.nt, 0) + ' − 1') : '') + pp);
   if (idx) {
-    st.push(lgN(Ft) + ' × ' + lgFr(lgN(cp.nm - 1, 0), lgN(cp.nt - 1, 0)) + pp);
-    st.push([Math.abs(k - Number(k.toFixed(4))) < 1e-9 ? '=' : '≈', lgN(Ft) + ' × ' + lgN(k, 4, 4) + pp]);
-    if (pad) st.push(['≈', lgN(Ft * k, 2, 4) + pp]);
+    st.push(lgS(Ft) + ' × ' + lgFr(lgN(cp.nm - 1, 0), lgN(cp.nt - 1, 0)) + pp);
+    st.push([Math.abs(k - Number(k.toFixed(4))) < 1e-9 ? '=' : '≈', lgS(Ft) + ' × ' + lgN(k, 4, 4) + pp]);
+    if (pad) st.push(['≈', lgS(Ft * k, 2, 4) + pp]);
   }
   st.push([lgSg(exact, shown), shown]);
   return lgChain(lhs, st);
 }
 // Diketahui untuk kompensasi tool: power tool sebenarnya (Ft), indeks tool dan lensa (bila ada kompensasi indeks), dan pad (bila tidak nol)
 function lgCompDk(Ft, cp, meaning) {
-  var r = [['F_{t}', meaning, lgN(Ft)]];
+  var r = [['F_{t}', meaning, lgS(Ft)]];
   if (cp.idx) r.push(['n_{m}', 'indeks tool', lgN(cp.nm, 0)], ['n_{t}', 'indeks lensa', lgN(cp.nt, 0)]);
   if (cp.pad !== 0) r.push(['pad', 'tambahan power tool (dioptri)', lgS(cp.pad)]);
   return { dk: r };
@@ -11059,12 +11666,12 @@ var LGK = {
     return { title: 'F1 (permukaan depan)', blocks: bl };
   },
   F2: function (o) { return { title: 'F2 (permukaan belakang)', blocks: lgTrNote(o, o.noAx).concat(lgF2Blocks(o)) }; },
-  R1: function (o) { return { title: 'Radius F1', blocks: [{ dk: [['D', 'power permukaan depan F1 (dioptri)', lgN(o.F1)], lgDkN(o.n)] }, { eq: lgRadChain(o.F1, o.n, o.radF1) }].concat(isFinite(o.radF1) ? [] : [{ p: 'Power 0 berarti permukaan datar, jadi radiusnya tak hingga.' }]) }; },
+  R1: function (o) { return { title: 'Radius F1', blocks: [{ dk: [['D', 'power permukaan depan F1 (dioptri)', lgS(o.F1)], lgDkN(o.n)] }, { eq: lgRadChain(o.F1, o.n, o.radF1) }].concat(isFinite(o.radF1) ? [] : [{ p: 'Power 0 berarti permukaan datar, jadi radiusnya tak hingga.' }]) }; },
   R2: function (o) {
     var bl = [], i;
     for (i = 0; i < o.F2.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) });
-      bl.push({ dk: [['D', 'power permukaan belakang F2 (dioptri)', lgN(o.F2[i])], lgDkN(o.n)] });
+      bl.push({ dk: [['D', 'power permukaan belakang F2 (dioptri)', lgS(o.F2[i])], lgDkN(o.n)] });
       bl.push({ eq: lgRadChain(o.F2[i], o.n, o.radF2[i]) });
       if (!isFinite(o.radF2[i])) bl.push({ p: 'Power 0 berarti permukaan datar, jadi radiusnya tak hingga.' });
     }
@@ -11075,7 +11682,7 @@ var LGK = {
     bl.push({ p: o.mode === 'exact' ? 'Rumus exact: sagita dari radius lengkung.' : 'Rumus approximate.' });
     for (i = 0; i < o.P.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) });
-      bl.push({ dk: [['D', 'power meridian (dioptri)', lgN(o.P[i])], lgDkDia(o.dia), lgDkN(o.n)] });
+      bl.push({ dk: [['D', 'power meridian (dioptri)', lgS(o.P[i])], lgDkDia(o.dia), lgDkN(o.n)] });
       bl = bl.concat(lgSagBlocks(o.P[i], o.dia, o.n, o.mode, o.sag[i]));
     }
     return { title: 'Sagita', blocks: bl };
@@ -11173,8 +11780,8 @@ function lgPreSheet(pre, key) {
 // ---- Vertex Power (back dan front) ----
 function lgBVPSheet(ev, key) {
   var f1 = ev.f1, f2 = ev.f2, nn = lgN(ev.n, 0), sub = 'F1 ' + sgn(f1) + ' · F2 ' + sgn(f2) + ' · t ' + trim(ev.tmm) + ' mm · n ' + trim(ev.n), shown;
-  var dkF = [['F1', 'power permukaan depan (dioptri)', lgN(f1)], ['F2', 'power permukaan belakang (dioptri)', lgN(f2)]];
-  if (key === 'D') return { title: 'Power nominal', sub: sub, blocks: [{ dk: dkF }, { eq: lgChain('D', ['F1 + F2', lgN(f1) + ' + ' + lgP(f2), lgFS(ev.nom, DECP)]) }] };
+  var dkF = [['F1', 'power permukaan depan (dioptri)', lgS(f1)], ['F2', 'power permukaan belakang (dioptri)', lgS(f2)]];
+  if (key === 'D') return { title: 'Power nominal', sub: sub, blocks: [{ dk: dkF }, { eq: lgChain('D', ['F1 + F2', lgS(f1) + ' + ' + lgP(f2), lgFS(ev.nom, DECP)]) }] };
   var dkT = dkF.concat([['t_{mm}', 'tebal pusat lensa', lgMm(trim(ev.tmm))], ['n', 'indeks bias', nn]]);
   var tBlocks = [
     { h: 'Tebal dalam meter' },
@@ -11186,10 +11793,10 @@ function lgBVPSheet(ev, key) {
       { h: 'Front vertex power' },
       { eq: lgChain('Fv', [
         'F1 + (' + lgFr('F2', '1 − (' + lgFr('t', 'n') + ') × F2') + ')',
-        lgN(f1) + ' + (' + lgFr(lgN(f2), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f2)) + ')',
-        lgN(f1) + ' + (' + lgFr(lgN(f2), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f2)) + ')',
-        lgN(f1) + ' + (' + lgFr(lgN(f2), lgG(ev.denF)) + ')',
-        lgN(f1) + ' + ' + lgP(ev.fTerm, 2, 6),
+        lgS(f1) + ' + (' + lgFr(lgS(f2), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f2)) + ')',
+        lgS(f1) + ' + (' + lgFr(lgS(f2), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f2)) + ')',
+        lgS(f1) + ' + (' + lgFr(lgS(f2), lgG(ev.denF)) + ')',
+        lgS(f1) + ' + ' + lgP(ev.fTerm, 2, 6),
         [lgSg(ev.fv, shown), shown]
       ]) }
     ]) };
@@ -11199,10 +11806,10 @@ function lgBVPSheet(ev, key) {
     { h: 'Back vertex power' },
     { eq: lgChain('F′v', [
       'F2 + (' + lgFr('F1', '1 − (' + lgFr('t', 'n') + ') × F1') + ')',
-      lgN(f2) + ' + (' + lgFr(lgN(f1), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f1)) + ')',
-      lgN(f2) + ' + (' + lgFr(lgN(f1), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f1)) + ')',
-      lgN(f2) + ' + (' + lgFr(lgN(f1), lgG(ev.den)) + ')',
-      lgN(f2) + ' + ' + lgP(ev.bTerm, 2, 6),
+      lgS(f2) + ' + (' + lgFr(lgS(f1), '1 − (' + lgFr(lgG(ev.tm), nn) + ') × ' + lgP(f1)) + ')',
+      lgS(f2) + ' + (' + lgFr(lgS(f1), '1 − ' + lgG(ev.tn) + ' × ' + lgP(f1)) + ')',
+      lgS(f2) + ' + (' + lgFr(lgS(f1), lgG(ev.den)) + ')',
+      lgS(f2) + ' + ' + lgP(ev.bTerm, 2, 6),
       [lgSg(ev.bv, shown), shown]
     ]) }
   ]) };
@@ -11291,7 +11898,7 @@ LG_G.od.b = LG_G.os.b = lgByO(lgOEye);
 LG_G.ftk.b = function (ev, key) {
   var cp = ev.comp, ki = ev.ki, sub = (ki.on ? 'Lensa n ' + trim(cp.nt) + ' · Tool n ' + trim(cp.nm) : 'Tanpa kompensasi indeks') + (cp.pad !== 0 ? ' · pad ' + sgn(cp.pad) : '');
   if (key === 'K') return { title: 'Faktor indeks', sub: sub, blocks: [{ dk: [['n_{m}', 'indeks tool', lgN(cp.nm, 0)], ['n_{t}', 'indeks lensa', lgN(cp.nt, 0)]] }, { eq: lgChain('k', [lgFr('n_{m} − 1', 'n_{t} − 1'), lgFr(lgN(cp.nm, 0) + ' − 1', lgN(cp.nt, 0) + ' − 1'), lgFr(lgN(cp.nm - 1, 0), lgN(cp.nt - 1, 0)), [Math.abs(cp.k - Number(cp.k.toFixed(4))) < 1e-9 ? '=' : '≈', lgN(cp.k, 4, 4)]]) }] };
-  if (key === 'FM') return { title: 'Setelah kompensasi indeks', sub: sub, blocks: [{ dk: [['F_{t}', 'power tool (dioptri)', lgN(ev.pt)], ['k', 'faktor indeks', lgN(cp.k, 4, 4)]] }, { eq: lgChain('F_{m}', ['F_{t} × k', lgN(ev.pt) + ' × ' + lgN(cp.k, 4, 4), [lgSg(ev.pt * cp.k, lgFS(cp.F1.Fm, 2)), lgFS(cp.F1.Fm, 2)]]) }] };
+  if (key === 'FM') return { title: 'Setelah kompensasi indeks', sub: sub, blocks: [{ dk: [['F_{t}', 'power tool (dioptri)', lgS(ev.pt)], ['k', 'faktor indeks', lgN(cp.k, 4, 4)]] }, { eq: lgChain('F_{m}', ['F_{t} × k', lgS(ev.pt) + ' × ' + lgN(cp.k, 4, 4), [lgSg(ev.pt * cp.k, lgFS(cp.F1.Fm, 2)), lgFS(cp.F1.Fm, 2)]]) }] };
   return { title: cp.on ? 'Tool yang dibutuhkan' : 'Power tool', sub: sub, blocks: [lgCompDk(ev.pt, cp, 'power tool (dioptri)'), { eq: lgCompChain(ev.pt, cp, 'Tool', cp.F1.F) }] };
 };
 // Lensometer dan Streak: hanya lembar transposisi. Datanya diisi oleh alat masing-masing (lmTrEv, stTrEv) dari nilai yang sedang tampil
