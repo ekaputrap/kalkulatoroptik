@@ -247,7 +247,7 @@ input[type="text"], select {
 }
 select { font-family: var(--f-ui); }
 input[type="text"]:focus, select:focus { border-color: var(--accent); }
-input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-soft); }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-soft); }
 input:disabled, select:disabled { opacity: .62; }
 ::placeholder { color: var(--ink-2); opacity: .55; }
 .ig { display: flex; gap: 6px; }
@@ -268,6 +268,30 @@ input:disabled, select:disabled { opacity: .62; }
 .pf.cp > input { flex: none; width: 5.4rem; }
 .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .9rem; min-height: 32px; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+/* tombol Samakan (kartu OS) di baris label Jenis lensa: saklar mini. Layar lebar: teks "Samakan" di kiri saklar polos. HP sempit (di bawah 390px): teks "Sama" pindah ke dalam saklar, jadi tetap terbaca tanpa menambah lebar. Tinggi 18px sama dengan satu baris label, jadi tinggi baris tidak berubah dan isian di sebelahnya tetap sejajar. Kotak centang aslinya (#os-same) tetap ada, disembunyikan secara visual, dan status dibaca lewat saudara + */
+.lbl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 4px; }   /* flex-wrap hanya jaring pengaman untuk layar di bawah sekitar 330px */
+.lbl-row > label:first-child { font-size: .78rem; font-weight: 650; color: var(--ink-2); letter-spacing: .02em; white-space: nowrap; }
+.lbl-row .check { position: relative; flex: none; margin: 0 0 0 auto; padding: 0; min-height: 0; gap: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lbl-row .check::before { content: ""; position: absolute; top: -4px; right: -6px; bottom: -4px; left: -6px; }
+.lbl-row .check input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.same-b { display: inline-flex; align-items: center; gap: 4px; height: 18px; font-size: .7rem; font-weight: 650; line-height: 1; color: var(--ink-2); white-space: nowrap; transition: color .15s; }
+.same-sw { flex: none; position: relative; width: 24px; height: 14px; border-radius: 999px; font-style: normal; background: var(--ink-2); background: color-mix(in srgb, var(--ink-2) 80%, var(--surface-2)); transition: background-color .18s; }
+.same-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 1.5px rgba(0, 0, 0, .3); transition: transform .18s, background-color .18s; }
+.same-in { display: none; }
+.lbl-row .check input:checked + .same-b { color: var(--accent); }
+.lbl-row .check input:checked + .same-b .same-sw { background: var(--accent); }
+.lbl-row .check input:checked + .same-b .same-sw::after { transform: translateX(10px); background: var(--accent-ink); }
+.lbl-row .check input:focus-visible + .same-b { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+@media (hover: hover) { .lbl-row .check:hover .same-b { color: var(--accent); } }
+@media (max-width: 389px) {
+  .same-t { display: none; }
+  .same-sw { width: 52px; height: 18px; }
+  .same-sw::after { top: 3px; left: 3px; width: 12px; height: 12px; }
+  .same-in { display: block; position: absolute; top: 0; bottom: 0; left: 18px; width: 34px; font-size: .64rem; font-weight: 700; line-height: 18px; letter-spacing: .02em; text-align: center; color: var(--surface); transition: left .18s, color .18s; }   /* mati: saklar di kiri, teks di kanan. Menyala: bertukar tempat */
+  .lbl-row .check input:checked + .same-b .same-sw::after { transform: translateX(34px); }
+  .lbl-row .check input:checked + .same-b .same-in { left: 0; color: var(--accent-ink); }
+}
+.f.ax { align-content: end; }
 
 .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
 .seg label { flex: 1; position: relative; min-width: 0; }
@@ -343,15 +367,6 @@ input:disabled, select:disabled { opacity: .62; }
 .tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; font-weight: 700; font-size: .72rem; letter-spacing: .04em; }
 .tag.od { background: var(--od); color: var(--on-od); }
 .tag.os { background: var(--os); color: var(--on-os); }
-/* rumus ED */
-.eq { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; overflow-wrap: normal; font: 1.15rem/1.25 "Cambria Math", "STIX Two Math", "Times New Roman", Times, serif; color: var(--ink); }
-.eq i { font-style: normal; }
-.eq-note { display: block; margin-top: 6px; color: var(--ink-2); }
-/* Akar kuadrat */
-.rad { display: inline-flex; align-items: stretch; }
-.rad > .rs { flex: none; width: .85em; height: auto; align-self: stretch; margin-top: .75px; overflow: visible; }
-.rad > .rs path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.rad > .rc { display: inline-flex; align-items: center; gap: .3em; padding: .2em .25em 0 .2em; border-top: 1.5px solid currentColor; }
 .tbl .over { color: var(--bad); font-weight: 700; }
 
 /* tombol kalkulator di pojok kanan atas header homepage */
@@ -1136,9 +1151,9 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
 }
 
 /* ---------- gambar lensa 2D dan 3D ---------- */
-.lv { --lv-f: var(--accent); --lv-b: #c2641a; --lv-hi: #a1389f; --lv-g: #a24b05; --lv-od: var(--od); --lv-on-od: var(--on-od); --lv-os: var(--os); --lv-on-os: var(--on-os); }   /* OD merah, OS biru: sama dengan chip OD dan OS */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lv { --lv-b: #f2a15c; --lv-hi: #dc9be9; --lv-g: #f0a04b; } }
-:root[data-theme="dark"] .lv { --lv-b: #f2a15c; --lv-hi: #dc9be9; --lv-g: #f0a04b; }
+.lv { --lv-f: var(--accent); --lv-b: #c2641a; --lv-hi: #a1389f; --lv-g: #a24b05; --lv-pal: #138a4b; --lv-eng: #a8780a; --lv-od: var(--od); --lv-on-od: var(--on-od); --lv-os: var(--os); --lv-on-os: var(--on-os); }   /* OD merah, OS biru: sama dengan chip OD dan OS */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lv { --lv-b: #f2a15c; --lv-hi: #dc9be9; --lv-g: #f0a04b; --lv-pal: #5ee08f; --lv-eng: #e8c24a; } }
+:root[data-theme="dark"] .lv { --lv-b: #f2a15c; --lv-hi: #dc9be9; --lv-g: #f0a04b; --lv-pal: #5ee08f; --lv-eng: #e8c24a; }
 .lv .eye-h { margin-bottom: 12px; }
 /* tombol pilihan: satu gaya (segmented), tinggi sama, lebar dibagi rata */
 .lv-sg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
@@ -1182,7 +1197,6 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
 .lv-qrow { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }
 .lv-ql { font: 600 .86rem/1.2 var(--f-ui); color: var(--ink); }
 .lv-q { flex: 1 1 200px; }
-.lv-qh { flex: 1 1 100%; margin: 0; font-size: .78rem; line-height: 1.35; }
 /* pilihan opsional: saklar, bukan tombol */
 .lv-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 .86rem/1.2 var(--f-ui); text-align: left; white-space: nowrap; touch-action: manipulation; }
 .lv-sw i { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: var(--ink-2); opacity: .45; transition: background .15s ease, opacity .15s ease; }
@@ -1212,6 +1226,22 @@ html[data-anim="off"] *, html[data-anim="off"] *::before, html[data-anim="off"] 
 .lv-t.lvc-f { fill: var(--lv-f); } .lv-t.lvc-bk { fill: var(--lv-b); } .lv-t.lvc-hi { fill: var(--lv-hi); } .lv-t.lvc-g { fill: var(--lv-g); }
 .lv-wedge { fill: var(--lv-hi); fill-opacity: .34; stroke: none; }
 .lv-shell { stroke: var(--lv-hi); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.lv-seg.lv-segd { stroke-width: 2.4; stroke-dasharray: 5 4; }
+.lv-seg { fill: none; stroke: var(--lv-hi); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
+/* tanda lensa progresif: pita warna di dalam lensa (koridor pekat, zona dekat lebih muda), garis permukaan depan, kurung berlabel di atas gambar */
+.lv-palb { fill: var(--lv-pal); fill-opacity: .3; stroke: none; } .lv-palb.n { fill-opacity: .14; }
+.lv-pals { fill: none; stroke: var(--lv-pal); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; } .lv-pals.d { stroke-width: 2.4; stroke-dasharray: 5 4; }
+.lv-pbr { stroke: var(--lv-pal); stroke-width: 2.4; stroke-linecap: round; } .lv-pbr.d { stroke-dasharray: 5 4; } .lv-pbr.f { stroke: var(--ink-2); stroke-width: 1.4; } .lv-pbr.t { stroke-width: 1.4; }
+.lv-pg { stroke: var(--lv-pal); stroke-width: 1; stroke-dasharray: 3 3; opacity: .85; }
+.lv-t.lvc-pal { fill: var(--lv-pal); }
+/* tampak depan lensa progresif: pita zona, tanda ukir emas seperti lensa asli, garis potong meridian */
+.lv-fv { margin-top: 4px; padding: 10px 12px 12px; border-top: 1px dashed var(--line); }
+.lv-fvt { margin: 0 0 4px; font: 700 .8rem/1.2 var(--f-ui); color: var(--ink-2); }
+.lv-2d .lv-fv svg { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
+.lv-fc { fill: var(--accent-soft); fill-opacity: .55; stroke: none; } .lv-fo { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.lv-eng { fill: none; stroke: var(--lv-eng); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .lv-engf { fill: var(--lv-eng); stroke: none; }
+.lv-engt { font: 700 12px var(--f-num); fill: var(--lv-eng); }
+.lv-fcut { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .9; }
 .lv-tool { fill: var(--ink-2); fill-opacity: .2; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
 .lv-grd { fill: var(--lv-b); fill-opacity: .35; } .lv-fin { fill: var(--lv-b); fill-opacity: .6; } .lv-pol { fill: var(--lv-b); fill-opacity: .9; }
 .lv-blk { fill: var(--lv-b); fill-opacity: .25; } .lv-blkl { stroke: var(--lv-g); stroke-width: 1.2; stroke-dasharray: 4 3; }
@@ -1857,7 +1887,6 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
               <label><input type="radio" name="ed" data-k="pre.ed" value="biasa"><span data-t="kartu.ed_biasa"></span></label>
               <label><input type="radio" name="ed" data-k="pre.ed" value="pyth"><span data-t="kartu.ed_pythagoras"></span></label>
             </div>
-            <p class="hint" id="pre-ed-note" style="margin:8px 0 0"></p>
           </div>
           <div class="f" role="radiogroup" aria-labelledby="lbl-pre-sagmode">
             <span class="lbl" id="lbl-pre-sagmode" data-t="kartu.rumus_sagita"></span>
@@ -1957,7 +1986,6 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
                 <label><input type="radio" name="mbs-ed" data-k="mbs.ed" value="biasa"><span data-t="mbs.ed_biasa"></span></label>
                 <label><input type="radio" name="mbs-ed" data-k="mbs.ed" value="pyth"><span data-t="mbs.ed_pythagoras"></span></label>
               </div>
-              <p class="hint" id="mbs-ed-note" style="margin:8px 0 0"></p>
             </div>
           </div>
         </section>
@@ -2914,7 +2942,7 @@ var TEKS = {
   // ----- Kartu Kerja -----
   "kartu.kembali_ke_beranda": "Kembali ke beranda",
   "kartu.kartu_kerja_surfacing": "Kartu Kerja Surfacing",
-  "kartu.isian_di_bawah_adalah": "Ini contoh isian. Ubah angkanya atau ketuk Atur ulang untuk mulai dari awal.",
+  "kartu.isian_di_bawah_adalah": "Ini contoh isian. Ketuk Atur ulang untuk mulai dari awal.",
   "cetak.cetak": "Cetak",
   "cetak.cetak_kartu_kerja": "Cetak Kartu Kerja",
   "cetak.tutup": "Tutup",
@@ -2958,7 +2986,6 @@ var TEKS = {
   "kartu.rumus_ed": "Rumus ED",
   "kartu.ed_biasa": "Biasa",
   "kartu.ed_pythagoras": "Pythagoras",
-  "kartu.ed_pythagoras_catatan": "B wajib diisi. Bentuk frame tidak dipakai.",
   "kartu.rumus_sagita": "Rumus sagita",
   "kartu.approximate": "Approximate",
   "kartu.exact": "Exact",
@@ -2984,7 +3011,6 @@ var TEKS = {
   "mbs.rumus_ed": "Rumus ED",
   "mbs.ed_biasa": "Biasa",
   "mbs.ed_pythagoras": "Pythagoras",
-  "mbs.ed_pythagoras_catatan": "B wajib diisi. Bentuk frame tidak dipakai.",
   "mbs.hasil": "Hasil",
 
   // ----- Sagita -----
@@ -3217,12 +3243,27 @@ var TEKS = {
   "js.spheris": "Spheris",
   "js.cylinder": "Cylinder",
   "js.axis": "Axis",
+  "js.add": "ADD",
+  "js.desain_add": "Desain ADD",
+  "js.add_pal": "Progresif",
+  "js.add_flat": "Bifokal flat-top (D 28)",
+  "js.add_round": "Bifokal round (Ø 22)",
+  "js.et_atas": "ET tepi atas",
+  "js.et_bawah": "ET tepi bawah",
+  "viz.pal_jauh": "Zona jauh",
+  "viz.pal_jauh_s": "Jauh",
+  "viz.pal_koridor": "Koridor",
+  "viz.pal_dekat": "Zona dekat",
+  "viz.pal_dekat_s": "Dekat",
+  "viz.fv_judul": "Tampak depan",
   "js.jenis_lensa": "Jenis lensa",
   "js.ct": "CT",
   "js.mm": "mm",
   "js.indeks_bias": "Indeks bias",
   "js.n": "n",
-  "js.jenis_lensa_os_sama": "Jenis lensa OS sama dengan OD",
+  "js.jenis_lensa_os_sama": "Samakan",
+  "js.jenis_lensa_os_sama_s": "Sama",
+  "js.samakan_judul": "Samakan dengan OD: jenis lensa, CT/ET, ADD, desain ADD",
   "js.diameter": "Diameter Ø",
   "js.bc": "BC",
   "js.otomatis": "otomatis",
@@ -3232,11 +3273,6 @@ var TEKS = {
   // ----- Perhitungan -----
   "js.transposisi_sph_cyl_cyl": "Transposisi: Sph + Cyl, Cyl dibalik tandanya, Axis ± 90",
   "js.transposisi": "Transposisi",
-  "js.se_tidak_berubah_jadi": "SE tetap, jadi BC sama.",
-  "js.sagita_tiap_meridian_tidak": "Sagita tiap meridian tetap, kolom bertukar tempat.",
-  "js.hasil_tiap_meridian_tidak": "Hasil tiap meridian tetap, kolom bertukar tempat. t tetap.",
-  "js.se_bc_dan_f2": "SE, BC, dan F2 tiap meridian tetap, kolom bertukar tempat.",
-  "js.sph_sph_cyl_cyl": "Sph′ = Sph + Cyl. Cyl′ = −Cyl.",
   "js.isi_spheris_tulis_0": "Isi spheris (tulis 0 untuk plano).",
   "js.spheris_tidak_valid": "Spheris tidak valid.",
   "js.cylinder_tidak_valid": "Cylinder tidak valid.",
@@ -3248,16 +3284,11 @@ var TEKS = {
   // ----- Hasil -----
   "js.mbs": "MBS",
   "js.precal": "Precal",
-  "js.isi_a_dbl_dan": "Isi A, DBL, dan PD OD atau PD OS di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_dbl_dan_2": "Isi A, DBL, dan PD di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_b_dbl_dan": "Isi A, B, DBL, dan PD OD atau PD OS di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_b_dbl_dan_2": "Isi A, B, DBL, dan PD di tab Input untuk menghitung ED, DEC, MBS, dan diameter lensa.",
+  "js.isi_a_dbl_dan": "Isi A, DBL, dan PD OD atau PD OS di tab Input.",
+  "js.isi_a_dbl_dan_2": "Isi A, DBL, dan PD di tab Input.",
+  "js.isi_a_b_dbl_dan": "Isi A, B, DBL, dan PD OD atau PD OS di tab Input.",
+  "js.isi_a_b_dbl_dan_2": "Isi A, B, DBL, dan PD di tab Input.",
   "js.lengkapi_data_precal_a_b": "Lengkapi data precal (A, B, DBL,",
-  "js.ed_sama_dengan_a": "ED sama dengan A",
-  "js.ed_sama_dengan_a_2": "ED sama dengan A ditambah 2",
-  "js.ed_biasa_kotak_catatan": "Frame kotak: A + 2.",
-  "js.ed_biasa_bulat_catatan": "Frame bulat: sama dengan A.",
-  "js.ed_sama_dengan_akar": "ED sama dengan akar dari, A kuadrat ditambah B kuadrat",
   "js.dec": "DEC",
   "js.diameter_2": "Diameter",
   "js.isi_pd": "Isi PD",
@@ -3265,7 +3296,7 @@ var TEKS = {
   "js.ed": "ED",
   "js.belum_diisi_masukkan_spheris": "Belum diisi. Masukkan spheris di tab Input.",
   "js.lengkapi_data_precal_a": "Lengkapi data precal (A, DBL,",
-  "js.supaya_diameter_dan_ketebalan": ") supaya diameter dan ketebalan bisa dihitung.",
+  "js.supaya_diameter_dan_ketebalan": ").",
   "js.high_index": "High Index",
   "js.indeks_bias_sendiri": "Indeks bias sendiri",
   "js.base_curve_dan_tools": "Base curve dan tools",
@@ -3473,10 +3504,10 @@ var TEKS = {
   "js.ketuk_untuk_ganti_ke": ", ketuk untuk ganti ke",
 
   // ----- Refresh layar -----
-  "js.isi_a_dbl_dan_5": "Isi A, DBL, dan PD OD atau PD OS untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_dbl_dan_6": "Isi A, DBL, dan PD untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_b_dbl_dan_5": "Isi A, B, DBL, dan PD OD atau PD OS untuk menghitung ED, DEC, MBS, dan diameter lensa.",
-  "js.isi_a_b_dbl_dan_6": "Isi A, B, DBL, dan PD untuk menghitung ED, DEC, MBS, dan diameter lensa.",
+  "js.isi_a_dbl_dan_5": "Isi A, DBL, dan PD OD atau PD OS.",
+  "js.isi_a_dbl_dan_6": "Isi A, DBL, dan PD.",
+  "js.isi_a_b_dbl_dan_5": "Isi A, B, DBL, dan PD OD atau PD OS.",
+  "js.isi_a_b_dbl_dan_6": "Isi A, B, DBL, dan PD.",
   "js.et_diketahui": "ET diketahui",
   "js.ct_diketahui": "CT diketahui",
   "js.ct_et_diketahui": "CT / ET diketahui",
@@ -3648,13 +3679,9 @@ var TEKS = {
   "viz.q_low": "Rendah",
   "viz.q_mid": "Sedang",
   "viz.q_high": "Tinggi",
-  "viz.qh_low": "Paling ringan dan hemat baterai, gambar lebih kasar.",
-  "viz.qh_mid": "Seimbang: cukup tajam dan tetap lancar di kebanyakan perangkat.",
-  "viz.qh_high": "Paling tajam, tapi bisa berat di HP lama.",
   "viz.nogl": "Gambar 3D tidak tersedia karena perangkat ini tidak mendukung WebGL.",
   "viz.m_sph": "Sph",
   "viz.m_sc": "Sph + Cyl",
-  "viz.skala_asli_s": "Skala asli",
   "viz.l_depan": "Permukaan depan",
   "viz.l_belakang": "Permukaan belakang",
   "viz.l_sagita": "Sagita (Sag)",
@@ -3869,20 +3896,56 @@ function calcToolComp(Ft, k, pad) { const Fm = Ft * k; return { Fm, F: Fm + pad 
 // D = 0 berarti datar, radius tak hingga
 function calcRadius(D, n) { return Math.abs(D) < 1e-9 ? Infinity : 1000 * (n - 1) / Math.abs(D); }
 
-// Tebal ET CT
-function calcThickness(kinds, sag, thick) {
-  const ET = [], CT = [];
+// ADD di permukaan depan (bifokal atau progresif): lengkung depan bertambah ka = ADD ÷ (1000 × (n − 1)) di zona dekat, bagian bawah lensa.
+// Pertambahan naik mulus (kurva smoothstep) dari 0 di pusat optik sampai penuh di d = ADD_L mm ke bawah. Permukaan depan lalu jatuh sedalam addDrop(ka, d)
+// di titik yang d mm di bawah pusat optik, jadi bagian bawah lensa lebih tipis. Permukaan belakang tetap (resep jauh)
+var ADD_L = 14;   // mm, panjang corridor sampai ADD penuh
+function addDrop(ka, d) {
+  if (!(ka > 0) || !(d > 0)) return 0;
+  const t = d / ADD_L, f = t < 1 ? t * t * t * t * (0.25 - 0.1 * t) : 0.15 + 0.5 * (t - 1) + 0.5 * (t - 1) * (t - 1);   // integral ganda kurva smoothstep
+  return ka * ADD_L * ADD_L * f;
+}
+
+// Bifokal: segmen di bawah pusat optik. flat = setengah cakram jari-jari R (garis atas datar di y = −ys), round = cakram jari-jari R yang puncaknya di y = −ys.
+// Permukaan depan di dalam segmen lebih lengkung (ka): turun 0,5 × ka × r² dari titik acuan segmen (tengah garis atas untuk flat, pusat lingkaran untuk round), jadi di tepi segmen terbentuk ledge. Di luar segmen tidak berubah
+var ADD_SEG = { flat: { kind: 1, R: 14, ys: 4 }, round: { kind: 2, R: 11, ys: 4 } };
+function segIn(sg, x, y) {
+  const cy = -sg.ys - (sg.kind === 2 ? sg.R : 0), dy = y - cy;
+  return x * x + dy * dy <= sg.R * sg.R && !(sg.kind === 1 && y > -sg.ys);
+}
+function segDrop(sg, ka, x, y) {
+  if (!sg || !(ka > 0) || !segIn(sg, x, y)) return 0;
+  const cy = -sg.ys - (sg.kind === 2 ? sg.R : 0), dy = y - cy;
+  return 0.5 * ka * (x * x + dy * dy);   // dy dari titik acuan: tengah garis atas (flat) atau pusat lingkaran (round)
+}
+
+// Tebal ET CT. Satu pengaruh opsional, per meridian:
+//   rd = [{ p, m }] penurunan tebal tepi karena ADD di tepi sisi + dan sisi − (mm, nol bila tepi itu di atas)
+// Tebal tengah (tanpa geser) tetap. Bagian tertipis harus tetap setebal isian (thick), jadi bila perlu seluruh lensa dinaikkan sebesar g.
+// ET = tepi paling tebal, ETa = tepi paling tipis, ETp dan ETm = tepi di sisi + dan sisi − meridian. Tanpa ADD ketiganya sama
+function calcThickness(kinds, sag, thick, rd) {
+  const ET = [], CT = [], ETa = [], ETp = [], ETm = [];
   kinds.forEach((kd, i) => {
-    if (kd === 'minus') { CT[i] = thick; ET[i] = fixD(sag[i] + thick); }
-    else                { ET[i] = thick; CT[i] = fixD(sag[i] + thick); }
+    let ct, et;
+    if (kd === 'minus') { ct = thick; et = fixD(sag[i] + thick); }
+    else                { et = thick; ct = fixD(sag[i] + thick); }
+    const rp = rd && rd[i] ? rd[i].p : 0, rm = rd && rd[i] ? rd[i].m : 0;
+    if (rp > 0 || rm > 0) {
+      const ep = et - rp, em = et - rm;
+      const g = Math.max(0, thick - Math.min(ct, ep, em));
+      CT[i] = fixD(ct + g); ETp[i] = fixD(ep + g); ETm[i] = fixD(em + g);
+      ET[i] = Math.max(ETp[i], ETm[i]); ETa[i] = Math.min(ETp[i], ETm[i]);
+    } else {
+      CT[i] = ct; ET[i] = et; ETa[i] = et; ETp[i] = et; ETm[i] = et;
+    }
   });
   const biggest = Math.max(...ET, ...CT);
-  return { ET, CT, biggest, t: Math.ceil(biggest + 2 - 1e-9) };
+  return { ET, CT, ETa, ETp, ETm, biggest, t: Math.ceil(biggest + 2 - 1e-9) };
 }
 
 // hitung t
 function calcRemoval(kinds, ET, CT, t) {
-  const rem = kinds.map((kd, i) => t - (kd === 'minus' ? ET[i] : CT[i]));
+  const rem = kinds.map((kd, i) => t - Math.max(ET[i], CT[i]));   // bagian paling tebal: tepi (minus) atau tengah (plus)
   return { rem, grinding: rem.map(r => fixD(r * 0.70)), finning: rem.map(r => fixD(r * 0.20)), polishing: rem.map(r => fixD(r * 0.10)) };
 }
 
@@ -3903,11 +3966,11 @@ function calcEye(e, dia, mode) {
 
   const sag = calcSagita(P, dia, n, mode);
 
-  const { ET, CT, biggest, t } = calcThickness(kinds, sag, thick);
+  const { ET, CT, ETa, ETp, ETm, biggest, t } = calcThickness(kinds, sag, thick, e.rd);
 
   const { rem, grinding, finning, polishing } = calcRemoval(kinds, ET, CT, t);
 
-  return { type, kinds, hasCyl, SE, BCraw, BC, F1, F2, radF1, radF2, sag, ET, CT, t, grinding, finning, polishing, dia, n, mode };
+  return { type, kinds, hasCyl, SE, BCraw, BC, F1, F2, radF1, radF2, sag, ET, ETa, ETp, ETm, CT, t, grinding, finning, polishing, dia, n, mode };
 }
 if (typeof module !== 'undefined') module.exports = { SURF_MATERIALS, fixD, roundQuarter, classifyLens, diaOfMBS, calcPrecal, calcPrecalMono, sagExact, calcSagita, calcBaseCurve, calcTools, toolIdxFactor, calcToolComp, calcRadius, calcThickness, calcRemoval, calcEye };
 
@@ -4041,8 +4104,8 @@ var sgScan = function () {};   // pembungkus angka bertanda untuk pohon yang bel
 /* ---------- Data awal ---------- */
 function blank() {
   return {
-    od: { sph: '', cyl: '', axis: '', mat: 'cr39', n: '', thick: '1.4', tr: false },
-    os: { sph: '', cyl: '', axis: '', mat: 'cr39', n: '', thick: '1.4', tr: false },
+    od: { sph: '', cyl: '', axis: '', add: '', adsn: 'pal', mat: 'cr39', n: '', thick: '1.4', tr: false },
+    os: { sph: '', cyl: '', axis: '', add: '', adsn: 'pal', mat: 'cr39', n: '', thick: '1.4', tr: false },
     osSame: true,
     pre: { A: '', B: '', DBL: '', PD: '', PDod: '', PDos: '', mono: false, frame: 'full', shape: 'kotak', ed: 'biasa', sagmode: 'approx' },   // mono: false = PD binocular, true = PD monocular. ed: rumus ED (biasa atau pyth). sagmode: approx atau exact
     mbs: { A: '', B: '', DBL: '', PD: '', PDod: '', PDos: '', mono: false, shape: 'kotak', ed: 'biasa' },   // halaman Data Precal
@@ -4228,6 +4291,22 @@ function powerField(k, f, label, nm) {
       up: 'data-step="' + p + '" data-dir="up"', upL: 'Naikkan ' + who + ' 0,25', upT: _T('js.naik_0_25')
     }) + '</div>';
 }
+// ADD (selalu plus, jadi tanpa tombol ±) dan Desain ADD (progresif atau bifokal). Ikut hitungan ketebalan dan gambar lensa 2D dan 3D
+function addField(k, nm) {
+  var p = k + '.add', who = 'add ' + nm;
+  return '<div class="f wide"><label for="' + k + '-add">' + _T('js.add') + (' <small>' + _T('js.d') + '</small></label>') +
+    pfRow({
+      who: who,
+      input: 'id="' + k + '-add" data-k="' + p + '" data-rule="add" data-fmt="1" inputmode="decimal" autocomplete="off" placeholder="0.00" enterkeyhint="next"',
+      dn: 'data-step="' + p + '" data-dir="down"', dnL: 'Turunkan ' + who + ' 0,25', dnT: _T('js.turun_0_25'),
+      up: 'data-step="' + p + '" data-dir="up"', upL: 'Naikkan ' + who + ' 0,25', upT: _T('js.naik_0_25')
+    }) + '</div>';
+}
+function adsnField(k) {
+  var opt = function (v, t) { return '<option value="' + v + '">' + t + '</option>'; };
+  return '<div class="f wide"><label for="' + k + '-adsn">' + _T('js.desain_add') + '</label><select id="' + k + '-adsn" data-k="' + k + '.adsn">' +
+    opt('pal', _T('js.add_pal')) + opt('flat', _T('js.add_flat')) + opt('round', _T('js.add_round')) + '</select></div>';
+}
 function eyeInput(k) {
   var isOS = k === 'os', nm = isOS ? 'OS' : 'OD', long = isOS ? _T('js.mata_kiri') : _T('js.mata_kanan');
   var opts = SURF_MATERIALS.map(function (m) { return '<option value="' + m.id + '">' + m.name + '</option>'; }).join('');
@@ -4237,15 +4316,18 @@ function eyeInput(k) {
     '<div class="grid2">' +
       powerField(k, 'sph', _T('js.spheris'), nm) +
       powerField(k, 'cyl', _T('js.cylinder'), nm) +
-      '<div class="f"><label for="' + k + ('-axis">' + _T('js.axis') + ' ' + '<small>°</small></label>') +
+      '<div class="f ax"><label for="' + k + ('-axis">' + _T('js.axis') + ' ' + '<small>°</small></label>') +
         '<input type="text" id="' + k + '-axis" data-k="' + k + '.axis" data-rule="axis" inputmode="numeric" autocomplete="off" placeholder="180" enterkeyhint="next"></div>' +
-      '<div class="f"><label for="' + k + ('-mat">' + _T('js.jenis_lensa') + '</label><select id="') + k + '-mat" data-k="' + k + '.mat">' + opts + '</select></div>' +
+      '<div class="f">' + (isOS
+        ? ('<div class="lbl-row"><label for="os-mat">' + _T('js.jenis_lensa') + '</label><label class="check" title="' + _T('js.samakan_judul') + '"><input type="checkbox" id="os-same" role="switch" aria-label="' + _T('js.samakan_judul') + '"><span class="same-b"><span class="same-t">' + _T('js.jenis_lensa_os_sama') + '</span><i class="same-sw" aria-hidden="true"><b class="same-in">' + _T('js.jenis_lensa_os_sama_s') + '</b></i></span></label></div>')
+        : ('<label for="' + k + '-mat">' + _T('js.jenis_lensa') + '</label>')) +
+        '<select id="' + k + '-mat" data-k="' + k + '.mat">' + opts + '</select></div>' +
       '<div class="f"><label for="' + k + '-thick" id="' + k + ('-thick-l">' + _T('js.ct') + ' ' + '<small>' + _T('js.mm') + '</small></label>') +
         '<input type="text" id="' + k + '-thick" data-k="' + k + '.thick" data-rule="pos" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>' +
       '<div class="f"><label for="' + k + ('-n">' + _T('js.indeks_bias') + ' ' + '<small>' + _T('js.n') + '</small></label>') +
         '<input type="text" id="' + k + '-n" data-k="' + k + '.n" data-rule="n" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>' +
     '</div>' +
-    (isOS ? ('<label class="check"><input type="checkbox" id="os-same"><span>' + _T('js.jenis_lensa_os_sama') + '</span></label>') : '') +
+    '<div class="grid2" style="margin-top:12px">' + addField(k, nm) + adsnField(k) + '</div>' +
   '</section>';
 }
 $('#eyes').innerHTML = EYES.map(eyeInput).join('');
@@ -4370,14 +4452,6 @@ function applyTr(sph, cyl, ax, on) {
 function trButton(k, on) {
   return '<button type="button" class="tr-btn" data-tr="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + ('" title="' + _T('js.transposisi_sph_cyl_cyl') + '">') + ICO_SWAP + ('<span>' + _T('js.transposisi') + '</span></button>');
 }
-function trRow(kind) {
-  var ax = " Axis′ = Axis + 90 (axis ≤ 90) atau Axis − 90 (axis > 90).";
-  var tail = kind === 'bc' ? (' ' + _T('js.se_tidak_berubah_jadi'))
-    : kind === 'sag' ? (' ' + _T('js.sagita_tiap_meridian_tidak'))
-    : kind === 'et' ? (' ' + _T('js.hasil_tiap_meridian_tidak'))
-    : (' ' + _T('js.se_bc_dan_f2'));
-  return { dt: _T('js.transposisi'), dd: _T('js.sph_sph_cyl_cyl') + (kind === 'bc' ? '' : ax) + tail };
-}
 // Hasil transposisi yang bisa diketuk: membuka lembar langkah transposisi (kunci <konteks>:TR), terpisah dari rumus lain. Diberi tanda ƒ seperti hasil lain yang bisa diketuk
 function trLink(ctx, text, tag) {
   tag = tag || 'b';
@@ -4388,7 +4462,7 @@ function trSpec(spec, ev, ctx) {
   return ev.tr ? trLink(ctx, spec) : '<b>' + spec + '</b>';
 }
 function evalEye(k, pre) {
-  var e = S[k], sph = num(e.sph), cyl = num(e.cyl), thick = num(e.thick), n = nOf(k), ax = num(e.axis);
+  var e = S[k], sph = num(e.sph), cyl = num(e.cyl), thick = num(srcOf(k).thick), n = nOf(k), ax = num(e.axis);   // CT/ET ikut OD bila OS disamakan
   if (sph === null && cyl === null) return { state: 'empty' };
   var errs = [];
   if (sph === null) errs.push(_T('js.isi_spheris_tulis_0'));
@@ -4405,13 +4479,23 @@ function evalEye(k, pre) {
   var tr = !!e.tr && cylv !== 0;   // transposisi hanya berlaku jika ada cylinder
   var rx = tr ? transpose(orig) : orig;
   var mode = S.pre.sagmode === 'exact' ? 'exact' : 'approx';
-  var r = calcEye({ sph: rx.sph, cyl: rx.cyl, n: n, thick: thick }, pre.dia, mode);
+  var ad = addOf(k, n), adp = ad && ad.kind === 'pal' ? ad : null, hasC = rx.cyl !== 0, h2 = pre.dia / 2, rd = null, mer;
+  var clean = function (v) { return Math.abs(v) < 1e-9 ? 0 : v; };   // sin 180° tidak tepat nol di komputer
+  // Meridian yang dihitung dan digambar. Lensa bercylinder: sumbu dan tegak lurusnya. Lensa bulat: satu meridian, tegak (90°) bila ada ADD
+  if (hasC) mer = [rx.ax, ((rx.ax + 89) % 180) + 1];
+  else mer = [ad ? 90 : rx.ax];   // bifokal: meridian tegak, supaya segmen terpotong di gambar 2D
+  // ADD: tepi bawah lebih tipis. Di meridian bersudut a, titik s mm dari pusat berada d = −s × sin(a) mm di bawah pusat optik
+  if (adp) rd = mer.map(function (a) {
+    var sv = clean(Math.sin(a * Math.PI / 180)), dr = addDrop(adp.ka, h2 * Math.abs(sv));
+    return { sv: sv, p: sv < 0 ? dr : 0, m: sv > 0 ? dr : 0 };
+  });
+  var r = calcEye({ sph: rx.sph, cyl: rx.cyl, n: n, thick: thick, rd: rd }, pre.dia, mode);
   if (r.sag.some(function (x) { return Number.isNaN(x); })) {
     // Exact: Ø/2 lebih besar dari r di power ini, akar kuadrat tidak ada
     var rMin = Math.min.apply(null, classifyLens(rx.sph, rx.cyl).P.filter(function (p) { return p !== 0; }).map(function (p) { return 1000 * (n - 1) / Math.abs(p); }));
     return { state: 'error', errs: [_T('js.rumus_exact_tidak_bisa') + trim(pre.dia / 2) + (' ' + _T('js.mm_lebih_besar_dari')) + trim(rMin) + (' ' + _T('js.mm_kecilkan_diameter_atau'))] };
   }
-  return { state: 'ok', r: r, mode: mode, sph: rx.sph, cyl: rx.cyl, n: n, thick: thick, ax: rx.ax, axOK: axOK, tr: tr, canTr: cylv !== 0, orig: orig };
+  return { state: 'ok', r: r, mode: mode, sph: rx.sph, cyl: rx.cyl, n: n, thick: thick, ax: rx.ax, axOK: axOK, tr: tr, canTr: cylv !== 0, orig: orig, ad: ad, rd: rd, mer: mer };
 }
 
 /* ---------- Tampilkan hasil ---------- */
@@ -4458,6 +4542,18 @@ function row(label, vals, cols, o) {
   else h += vals.map(function (v) { return '<span class="v">' + v + '</span>'; }).join(cols === 2 ? sepSl() : '');
   return h + '</div>';
 }
+// ADD yang ikut hitungan: harus lebih dari 0. ka = tambahan lengkung depan (1/mm)
+function addOf(k, n) {
+  var src = srcOf(k), a = num(src.add), d = src.adsn;   // OS ikut OD bila kotak Samakan dicentang
+  if (d !== 'flat' && d !== 'round') d = 'pal';   // pal = progresif (naik mulus), flat dan round = bifokal dengan segmen
+  return (!bad(a) && a > 0) ? { A: a, ka: a / (1000 * (n - 1)), kind: d, seg: d === 'pal' ? null : ADD_SEG[d] } : null;
+}
+// ADD yang diisi, satu baris ringkas di kartu hasil
+function rxExtra(k) {
+  var e = srcOf(k), a = num(e.add), out = [];
+  if (!bad(a) && a > 0) out.push(_T('js.add') + ' ' + sgn(a));
+  return out.join(' · ');
+}
 function eyeHTML(k, ev) {
   var nm = k === 'od' ? 'OD' : 'OS', long = k === 'od' ? _T('js.mata_kanan') : _T('js.mata_kiri');
   var s = ev.state, body;
@@ -4473,7 +4569,7 @@ function eyeHTML(k, ev) {
     var spec = 'S ' + sgn(ev.sph) + (two ? ' C ' + sgn(ev.cyl) + ' X ' + ev.ax : '');
     var HIGH_INDEX = 1.60;   // indeks bias custom 1.60 ke atas disebut High Index
     var mname = matOf(k).id === 'custom' ? (ev.n >= HIGH_INDEX ? _T('js.high_index') : _T('js.indeks_bias_sendiri')) : matOf(k).name;
-    var t = '<div class="spec">' + trSpec(spec, ev, k) + '<br><span>' + mname + (matOf(k).id === 'custom' ? ' · n ' + trim(ev.n) : '') + ' · ' + (r.dia > DIA_MAX ? '<span class="over">Ø ' + r.dia + ' mm</span>' : 'Ø ' + r.dia + ' mm') + (r.mode === 'exact' ? ' · ' + _T('js.exact') : '') + '</span></div>';
+    var t = '<div class="spec">' + trSpec(spec, ev, k) + '<br><span>' + mname + (matOf(k).id === 'custom' ? ' · n ' + trim(ev.n) : '') + ' · ' + (r.dia > DIA_MAX ? '<span class="over">Ø ' + r.dia + ' mm</span>' : 'Ø ' + r.dia + ' mm') + (r.mode === 'exact' ? ' · ' + _T('js.exact') : '') + '</span>' + (rxExtra(k) ? '<br><span>' + rxExtra(k) + '</span>' : '') + '</div>';
     t += '<div class="tbl" style="--cols:' + cols + '">';
     if (two) t += '<div class="r hd"><span></span>' + [ev.ax, ax2].map(function (a, i) {
       return '<span class="v">' + a + '°' + (mixed ? '<small>' + r.kinds[i] + '</small>' : '') + '</span>';
@@ -4487,7 +4583,9 @@ function eyeHTML(k, ev) {
     t += row(_T('js.radius_f2'), r.radF2.map(fR), cols, { fx: k + ':R2' });
     t += ('<div class="g">' + _T('js.ketebalan') + '</div>');
     t += row(_T('js.sagita'), r.sag.map(fD), cols, { fx: k + ':SAG' });
-    t += row('ET', r.ET.map(fD), cols, { fx: k + ':ET' });
+    var hasD = !!ev.rd && ev.rd.some(function (q) { return q.p > 0 || q.m > 0; });
+    t += row(hasD ? _T('js.et_atas') : 'ET', r.ET.map(fD), cols, { fx: k + ':ET' });
+    if (hasD) t += row(_T('js.et_bawah'), r.ETa.map(fD), cols);
     t += row('CT', r.CT.map(fD), cols, { fx: k + ':CT' });
     t += row(_T('js.t_tebal_blank'), [String(r.t)], cols, { fx: k + ':T' });
     t += '<div class="g">' + _T('js.tebal_yang_dibuang') + '</div>';
@@ -4501,22 +4599,6 @@ function eyeHTML(k, ev) {
   return '<section class="card" id="res-' + k + '">' + head + body + '</section>';
 }
 
-/* ---------- Rumus ED ---------- */
-var SVG_RAD = '<svg class="rs" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 14L3 12L6 22L12 0"/></svg>';
-// Rumus ED Pythagoras: ED = √(A² + B²)
-// lhs = true: tambah "ED" di depan tanda sama dengan
-function edPythEq(lhs) {
-  return '<span class="eq" role="math" aria-label="' + _T('js.ed_sama_dengan_akar') + '">' + (lhs ? '<span>ED</span>' : '') + '<span>=</span>' +
-    '<span class="rad">' + SVG_RAD + '<span class="rc"><span><i>A</i>²</span><span>+</span><span><i>B</i>²</span></span></span></span>';
-}
-// Rumus ED biasa: frame kotak ED = A + 2, bulat ED = A
-function edBiasaEq(bulat, lhs) {
-  return '<span class="eq" role="math" aria-label="' + _T(bulat ? 'js.ed_sama_dengan_a' : 'js.ed_sama_dengan_a_2') + '">' + (lhs ? '<span>ED</span>' : '') + '<span>=</span><i>A</i>' + (bulat ? '' : '<span>+</span><span>2</span>') + '</span>';
-}
-// Rumus ED + catatannya: pyth, atau biasa menurut bentuk frame
-function edFormulaHTML(pyth, bulat, lhs, note) {
-  return (pyth ? edPythEq(lhs) : edBiasaEq(bulat, lhs)) + '<span class="eq-note">' + note + '</span>';
-}
 /* ---------- Sagita ---------- */
 function sagMat() { return SURF_MATERIALS.filter(function (x) { return x.id === S.sag.mat; })[0] || SURF_MATERIALS[0]; }
 function evalSag() {
@@ -6758,12 +6840,22 @@ var LV3_FS = [
 /* anti-aliasing adaptif: uPass 0 = satu sampel per piksel, 1 = hasil akhir, 2 = cadangan tanpa tekstur.
    uAA = sampel tambahan (0 sampai 8), uThr = ambang selisih terang antar tetangga, uPx = ukuran piksel layar (mm) di kedalaman lensa */
 'uniform float uAA,uPass,uPx,uThr;uniform sampler2D uTex;',
-'uniform vec2 uAx;uniform vec3 uAbs;',
+'uniform vec2 uAx;uniform vec3 uAbs,uSg;uniform float uKa,uLc;',
 'const int NS=72;',
 'float sagF(float k,float r2){',
 '  if(uCirc>.5){float d=max(1.-k*k*r2,1e-4);return k*r2/(1.+sqrt(d));}',
 '  return .5*k*r2;}',
-'float zFr(vec2 p){return .5*uCT-sagF(uKf,dot(p,p));}',
+'float addZ(float d){if(uKa<=0.||d<=0.)return 0.;float t=d/uLc;float f=t<1.?t*t*t*t*(.25-.1*t):.15+.5*(t-1.)+.5*(t-1.)*(t-1.);return uKa*uLc*uLc*f;}',
+'float segZ(vec2 p){if(uSg.x<.5||uKa<=0.)return 0.;vec2 q=p-vec2(0.,-uSg.z-(uSg.x>1.5?uSg.y:0.));if(dot(q,q)>uSg.y*uSg.y||(uSg.x<1.5&&p.y>-uSg.z))return 0.;return .5*uKa*dot(q,q);}',
+'float palMk(vec2 p){float d=-p.y;float r1=min(abs(length(p-vec2(17.,0.))-1.6),abs(length(p+vec2(17.,0.))-1.6));',
+'  float cr=min(length(vec2(max(abs(p.x)-3.,0.),p.y)),length(vec2(p.x,max(abs(p.y)-3.,0.))));',
+'  float mk=1.-smoothstep(.15,.5,min(r1,cr));',
+'  float w=2.5+.5*min(d,uLc)+.35*max(d-uLc,0.);float tn=(1.-smoothstep(w-1.5,w,abs(p.x)))*smoothstep(0.,uLc,d)*.2;',
+'  return max(mk,tn);}',
+'float segMk(vec2 p){if(uKa<=0.)return 0.;if(uSg.x<.5)return palMk(p);float R=uSg.y,ys=uSg.z;bool rnd=uSg.x>1.5;vec2 q=p-vec2(0.,-ys-(rnd?R:0.));float d=abs(length(q)-R);',
+'  if(!rnd){float dt=length(vec2(max(abs(p.x)-R,0.),p.y+ys));d=p.y<=-ys?min(d,dt):dt;}',
+'  float inn=(dot(q,q)<=R*R&&(rnd||p.y<=-ys))?1.:0.;return max(1.-smoothstep(.2,.55,d),.12*inn);}',
+'float zFr(vec2 p){return .5*uCT-sagF(uKf,dot(p,p))-(uSg.x>.5?segZ(p):addZ(-p.y));}',
 'float kBk(vec2 p){float r2=dot(p,p);if(r2<1e-8)return uKb1;float a=dot(p,uAx);float c=a*a/r2;return uKb1*c+uKb2*(1.-c);}',
 'float zBk(vec2 p){return -.5*uCT-sagF(kBk(p),dot(p,p));}',
 'float marg(vec3 p){return min(uH-length(p.xy),min(zFr(p.xy)-p.z,p.z-zBk(p.xy)));}',
@@ -6860,6 +6952,7 @@ var LV3_FS = [
 '    if(a<bb&&a<cc){N=normalize(vec3(p.xy,0.));kd=0;}else if(bb<cc){N=nFr(p.xy);kd=1;}else{N=nBk(p.xy);kd=2;}',
 '    if(!ins){',
 '      if(kd==0){col+=thr*wallOut(p,N,rd);return col;}',
+'      if(kd==1)thr*=1.-.6*segMk(p.xy);',
 '      float ci=clamp(-dot(rd,N),0.,1.);float F=fres(ci,uN);',
 '      vec3 rc=vec3(1.);float ff=F;if(uAR>.5){rc=coat(ci);ff=F*.30;}',
 '      col+=thr*rc*ff*envS(uRot*reflect(rd,N));',
@@ -6870,6 +6963,7 @@ var LV3_FS = [
 '    }else{',
 '      thr*=exp(-uAbs*t);',
 '      if(kd==0){col+=thr*wallIn(p,N,rd);return col;}',
+'      if(kd==1)thr*=1.-.5*segMk(p.xy);',
 '      vec3 rr=refract(rd,-N,uN);',
 '      if(dot(rr,rr)<1e-6){rd=reflect(rd,N);ro=p-N*2e-3;continue;}',
 '      float ci=clamp(dot(rr,N),0.,1.);float F=fres(clamp(dot(rd,N),0.,1.),1./uN);',
@@ -6951,7 +7045,7 @@ function lv3Init() {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   LV3.U = {};
-  ['uRes', 'uRot', 'uRotI', 'uCam', 'uFocal', 'uH', 'uCT', 'uKf', 'uKb1', 'uKb2', 'uCirc', 'uN', 'uZhi', 'uZlo', 'uAR', 'uDark', 'uAA', 'uPass', 'uPx', 'uThr', 'uTex', 'uMarks', 'uBgZ', 'uAx', 'uAbs']
+  ['uRes', 'uRot', 'uRotI', 'uCam', 'uFocal', 'uH', 'uCT', 'uKf', 'uKb1', 'uKb2', 'uCirc', 'uN', 'uZhi', 'uZlo', 'uAR', 'uDark', 'uAA', 'uPass', 'uPx', 'uThr', 'uTex', 'uMarks', 'uBgZ', 'uAx', 'uKa', 'uLc', 'uSg', 'uAbs']
     .forEach(function (k) { LV3.U[k] = gl.getUniformLocation(pr, k); });
   gl.uniform1i(LV3.U.uTex, 0);
   // target render tahap 1. Kalo perangkat tidak bisa membuatnya, tahap 2 diganti sampel di semua piksel
@@ -7010,6 +7104,7 @@ function lv3Draw(p, v) {
   gl.uniform1f(U.uH, p.h); gl.uniform1f(U.uCT, p.CT3);
   gl.uniform1f(U.uKf, p.kf); gl.uniform1f(U.uKb1, p.kb1); gl.uniform1f(U.uKb2, p.kb2);
   gl.uniform2f(U.uAx, Math.cos(p.axRad), Math.sin(p.axRad));
+  gl.uniform3f(U.uSg, p.sk || 0, p.sr || 0, p.sy || 0); gl.uniform1f(U.uKa, p.ka || 0); gl.uniform1f(U.uLc, ADD_L);   // ADD: lengkung depan bagian bawah (y negatif) bertambah
   gl.uniform1f(U.uCirc, p.circ ? 1 : 0); gl.uniform1f(U.uN, p.n);
   gl.uniform1f(U.uZhi, p.zhi); gl.uniform1f(U.uZlo, p.zlo);
   gl.uniform1f(U.uAR, v.ar ? 1 : 0); gl.uniform1f(U.uDark, v.dark ? 1 : 0);
@@ -7064,7 +7159,7 @@ function lvCurv(s, r, circ) { return circ ? 2 * s / (r * r + s * s) : 2 * s / (r
 // o: { kind, dia, n, circ, BC, P[], kinds[], sag[], axes[], thick, t, rem, noAxis }
 function lvBuild(o) {
   var h = o.dia / 2, nb = o.n - 1;   // n = indeks bias dari isian
-  var th = calcThickness(o.kinds, o.sag, o.thick);
+  var th = calcThickness(o.kinds, o.sag, o.thick, o.rd);
   function mk(circ) {
     var kf = o.BC / (1000 * nb), s1 = lvSag(kf, h, circ), fit = !circ || Math.abs(kf) * h < 0.95;
     var mer = o.kinds.map(function (kd, i) {
@@ -7072,7 +7167,7 @@ function lvBuild(o) {
       var kb = -F2 / (1000 * nb);            // lengkung belakang dari F2 (F2 negatif = cekung ke arah mata)
       if (circ && Math.abs(kb) * h >= 0.95) fit = false;
       var delta = lvSag(kb, h, circ);        // sag permukaan belakang di tepi
-      return { P: o.P[i], kind: kd, ax: o.axes[i], sag: o.sag[i], delta: delta, kb: kb, CT: th.CT[i], ET: th.ET[i], F2: F2 };
+      return { P: o.P[i], kind: kd, ax: o.axes[i], sag: o.sag[i], delta: delta, kb: kb, CT: th.CT[i], ET: th.ET[i], ETa: th.ETa[i], ETp: th.ETp[i], ETm: th.ETm[i], sv: o.rd && o.rd[i] ? o.rd[i].sv : 0, F2: F2 };
     });
     return { circ: circ, kf: kf, s1: s1, mer: mer, fit: fit };
   }
@@ -7082,11 +7177,16 @@ function lvBuild(o) {
   var CT3 = Math.max.apply(null, mer.map(function (m) { return m.CT; }));
   var dmax = Math.max.apply(null, mer.map(function (m) { return m.delta; }).concat([0]));
   return { kind: o.kind, dia: o.dia, h: h, n: o.n, circ: g.circ, BC: o.BC, kf: g.kf, s1: g.s1, mer: mer, two: mer.length > 1, mixed: o.kinds.length > 1 && o.kinds[0] !== o.kinds[1],
-    CT3: CT3, zhi: CT3 / 2 + Math.max(0, -g.s1) + 0.05, zlo: -CT3 / 2 - dmax - 0.05, t: o.t == null ? 0 : o.t, rem: o.rem || null, noAxis: !!o.noAxis, thick: o.thick };
+    ka: o.ka || 0, addA: o.addA || 0, seg: o.seg || null, CT3: CT3, zhi: CT3 / 2 + Math.max(0, -g.s1) + 0.05, zlo: -CT3 / 2 - dmax - 0.05, t: o.t == null ? 0 : o.t, rem: o.rem || null, noAxis: !!o.noAxis, thick: o.thick };
 }
 function lvP3(M) {
   var m0 = M.mer[0], m1 = M.mer[1] || m0;
-  return { h: M.h, CT3: M.CT3, kf: M.kf, kb1: m0.kb, kb2: m1.kb, axRad: (m0.ax || 0) * Math.PI / 180, circ: M.circ, n: M.n, zhi: M.zhi, zlo: M.zlo, marks: M.two && !M.noAxis };
+  return { h: M.h, CT3: M.CT3, kf: M.kf, kb1: m0.kb, kb2: m1.kb, ka: M.ka, sk: M.seg ? M.seg.kind : 0, sr: M.seg ? M.seg.R : 0, sy: M.seg ? M.seg.ys : 0, axRad: (m0.ax || 0) * Math.PI / 180, circ: M.circ, n: M.n, zhi: M.zhi, zlo: M.zlo, marks: M.two && !M.noAxis };
+}
+// Turun permukaan depan karena ADD di titik s mm sepanjang meridian m. Progresif: naik mulus ke bawah. Bifokal: ledge segmen
+function lvAdd(M, m, s) {
+  if (M.seg) { var a = (m.ax || 0) * Math.PI / 180; return segDrop(M.seg, M.ka, s * Math.cos(a), s * Math.sin(a)); }
+  return addDrop(M.ka, -s * (m.sv || 0));
 }
 function lvLerp(a, b, u) {
   if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * u;
@@ -7100,18 +7200,19 @@ function lv2d(M, mi, W, H) {
   var kind = M.kind, m = M.mer[mi], h = M.h, circ = M.circ, dia = M.dia;
   var f1 = function (v) { return String(Math.round(v * 10) / 10); };
   var fv = function (v) { return Lx(fD(v)); };
-  var Lmax = Math.max(fv(m.ET).length, fv(m.CT).length, fv(m.sag).length, fv(Math.abs(M.s1)).length);
-  var padX = Math.max(58, 30 + 6.8 * Lmax), padT = 34, padB = 66;
-  var thin = kind === 'et' ? M.t - (m.kind === 'minus' ? m.ET : m.CT) : 0; if (!(thin > 0)) thin = 0;
+  var asym = Math.abs(m.ETp - m.ETm) > 1e-9;   // tebal dua tepi berbeda (ADD). Sisi + meridian setebal ETp, sisi − setebal ETm
+  var Lmax = Math.max(fv(m.ETp).length, fv(m.ETm).length, fv(m.CT).length, fv(m.sag).length, fv(Math.abs(M.s1)).length);
+  var padR = Math.max(58, 30 + 6.8 * Lmax), colW = 14 + 6.8 * Lmax, padL = padR + (asym && kind === 'et' ? colW : 0), padT = 34 + ((M.ka && !M.seg && m.sv) ? 34 : 0), padB = 66;   // lensa progresif: satu baris tambahan di atas untuk kurung zona
+  var thin = kind === 'et' ? M.t - Math.max(m.ET, m.CT) : 0; if (!(thin > 0)) thin = 0;
   var tp = kind === 'ft' ? 36 : 0;      // tool: tebal 30 px + celah 6 px
-  var N = 56, mid = N / 2, xs = [], yf = [], yb = [], i, x;
-  for (i = 0; i <= N; i++) { x = -h + 2 * h * i / N; xs.push(x); yf.push(lvSag(M.kf, Math.abs(x), circ)); yb.push(m.CT + lvSag(m.kb, Math.abs(x), circ)); }
+  var N = M.seg ? 160 : 56, mid = N / 2, xs = [], yf = [], yf0 = [], yb = [], i, x;   // yf0 = depan tanpa ADD, buat ukuran Sag dan BC
+  for (i = 0; i <= N; i++) { x = -h + 2 * h * i / N; xs.push(x); yf0.push(lvSag(M.kf, Math.abs(x), circ)); yf.push(yf0[i] + lvAdd(M, m, x)); yb.push(m.CT + lvSag(m.kb, Math.abs(x), circ)); }
   var ymin = Math.min.apply(null, yf), ymaxL = Math.max.apply(null, yb), ymax = ymaxL + thin;
   var ext = Math.max(ymax - ymin, 0.6);
-  var S = Math.min((W - 2 * padX) / dia, 14);
+  var S = Math.min((W - padL - padR) / dia, 14);
   var availH = H - padT - padB - 2 * tp;
   if (ext * S > availH) S = availH / ext;   // skala asli, dikecilkan hanya jika tidak muat
-  var cx = W / 2, y0 = padT + tp + (availH - ext * S) / 2;
+  var cx = padL + (W - padL - padR) / 2, y0 = padT + tp + (availH - ext * S) / 2;
   var X = function (v) { return cx + v * S; }, Y = function (v) { return y0 + (v - ymin) * S; };
   var pf = xs.map(function (v, k) { return [X(v), Y(yf[k])]; });
   var pb = xs.map(function (v, k) { return [X(v), Y(yb[k])]; });
@@ -7163,10 +7264,43 @@ function lv2d(M, mi, W, H) {
   }
   // lensa
   o.push('<path class="lv-lens" d="' + poly(pf, pb) + '"/>');
+  // progresif: pita warna di dalam lensa (koridor 0 sampai ADD_L mm di bawah pusat optik, lalu zona dekat dengan ADD penuh) dan kurung berlabel di atas gambar
+  if (M.ka && !M.seg && m.sv) {
+    var plSb = m.sv > 0 ? -1 : 1, plAs = Math.abs(m.sv);   // plSb: arah bawah lensa di sumbu x gambar (sama dengan panah di keterangan ADD)
+    var plXc = Math.min(h, ADD_L / plAs) * plSb, plXe = h * plSb, plXf = -h * plSb;   // ujung koridor, tepi bawah, tepi atas (mm sepanjang meridian)
+    var plNear = Math.abs(plXe - plXc) > 0.05;
+    var plBand = function (xa, xb) {
+      var plN = Math.max(8, Math.round(Math.abs(xb - xa) / (2 * h) * 48)), plA = [], plB = [], plJ, plV;
+      for (plJ = 0; plJ <= plN; plJ++) {
+        plV = xa + (xb - xa) * plJ / plN;
+        plA.push([X(plV), Y(lvSag(M.kf, Math.abs(plV), circ) + lvAdd(M, m, plV))]);
+        plB.push([X(plV), Y(m.CT + lvSag(m.kb, Math.abs(plV), circ))]);
+      }
+      return poly(plA, plB);
+    };
+    o.push('<path class="lv-palb" d="' + plBand(0, plXc) + '"/>');
+    if (plNear) o.push('<path class="lv-palb n" d="' + plBand(plXc, plXe) + '"/>');
+    var plY = padT - 12, plX0 = X(0), plXC = X(plXc), plXE = X(plXe), plXF = X(plXf);
+    var plLab = function (xa, xb, full, short, cls, tiny) {
+      var w = Math.abs(xb - xa), t = '', c = cls;
+      if (full.length * 6.4 + 2 <= w) t = full;
+      else if (short.length * 6.4 + 2 <= w) t = short;
+      else if (short.length * 5.6 + 2 <= w) { t = short; c = cls === 'b pal' ? 'm pal' : cls; }   // HP sempit: huruf lebih kecil dan tipis, tetap terbaca
+      else if (tiny && tiny.length * 5.6 + 2 <= w) { t = tiny; c = cls === 'b pal' ? 'm pal' : cls; }   // paling sempit: hanya panjang koridor
+      return t ? tx((xa + xb) / 2, plY - 7, t, c, 'middle') : '';
+    };
+    o.push(ln(plXF, plY, plX0, plY, 'lv-pbr f') + ln(plX0, plY, plXC, plY, 'lv-pbr'));
+    if (plNear) o.push(ln(plXC, plY, plXE, plY, 'lv-pbr d'));
+    [plXF, plX0, plXC].concat(plNear ? [plXE] : []).forEach(function (px) { o.push(ln(px, plY - 5, px, plY + 5, 'lv-pbr t')); });
+    o.push(ln(plXC, plY + 5, plXC, kind === 'ft' ? Y(ymin) - tp : Y(lvSag(M.kf, Math.abs(plXc), circ) + lvAdd(M, m, plXc)), 'lv-pg'));   // garis bantu dari ujung koridor ke permukaan
+    o.push(plLab(plXF, plX0, LT('pal_jauh'), LT('pal_jauh_s'), 'm'));
+    o.push(plLab(plX0, plXC, LT('pal_koridor') + ' ' + ADD_L + ' mm', LT('pal_koridor'), 'b pal', ADD_L + ' mm'));
+    if (plNear) o.push(plLab(plXC, plXE, LT('pal_dekat'), LT('pal_dekat_s'), 'b pal'));
+  }
   // sagita: bagian lensa di atas lapisan setebal bagian tertipis
   if (kind === 'sag') {
-    var T0 = Math.min(m.CT, m.ET);
-    var shell = xs.map(function (v, k) { return [X(v), Y(yf[k] + T0)]; });
+    var T0 = m.kind === 'minus' ? m.CT : m.CT - m.sag;   // tebal lapisan tipis, supaya ukuran Sag tetap tepat
+    var shell = xs.map(function (v, k) { return [X(v), Y(yf0[k] + T0)]; });
     o.push('<path class="lv-wedge" d="' + poly(shell, pb) + '"/>');
     o.push('<path class="lv-shell" d="' + line(shell) + '"/>');
   }
@@ -7175,14 +7309,30 @@ function lv2d(M, mi, W, H) {
   // permukaan
   o.push('<path class="lv-sf' + (kind === 'bc' || kind === 'ft' ? ' lvh' : '') + '" d="' + line(pf) + '"/>');
   o.push('<path class="lv-sb' + (kind === 'bc' ? ' lvd' : (kind === 'ft' ? ' lvh' : '')) + '" d="' + line(pb) + '"/>');
+  if (M.seg) {   // bifokal: permukaan depan di dalam segmen ditebalkan berwarna, supaya segmen terlihat walau ledge-nya tipis
+    var sa = (m.ax || 0) * Math.PI / 180, sd = '', run = false;
+    xs.forEach(function (v, k) {
+      if (segIn(M.seg, v * Math.cos(sa), v * Math.sin(sa))) { sd += (run ? 'L' : 'M') + f1(pf[k][0]) + ',' + f1(pf[k][1]); run = true; } else run = false;
+    });
+    if (sd) o.push('<path class="lv-seg" d="' + sd + '"/>');
+  } else if (M.ka && m.sv) {   // progresif: koridor (0 sampai ADD_L mm di bawah pusat optik) ditebalkan berwarna, bagian ADD penuh di bawahnya putus-putus
+    var pd1 = '', pd2 = '', r1 = false, r2 = false;
+    xs.forEach(function (v, k) {
+      var dd = -v * m.sv, pt = f1(pf[k][0]) + ',' + f1(pf[k][1]);
+      if (dd > 0 && dd <= ADD_L) { pd1 += (r1 ? 'L' : 'M') + pt; r1 = true; } else r1 = false;
+      if (dd >= ADD_L) { pd2 += (r2 ? 'L' : 'M') + pt; r2 = true; } else r2 = false;
+    });
+    if (pd2) o.push('<path class="lv-pals d" d="' + pd2 + '"/>');
+    if (pd1) o.push('<path class="lv-pals" d="' + pd1 + '"/>');
+  }
   o.push(ln(X(-h), pf[0][1], X(-h), pb[0][1], 'lv-rim') + ln(X(h), pf[N][1], X(h), pb[N][1], 'lv-rim'));
 
   var yMidT;
   if (kind === 'sag') {
-    var T1 = Math.min(m.CT, m.ET);
+    var T1 = m.kind === 'minus' ? m.CT : m.CT - m.sag;
     if (m.sag > 0) {
       var ya, yb2, px, side;
-      if (m.kind === 'minus') { ya = Y(yf[N] + T1); yb2 = Y(yb[N]); px = xr; side = 'r'; o.push(ln(X(h), ya, px + 4, ya, 'lv-ex') + ln(X(h), yb2, px + 4, yb2, 'lv-ex')); }
+      if (m.kind === 'minus') { ya = Y(yf0[N] + T1); yb2 = Y(yb[N]); px = xr; side = 'r'; o.push(ln(X(h), ya, px + 4, ya, 'lv-ex') + ln(X(h), yb2, px + 4, yb2, 'lv-ex')); }
       else { ya = Y(T1); yb2 = Y(m.CT); px = xl; side = 'l'; o.push(ln(cx, ya, px - 4, ya, 'lv-ex') + ln(cx, yb2, px - 4, yb2, 'lv-ex')); }
       o.push(dimV(px, ya, yb2, 'lv-dm lvh'));
       o.push(dlabel(px, (ya + yb2) / 2, 'Sag', fv(m.sag), side, 'hi'));
@@ -7190,7 +7340,7 @@ function lv2d(M, mi, W, H) {
   } else if (kind === 'bc') {
     o.push(tx(cx, Y(ymin) - 12, 'BC ' + Lx(sgn(M.BC)) + ' D' + (M.BC !== 0 ? '  ·  r ' + Lx((1000 * (M.n - 1) / Math.abs(M.BC)).toFixed(1)) + ' mm' : ''), 'b f', 'middle'));
     if (Math.abs(M.s1) > 0.005) {
-      var a1 = Y(yf[mid]), a2 = Y(yf[N]);
+      var a1 = Y(yf0[mid]), a2 = Y(yf0[N]);
       o.push(ln(cx, a1, xr + 4, a1, 'lv-ex') + ln(X(h), a2, xr + 4, a2, 'lv-ex'));
       o.push(dimV(xr, Math.min(a1, a2), Math.max(a1, a2)));
       o.push(dlabel(xr, (a1 + a2) / 2, 'Sag1', fv(Math.abs(M.s1)), 'r'));
@@ -7200,16 +7350,23 @@ function lv2d(M, mi, W, H) {
     o.push(tx(cx, yTopT + 13, 'F1 ' + Lx(sgn(M.BC)) + ' D', 'b f', 'middle') + tx(cx, yTopT + 25, rr(M.BC), 'm', 'middle'));
     o.push(tx(cx, yBotT - 15, 'F2 ' + Lx(sgn(m.F2)) + ' D', 'b bk', 'middle') + tx(cx, yBotT - 3, rr(m.F2), 'm', 'middle'));
   } else if (kind === 'et') {
+    var xc = asym ? xl - colW : xl;   // ADD: kolom ukur kiri dipakai ET sisi −, jadi CT bergeser ke kiri
     var c1 = Y(0), c2 = Y(m.CT);
-    o.push(ln(cx, c1, xl - 4, c1, 'lv-ex') + ln(cx, c2, xl - 4, c2, 'lv-ex'));
-    o.push(dimV(xl, c1, c2) + dlabel(xl, (c1 + c2) / 2, 'CT', fv(m.CT), 'l'));
+    o.push(ln(cx, c1, xc - 4, c1, 'lv-ex') + ln(cx, c2, xc - 4, c2, 'lv-ex'));
+    o.push(dimV(xc, c1, c2) + dlabel(xc, (c1 + c2) / 2, 'CT', fv(m.CT), 'l'));
     var e1 = Y(yf[N]), e2 = Y(yb[N]);
     o.push(ln(X(h), e1, xr + 4, e1, 'lv-ex') + ln(X(h), e2, xr + 4, e2, 'lv-ex'));
-    o.push(dimV(xr, e1, e2) + dlabel(xr, (e1 + e2) / 2, 'ET', fv(m.ET), 'r'));
+    o.push(dimV(xr, e1, e2) + dlabel(xr, (e1 + e2) / 2, 'ET', fv(m.ETp), 'r'));
+    if (asym) {
+      var g1 = Y(yf[0]), g2 = Y(yb[0]);
+      o.push(ln(X(-h), g1, xl + 4, g1, 'lv-ex') + ln(X(-h), g2, xl + 4, g2, 'lv-ex'));
+      o.push(dimV(xl, g1, g2) + dlabel(xl, (g1 + g2) / 2, 'ET', fv(m.ETm), 'l'));
+    }
     if (thin > 0) {
-      var tl = m.kind === 'minus' ? X(h) : cx, ty = Y(m.kind === 'minus' ? yb[N] + thin : yb[mid] + thin);
+      var lt = m.kind === 'minus', sI = lt ? (m.ETm > m.ETp ? 0 : N) : mid;   // tepi paling tebal bisa di sisi −
+      var tl = lt ? X(xs[sI]) : cx, ty = Y(yb[sI] + thin);
       o.push('<circle class="lv-dot" cx="' + f1(tl) + '" cy="' + f1(ty) + '" r="2.4"/>');
-      o.push(tx(tl + (m.kind === 'minus' ? 6 : 0), ty + 14, 't ' + Lx(String(M.t)) + ' mm', 'b g', m.kind === 'minus' ? 'end' : 'middle'));
+      o.push(tx(tl + (lt ? (sI === 0 ? -6 : 6) : 0), ty + 14, 't ' + Lx(String(M.t)) + ' mm', 'b g', lt ? (sI === 0 ? 'start' : 'end') : 'middle'));
     }
   }
   // diameter
@@ -7220,9 +7377,72 @@ function lv2d(M, mi, W, H) {
   o.push(tx(cx, yD + 15, 'Ø ' + Lx(trim(dia)) + ' mm', 'b', 'middle'));
   // keterangan sudut
   if (M.two) o.push(tx(8, 15, M.noAxis ? (mi === 0 ? LT('m_sph') : LT('m_sc')) : LT('meridian') + ' ' + m.ax + '°', 'm', 'start'));
-  o.push(tx(W - 8, 15, LT('skala_asli_s'), 'm', 'end'));
+  if (M.ka) o.push(tx(W - 8, 28, 'ADD ' + Lx(sgn(M.addA)), 'm', 'end'));
   o.push('</svg>');
   return { svg: o.join('') };
+}
+
+/* ---------- Tanda ukir lensa progresif ---------- */
+// Pola seperti lensa progresif asli: garis acuan horizontal dengan dua cincin kecil, titik pusat, + (fitting cross) 4 mm di atas pusat,
+// lingkaran acuan dekat ADD_L mm di bawah pusat (ujung koridor, sama dengan hitungan ADD), dan dua garis lengkung yang mengapit zona dekat.
+// Satuan mm dari pusat optik model: x ke kanan, y ke atas. Dipakai gambar tampak depan (2D) dan gambar 3D
+function lvEngrave(h, eye) {
+  var rr = 0.94 * h, xr = Math.min(17, 0.62 * h), cr = 1.6, i, j;
+  var bez = function (a, b, c, d, n) {
+    var r = [], t, u;
+    for (j = 1; j <= n; j++) { t = j / n; u = 1 - t; r.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]); }
+    return r;
+  };
+  var yE = -Math.sqrt(Math.max(0, rr * rr - 9.5 * 9.5)), xH = Math.sqrt(Math.max(0, rr * rr - 81));
+  var lines = [
+    [[-rr, 0], [-xr - cr, 0]], [[-xr + cr, 0], [-1.3, 0]], [[1.3, 0], [xr - cr, 0]], [[xr + cr, 0], [rr, 0]],   // garis acuan, terputus di cincin dan titik pusat
+    [[-1.8, 4], [1.8, 4]], [[0, 2.2], [0, 5.8]]   // fitting cross
+  ];
+  [-1, 1].forEach(function (sg) {   // dua garis lengkung koridor, kiri dan kanan
+    var p = [[sg * xH, -9], [sg * 14, -9]].concat(bez([sg * 14, -9], [sg * 9, -9], [sg * 8.5, -11], [sg * 8.5, -16], 8)).concat([[sg * 9.5, yE]]);
+    lines.push(p);
+  });
+  var circles = [[-xr, 0, cr], [xr, 0, cr], [0, 0, 0.9], [0, -ADD_L, 3.2]];
+  var near = (ADD_L + 3.2) < rr;
+  return { lines: lines, circles: near ? circles : circles.slice(0, 3), dot: [0, 0], letter: eye === 'od' ? { t: 'R', p: [-xr, 4.6] } : (eye === 'os' ? { t: 'L', p: [xr, 4.6] } : null) };
+}
+
+/* ---------- Tampak depan lensa progresif (SVG) ---------- */
+// Lensa dilihat dari depan: pita zona (jauh, koridor 0 sampai ADD_L mm di bawah pusat optik, zona dekat), tanda ukir emas, dan garis putus-putus potongan meridian yang dipakai gambar di atasnya
+function lvFront(M, mi, eye, uid) {
+  var m = M.mer[mi], h = M.h, W = 340, Hh = 252, r = 108, cx = 120, cy = Hh / 2, S = r / h, yc = Math.min(ADD_L, h);
+  var f1 = function (v) { return String(Math.round(v * 10) / 10); };
+  var X = function (v) { return f1(cx + v * S); }, Y = function (v) { return f1(cy - v * S); };
+  var pth = function (a) { return 'M' + a.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join('L'); };
+  var tt = function (px, py, s, cls, anc) { return '<text x="' + f1(px) + '" y="' + f1(py) + '" class="lv-t ' + cls + '" text-anchor="' + anc + '">' + s + '</text>'; };
+  var cid = 'lvfc-' + uid, E = lvEngrave(h, eye), th = (m.ax || 0) * Math.PI / 180, o = [];
+  o.push('<div class="lv-fv"><p class="lv-fvt">' + LT('fv_judul') + '</p>');
+  o.push('<svg class="lv-fsvg" viewBox="0 0 ' + W + ' ' + Hh + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">');
+  o.push('<defs><clipPath id="' + cid + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/></clipPath></defs>');
+  o.push('<circle class="lv-fc" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>');
+  o.push('<g clip-path="url(#' + cid + ')">');
+  o.push('<rect class="lv-palb" x="' + (cx - r) + '" y="' + Y(0) + '" width="' + 2 * r + '" height="' + f1(yc * S) + '"/>');
+  if (h > yc) o.push('<rect class="lv-palb n" x="' + (cx - r) + '" y="' + Y(-yc) + '" width="' + 2 * r + '" height="' + f1((h - yc) * S + 1) + '"/>');
+  o.push('<line class="lv-fcut" x1="' + X(-h * Math.cos(th) * 1.05) + '" y1="' + Y(-h * Math.sin(th) * 1.05) + '" x2="' + X(h * Math.cos(th) * 1.05) + '" y2="' + Y(h * Math.sin(th) * 1.05) + '"/>');
+  E.lines.forEach(function (a) { o.push('<path class="lv-eng" d="' + pth(a) + '"/>'); });
+  E.circles.forEach(function (c) { o.push('<circle class="lv-eng" cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + f1(c[2] * S) + '"/>'); });
+  o.push('<circle class="lv-engf" cx="' + X(0) + '" cy="' + Y(0) + '" r="1.5"/>');
+  if (E.letter) o.push('<text class="lv-engt" x="' + X(E.letter.p[0]) + '" y="' + Y(E.letter.p[1]) + '" text-anchor="middle">' + E.letter.t + '</text>');
+  o.push('</g>');
+  o.push('<circle class="lv-fo" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>');
+  // kurung zona di sisi kanan: jauh (atas pusat), koridor, zona dekat. Gaya sama dengan kurung di gambar potongan
+  var bx = cx + r + 9, edge = function (y) { return cx + Math.sqrt(Math.max(0, r * r - y * y * S * S)); };
+  o.push('<line class="lv-pbr f" x1="' + f1(bx) + '" y1="' + Y(h) + '" x2="' + f1(bx) + '" y2="' + Y(0) + '"/>');
+  o.push('<line class="lv-pbr" x1="' + f1(bx) + '" y1="' + Y(0) + '" x2="' + f1(bx) + '" y2="' + Y(-yc) + '"/>');
+  if (h > yc) o.push('<line class="lv-pbr d" x1="' + f1(bx) + '" y1="' + Y(-yc) + '" x2="' + f1(bx) + '" y2="' + Y(-h) + '"/>');
+  [h, 0, -yc].concat(h > yc ? [-h] : []).forEach(function (y) { o.push('<line class="lv-pbr t" x1="' + f1(bx - 4) + '" y1="' + Y(y) + '" x2="' + f1(bx + 4) + '" y2="' + Y(y) + '"/>'); });
+  [0, -yc].forEach(function (y) { o.push('<line class="lv-pg" x1="' + f1(edge(y)) + '" y1="' + Y(y) + '" x2="' + f1(bx - 4) + '" y2="' + Y(y) + '"/>'); });
+  o.push(tt(bx + 9, cy - h * 0.5 * S + 4, LT('pal_jauh'), 'lvc-m', 'start'));
+  o.push(tt(bx + 9, cy + yc * 0.5 * S + 4, LT('pal_koridor') + ' ' + ADD_L + ' mm', 'lvc-b lvc-pal', 'start'));
+  if (h > yc) o.push(tt(bx + 9, cy + (yc + h) * 0.5 * S + 4, LT('pal_dekat'), 'lvc-b lvc-pal', 'start'));
+  o.push('</svg>');
+  o.push('</div>');
+  return o.join('');
 }
 
 /* ---------- Keterangan di gambar 3D ---------- */
@@ -7245,7 +7465,7 @@ function lvOv(I, M, R, zoom) {
     var k = fo / Math.max(1, dist - pz) * (hg / 2);
     return [w / 2 + px * k, hg / 2 - py * k];
   };
-  var yf = function (s) { return lvSag(M.kf, Math.abs(s), circ); }, yb = function (s) { return C3 + lvSag(m.kb, Math.abs(s), circ); };
+  var yf0 = function (s) { return lvSag(M.kf, Math.abs(s), circ); }, yf = function (s) { return yf0(s) + lvAdd(M, m, s); }, yb = function (s) { return C3 + lvSag(m.kb, Math.abs(s), circ); };
   var fv = function (v) { return Lx(fD(v)); };
   var cen = P(0, C3 / 2), N = 36, ss = [], i;
   for (i = 0; i <= N; i++) ss.push(-h + 2 * h * i / N);
@@ -7270,8 +7490,8 @@ function lvOv(I, M, R, zoom) {
     var q2 = [mp[0] + n[0] * sg * 8, mp[1] + n[1] * sg * 8], al = n[0] * sg >= 0 ? 'left' : 'right';
     tx([q2[0], q2[1] - 6], name, col, al); tx([q2[0], q2[1] + 6], val, '#fff', al, 1);
   };
-  var T0 = Math.min(m.CT, m.ET), so = h * 1.1, so2 = h * 1.24, side = m.kind === 'minus' ? 1 : -1, thin = 0, rd = [];
-  if (vw === 'et') { thin = M.t - (m.kind === 'minus' ? m.ET : m.CT); if (!(thin > 0)) thin = 0; }
+  var T0 = m.kind === 'minus' ? m.CT : m.CT - m.sag, asym = Math.abs(m.ETp - m.ETm) > 1e-9, so3 = h * 1.38, so = h * 1.1, so2 = h * 1.24, side = m.kind === 'minus' ? 1 : -1, thin = 0, rd = [];
+  if (vw === 'et') { thin = M.t - Math.max(m.ET, m.CT); if (!(thin > 0)) thin = 0; }
   // tool (halaman Tools): F1 cekung di depan lensa, F2 cembung di belakang. Celah dan tebal dalam mm, ikut berputar
   var yTopT = 0, yBotT = 0, TLg = h * 0.06, TLk = h * 0.18;
   if (vw === 'ft') {
@@ -7283,7 +7503,7 @@ function lvOv(I, M, R, zoom) {
   }
   fil(F.concat(rev(B)), 'rgba(98,195,222,.16)');                  // potongan lensa di meridian terpilih
   var sh = null;
-  if (vw === 'sag') { sh = ss.map(function (s) { return P(s, yf(s) + T0); }); fil(sh.concat(rev(B)), 'rgba(220,155,233,.34)'); }
+  if (vw === 'sag') { sh = ss.map(function (s) { return P(s, yf0(s) + T0); }); fil(sh.concat(rev(B)), 'rgba(220,155,233,.34)'); }
   if (thin > 0) {                                                  // blank: tebal yang dibuang, dari sisi belakang
     var rm = M.rem, bands = rm ? [[rm.polishing[mi], .85], [rm.finning[mi], .6], [rm.grinding[mi], .35]] : [[thin, .4]], d0 = 0;
     bands.forEach(function (bd) { fil(shiftB(d0).concat(rev(shiftB(d0 + bd[0]))), 'rgba(242,161,92,' + bd[1] + ')'); d0 += bd[0]; });
@@ -7292,15 +7512,42 @@ function lvOv(I, M, R, zoom) {
   stk(F, CY, (vw === 'bc' || vw === 'ft') ? 3.4 : 2.2); stk(B, OR, vw === 'ft' ? 3.4 : 2.2, vw === 'bc' ? [5, 3] : null);
   stk([F[0], B[0]], 'rgba(213,224,232,.7)', 1.3); stk([F[N], B[N]], 'rgba(213,224,232,.7)', 1.3);
   stk([P(0, (vw === 'ft' ? yTopT : 0) - h * 0.1), P(0, (vw === 'ft' ? yBotT : Math.max(yb(0), yb(h)) + thin) + h * 0.1)], 'rgba(255,255,255,.6)', 1, [8, 3, 2, 3]);   // sumbu optik
+  if (M.ka && !M.seg && m.sv) {   // progresif: koridor (garis penuh) dan zona dekat (putus-putus) ditebalkan di permukaan depan, diberi label
+    var PL = '#5ee08f', pSb = m.sv > 0 ? -1 : 1, pXc = Math.min(h, ADD_L / Math.abs(m.sv)) * pSb, pXe = h * pSb, pNear = Math.abs(pXe - pXc) > 0.05;
+    var pArc = function (a, b) { var r = [], j, v; for (j = 0; j <= 14; j++) { v = a + (b - a) * j / 14; r.push(P(v, yf(v))); } return r; };
+    var pCor = pArc(0, pXc), pNea = pNear ? pArc(pXc, pXe) : null;
+    stk(pCor, PL, 4.6); if (pNea) stk(pNea, PL, 2.6, [5, 4]);
+    var pLab = function (arc, txt) {   // label digeser tegak lurus garis, menjauhi pusat lensa, supaya tidak menimpa garis saat lensa terlihat dari samping
+      var q = arc[7], dx = arc[8][0] - arc[6][0], dy = arc[8][1] - arc[6][1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      if (nx * (q[0] - cen[0]) + ny * (q[1] - cen[1]) < 0) { nx = -nx; ny = -ny; }
+      tx([q[0] + nx * 15, q[1] + ny * 15], txt, PL, nx > 0.35 ? 'left' : (nx < -0.35 ? 'right' : 'center'), 1);
+    };
+    pLab(pCor, LT('pal_koridor'));
+    if (pNea) pLab(pNea, LT('pal_dekat'));
+  }
+  if (M.ka && !M.seg && R[8] > 0.06) {   // progresif: tanda ukir emas di permukaan depan (hanya terlihat bila sisi depan menghadap kamera)
+    var GD = '#e8c24a', E3 = lvEngrave(h, I.eyeUsed);
+    var P3 = function (x, y) {   // titik di permukaan depan pada koordinat lensa (x, y), termasuk turunnya permukaan karena ADD
+      var Z = C3 / 2 - (lvSag(M.kf, Math.hypot(x, y), circ) + addDrop(M.ka, -y));
+      var px = R[0] * x + R[1] * y + R[2] * Z, py = R[3] * x + R[4] * y + R[5] * Z, pz = R[6] * x + R[7] * y + R[8] * Z, k = fo / Math.max(1, dist - pz) * (hg / 2);
+      return [w / 2 + px * k, hg / 2 - py * k];
+    };
+    c.globalAlpha = Math.min(1, (R[8] - 0.06) / 0.3);
+    E3.lines.forEach(function (a) { stk(a.map(function (q) { return P3(q[0], q[1]); }), GD, 1.6); });
+    E3.circles.forEach(function (q) { var ring = [], j; for (j = 0; j <= 24; j++) ring.push(P3(q[0] + q[2] * Math.cos(j * Math.PI / 12), q[1] + q[2] * Math.sin(j * Math.PI / 12))); stk(ring, GD, 1.6); });
+    if (E3.letter) tx(P3(E3.letter.p[0], E3.letter.p[1]), E3.letter.t, GD, 'center', 1);
+    c.globalAlpha = 1;
+  }
   if (M.two) rd.push(M.noAxis ? (mi === 0 ? LT('m_sph') : LT('m_sc')) : LT('meridian') + ' ' + m.ax + '°');
+  if (M.ka) rd.push('ADD ' + Lx(sgn(M.addA)));
   if (vw === 'sag') {
     stk(sh, MG, 1.4, [4, 3]);
-    if (m.sag > 0) { if (m.kind === 'minus') dim(h, yf(h) + T0, h, yb(h), so, 'Sag', fv(m.sag), MG); else dim(0, T0, 0, yb(0), -so, 'Sag', fv(m.sag), MG); }
+    if (m.sag > 0) { if (m.kind === 'minus') dim(h, yf0(h) + T0, h, yb(h), so, 'Sag', fv(m.sag), MG); else dim(0, T0, 0, yb(0), -so, 'Sag', fv(m.sag), MG); }
     rd.push('Sag ' + fv(m.sag));
   } else if (vw === 'bc') {
     var bct = 'BC ' + Lx(sgn(M.BC)) + ' D' + (M.BC !== 0 ? ' · r ' + Lx((1000 * (M.n - 1) / Math.abs(M.BC)).toFixed(1)) + ' mm' : '');
     tx(P(0, -h * 0.16), bct, CY, 'center', 1);
-    if (Math.abs(M.s1) > 0.005) dim(0, 0, h, yf(h), so, 'Sag1', fv(Math.abs(M.s1)), CY);
+    if (Math.abs(M.s1) > 0.005) dim(0, 0, h, yf0(h), so, 'Sag1', fv(Math.abs(M.s1)), CY);
     rd.push(bct);
   } else if (vw === 'ft') {
     var rr = function (d) { return d === 0 ? '' : 'r ' + Lx((1000 * (M.n - 1) / Math.abs(d)).toFixed(1)) + ' mm'; };
@@ -7317,11 +7564,12 @@ function lvOv(I, M, R, zoom) {
     }
     rd.push(f1t + (rr(M.BC) ? ' · ' + rr(M.BC) : ''), f2t + (rr(m.F2) ? ' · ' + rr(m.F2) : ''));
   } else {
-    dim(0, 0, 0, C3, -so, 'CT', fv(m.CT), DM); dim(h, yf(h), h, yb(h), so, 'ET', fv(m.ET), DM);
-    rd.push('CT ' + fv(m.CT), 'ET ' + fv(m.ET));
+    dim(0, 0, 0, C3, -so, 'CT', fv(m.CT), DM); dim(h, yf(h), h, yb(h), so, 'ET', fv(m.ETp), DM);
+    if (asym) dim(-h, yf(-h), -h, yb(-h), -so3, 'ET', fv(m.ETm), DM);
+    rd.push('CT ' + fv(m.CT), 'ET ' + fv(m.ETp) + (asym ? ' · ET ' + fv(m.ETm) : ''));
     if (thin > 0) {
-      var sa = m.kind === 'minus' ? h : 0;
-      dim(sa, yb(sa), sa, yb(sa) + thin, side * so2, LT('dibuang'), fv(thin), OR);
+      var sa = m.kind === 'minus' ? (m.ETm > m.ETp ? -h : h) : 0;   // tepi paling tebal bisa di sisi −
+      dim(sa, yb(sa), sa, yb(sa) + thin, (sa < 0 ? -1 : side) * so2, LT('dibuang'), fv(thin), OR);
       rd.push(LT('dibuang') + ' ' + fv(thin), 't ' + Lx(String(M.t)) + ' mm');
     }
   }
@@ -7501,7 +7749,7 @@ function lvMake(kind, hostSel) {
       '<div class="lv-qrow"><span class="lv-ql">' + LT('grafik') + '</span>' +
         '<div class="lv-sg lv-q" role="group" aria-label="' + LT('grafik_aria') + '">' +
           ['low', 'mid', 'high'].map(function (q) { return '<button type="button" data-q="' + q + '">' + LT('q_' + q) + '</button>'; }).join('') + '</div>' +
-        '<p class="lv-qh hint"></p></div>' +
+        '</div>' +
     '</div>' +
     '<div class="lv-leg"></div>';
   var st = $('.lv-stage', host), d2 = $('.lv-2d', host), d3 = $('.lv-3d', host), merEl = $('.lv-mer', host), empty = $('.lv-empty', host), barEl = $('.lv-bar', host), vwEl = $('.lv-views', host), vw3El = $('.lv-views3', host);
@@ -7519,7 +7767,6 @@ function lvMake(kind, hostSel) {
     $$('[data-v3]', host).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v3 === LVP.v3 ? 'true' : 'false'); });
     $$('[data-q]', host).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.q === LVP.q ? 'true' : 'false'); });
     lvCamBtns(host);
-    $('.lv-qh', host).textContent = LT('qh_' + LVP.q);
     host.setAttribute('data-m', LVP.mode);
     barEl.hidden = !has; vwEl.hidden = !has || LVP.mode !== '2d'; vw3El.hidden = !has || LVP.mode !== '3d';
     host.setAttribute('data-eye', has && I.eyeUsed ? I.eyeUsed : '');
@@ -7536,7 +7783,7 @@ function lvMake(kind, hostSel) {
     if (LVP.mode === '2d') {
       var H = Math.round(Math.min(380, Math.max(240, W * 0.6)));
       var r = lv2d(M, Math.min(I.mi, M.mer.length - 1), W, H);
-      d2.innerHTML = r.svg;
+      d2.innerHTML = r.svg + (M.ka && !M.seg ? lvFront(M, Math.min(I.mi, M.mer.length - 1), I.eyeUsed, I.kind) : '');
       d2.setAttribute('aria-label', I.label || '');
     } else {
       var ok = lv3Attach(I);
@@ -7624,8 +7871,10 @@ function LVP_apply() { Object.keys(LVI).forEach(function (k) { LVI[k].refresh();
 // Lengkung depan = F1 (BC), belakang = F2, radius = 1000 × (n − 1) ÷ D
 function lvEyeModels(e) {
   var r = e.r, c = classifyLens(e.sph, e.cyl), axes = [e.ax, ((e.ax + 89) % 180) + 1];
+  var ad = e.ad;
+  if (e.mer && e.mer.length === 1) axes = [e.mer[0], e.ax];   // lensa bulat: satu meridian, tegak bila ada ADD
   var mk = function (kind, extra) {
-    var o = { kind: kind, dia: r.dia, n: e.n, BC: r.BC, P: c.P, kinds: c.kinds, sag: r.sag, axes: axes, thick: e.thick, circ: r.mode === 'exact' };   // exact: permukaan lingkaran, approx: parabola
+    var o = { kind: kind, dia: r.dia, n: e.n, BC: r.BC, P: c.P, kinds: c.kinds, sag: r.sag, axes: axes, thick: e.thick, circ: r.mode === 'exact', rd: e.rd, ka: ad ? ad.ka : 0, addA: ad ? ad.A : 0, seg: ad ? ad.seg : null };   // exact: permukaan lingkaran, approx: parabola
     for (var k in extra) o[k] = extra[k];
     return lvBuild(o);
   };
@@ -7667,22 +7916,8 @@ function setTypePill(id, ty) {
       ('<span><span class="lt">' + _T('js.lensa_2') + ' ' + '</span>') + (ty === 'minus' ? 'minus' : ty === 'plus' ? 'plus' : ty === 'mixed' ? 'campuran' : '') + '</span>';
   }
 }
-// Catatan rumus ED di bawah pilihan Rumus ED (kartu kerja dan Data Precal), ikut pilihan rumus dan bentuk frame
-// Pythagoras tidak pakai bentuk frame, jadi pilihan bentuk dinonaktifkan
-function syncED() {
-  [{ k: 'pre', shape: 'shape', note: '#pre-ed-note', t: 'kartu.ed_pythagoras_catatan' }, { k: 'mbs', shape: 'mbs-shape', note: '#mbs-ed-note', t: 'mbs.ed_pythagoras_catatan' }].forEach(function (c) {
-    var pyth = S[c.k].ed === 'pyth', bulat = S[c.k].shape === 'bulat';
-    $$('input[name="' + c.shape + '"]').forEach(function (el) { el.disabled = pyth; });
-    var n = $(c.note); if (!n) return;
-    var key = pyth ? 'pyth' : bulat ? 'bulat' : 'kotak';
-    if (n.dataset.k !== key) {   // isi ulang hanya saat pilihan rumus atau bentuk frame berganti
-      n.dataset.k = key;
-      n.innerHTML = edFormulaHTML(pyth, bulat, true, _T(pyth ? c.t : bulat ? 'js.ed_biasa_bulat_catatan' : 'js.ed_biasa_kotak_catatan'));
-    }
-  });
-}
 function update() {
-  syncPD('pre'); syncPD('mbs'); syncED();
+  syncPD('pre'); syncPD('mbs');
   var pre = evalPre();
   var ev = { od: evalEye('od', preOf(pre, 'od')), os: evalEye('os', preOf(pre, 'os')) };
   setHTML($('#out'), L(preHTML(pre, { mono: S.pre.mono, ed: S.pre.ed, ctx: 'pre' }) + eyeHTML('od', ev.od) + eyeHTML('os', ev.os)));
@@ -7757,6 +7992,12 @@ function update() {
     var nIn = $('#' + k + '-n');
     if (m.id === 'custom') { nIn.disabled = same; setVal(nIn, src.n); nIn.placeholder = Lx('0.00'); }
     else { nIn.disabled = true; setVal(nIn, Lx(trim(m.n))); }
+    // ADD, Desain ADD, dan CT/ET ikut OD seperti jenis lensa: tampil nilai OD, terkunci, tombol naik turun ADD ikut mati
+    var aIn = $('#' + k + '-add'), dSel = $('#' + k + '-adsn'), tIn = $('#' + k + '-thick');
+    setVal(aIn, src.add); aIn.disabled = same;
+    setVal(dSel, src.adsn); dSel.disabled = same;
+    setVal(tIn, src.thick); tIn.disabled = same;
+    $$('[data-step="' + k + '.add"]').forEach(function (b) { b.disabled = same; });
     var ty = eyeType(k);
     setTypePill(k, ty);
     $('#' + k + '-thick-l').innerHTML = (ty === 'plus' ? _T('js.et_diketahui') : ty === 'minus' ? _T('js.ct_diketahui') : ty === 'mixed' ? _T('js.ct_et_diketahui') : 'CT / ET') + (' <small>' + _T('js.mm') + '</small>');
@@ -7770,11 +8011,12 @@ function update() {
       else if (r === 'axis') inv = v < 0 || v > 180;
       else if (r === 'vd') inv = v < 0 || v > 40;
       else if (r === 'n') inv = v <= 1;
+      else if (r === 'add') inv = v < 0;   // ADD tidak boleh minus (0 = tidak ada)
       else if (r === 'kr') inv = v < KR_MIN || v > KR_MAX;
     }
     if (el.disabled) inv = false;
     el.setAttribute('aria-invalid', inv ? 'true' : 'false');
-    if (r === 'num') {   // isian power: plus hijau, minus merah, nol putih
+    if (r === 'num' || r === 'add') {   // isian power (dan ADD): plus hijau, minus merah, nol putih
       var sk = signOf(el.value);
       if (sk) el.setAttribute('data-sg', sk); else el.removeAttribute('data-sg');
     }
@@ -7803,7 +8045,10 @@ $('#go').addEventListener('click', function () { setTab('result'); });
 /* ---------- Event ---------- */
 function onField(e) {
   var t = e.target;
-  if (t.id === 'os-same') { S.osSame = t.checked; touch(); return; }
+  if (t.id === 'os-same') {
+    if (S.osSame && !t.checked) ['mat', 'n', 'add', 'adsn', 'thick'].forEach(function (f) { S.os[f] = S.od[f]; });   // dilepas: OS mulai dari nilai OD yang tadi terlihat
+    S.osSame = t.checked; touch(); return;
+  }
   if (t.id === 'et-rem') { S.et.rem = t.checked; touch('et.rem'); return; }
   if (!t.dataset || !t.dataset.k) return;
   if (t.type === 'radio' && !t.checked) return;
@@ -7929,6 +8174,7 @@ function stepPower(path, dir) {
   var v = num(inp.value);
   if (bad(v)) v = 0;                 // kosong atau tidak valid: mulai dari 0
   var x = nextQuarter(v, dir);       // naik = kelipatan 0.25 berikutnya di atas nilai sekarang, turun = di bawahnya
+  if (/\.add$/.test(path) && x < 0) x = 0;   // ADD tidak minus
   var s = Lx((x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x).toFixed(2));
   inp.value = s; setPath(path, s); touch(path);
 }
@@ -8085,7 +8331,7 @@ var PRX = (function () {
     card.rows.forEach(function (d, i) {
       var r = 2 + i;
       add(r, 0, d.lbl, { b: 1, sz: 12 });
-      add(r, 1, d.sph); add(r, 2, d.cyl); add(r, 3, d.ax); add(r, 4, ''); add(r, 5, ''); add(r, 6, '');
+      add(r, 1, d.sph); add(r, 2, d.cyl); add(r, 3, d.ax); add(r, 4, d.pr); add(r, 5, d.bs); add(r, 6, d.ad);
       add(r, 7, d.bc);
       add(r, 8, d.tools ? { fr: d.tools } : '');
       add(r, 9, cv(d.et)); add(r, 10, cv(d.ct));
@@ -8431,14 +8677,16 @@ function prDays(y, m) { return new Date(y, m, 0).getDate(); }   // jumlah hari d
 function prTglText(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
 
 // Satu baris mata (R atau L) dari hasil hitung yang sama dengan yang tampil di halaman. Yang dicetak resep setelah transposisi, sama seperti yang dipakai hitungan
-function prRow(lbl, ev, jenis) {
-  var z = { lbl: lbl, sph: '', cyl: '', ax: '', bc: '', tools: null, et: [], ct: [], gr: [], fn: [], po: [], dia: '', n: '', t: '', jenis: '' };
+function prRow(lbl, ev, jenis, k) {
+  var z = { lbl: lbl, sph: '', cyl: '', ax: '', pr: '', bs: '', ad: '', bc: '', tools: null, et: [], ct: [], gr: [], fn: [], po: [], dia: '', n: '', t: '', jenis: '' };
   if (!ev || ev.state !== 'ok') return z;
   var r = ev.r, th = ev.thick;
   var tv = function (x) { return Lx(Math.abs(x - th) < 1e-9 ? trim(th) : fD(x)); };   // angka yang sama dengan tebal minimal ditulis apa adanya (1.4), hasil hitung 3 desimal
   var fx = function (x) { return Lx(fD(x)); };
   z.sph = Lx(sgn(ev.sph));
   if (r.hasCyl) { z.cyl = Lx(sgn(ev.cyl)); z.ax = trim(ev.ax) + '\u00B0'; }
+  var pe = srcOf(k) || {}, av = num(pe.add);   // ADD dicatat apa adanya. Kolom Prisma dan Base di kartu cetak tetap kosong, diisi tangan
+  if (!bad(av) && av > 0) z.ad = Lx(sgn(av));
   z.bc = Lx(sgn(r.BC));
   z.tools = [Lx(sgn(r.F1)), Lx(r.F2.map(function (x) { return sgn(x); }).join('/'))];
   z.et = r.ET.map(tv); z.ct = r.CT.map(tv);
@@ -8464,7 +8712,7 @@ function prCard() {
   var jenis = PR_JENIS;
   return {
     nama: PRS.nama.trim(), tgl: prTglText(PRS.tgl), lokasi: PRS.lokasi.trim(),
-    rows: [prRow('R', ev.od, jenis), prRow('L', ev.os, jenis)],
+    rows: [prRow('R', ev.od, jenis, 'od'), prRow('L', ev.os, jenis, 'os')],
     pre: { A: f(num(P.A)), B: f(num(P.B)), E: E, DBL: f(num(P.DBL)), PD: pd, MBS: mbs, shape: P.shape === 'bulat' ? 'Bulat' : 'Kotak', frame: P.frame === 'nylon' || P.frame === 'rimless' ? P.frame : 'full' },
     ev: ev
   };
@@ -11548,9 +11796,33 @@ function lgSagBlocks(p, dia, n, mode, sag) {
 // ET dan CT satu meridian: yang diketahui dari isian, satunya sagita + yang diketahui
 function lgThickLine(kind, s, thick, val, want) {   // want = 'ET' atau 'CT'
   var known = (kind === 'minus') === (want === 'CT'), other = want === 'ET' ? 'CT' : 'ET', given = lgDkTh(known ? want : other, lgN(thick, 0));   // minus: CT diketahui. plus: ET diketahui
-  given[1] += ', dari isian';
   if (known) return { dk: [given], eq: [[want, '=', lgMm(lgF(val, DECP)), 1]] };
-  return { dk: [['Sag', 'sagita meridian ini', lgMm(lgF(s, DECP))], given], eq: lgChain(want, ['Sag + ' + other, lgF(s, DECP) + ' + ' + lgN(thick, 0), lgMm(lgF(val, DECP))]) };
+  return { dk: [['Sag', 'sagita', lgMm(lgF(s, DECP))], given], eq: lgChain(want, ['Sag + ' + other, lgF(s, DECP) + ' + ' + lgN(thick, 0), lgMm(lgF(val, DECP))]) };
+}
+// True bila meridian ini punya tepi bawah yang menipis karena ADD, jadi tebal tepinya berbeda di dua sisi
+function lgEdgeOn(o, i) { return !!(o.rd && (o.rd[i].p > 0 || o.rd[i].m > 0)); }
+// ADD (tepi bawah menipis). d = penurunan tebal tepi bawah, g = geser supaya bagian tertipis tetap setebal isian
+function lgEdgeThick(o, i, want) {
+  var minus = o.kinds[i] === 'minus', s = o.sag[i], th = o.thick, f = function (x) { return lgF(x, DECP); };
+  var rd = o.rd ? o.rd[i] : null, dr = rd ? Math.max(rd.p, rd.m) : 0;
+  var ct0 = minus ? th : s + th, et0 = minus ? s + th : th;
+  var g = Math.max(0, th - Math.min(ct0, et0 - (rd ? rd.p : 0), et0 - (rd ? rd.m : 0)));
+  var dk = [['Sag', 'sagita', lgMm(f(s))], lgDkTh(minus ? 'CT' : 'ET', lgN(th, 0))];
+  if (dr > 0) dk.push(['d', 'penurunan tepi bawah (ADD)', lgMm(f(dr))]);
+  if (g > 0) dk.push(['g', 'geser tebal', lgMm(f(g))]);
+  var gs = g > 0 ? ' + g' : '', gn = g > 0 ? ' + ' + f(g) : '', b0 = minus ? 'Sag + CT' : 'ET', n0 = minus ? f(s) + ' + ' + lgN(th, 0) : lgN(th, 0), eq;
+  if (want === 'CT') {
+    eq = (minus && g === 0) ? [['CT', '=', lgMm(f(o.CT[i])), 1]] : lgChain('CT', [(minus ? 'CT' : 'Sag + ET') + gs, (minus ? lgN(th, 0) : f(s) + ' + ' + lgN(th, 0)) + gn, lgMm(f(o.CT[i]))]);
+  } else {
+    // sisi + dan sisi − meridian. drop = penurunan ADD di sisi itu
+    var edge = function (name, drop, val) {
+      return lgChain(name, [b0 + (drop > 0 ? ' − d' : '') + gs,
+        n0 + (drop > 0 ? ' − ' + f(drop) : '') + gn, lgMm(f(val))]);
+    };
+    var nm = function (plus) { return 'ET_{' + ((rd.sv < 0) === plus ? 'bawah' : 'atas') + '}'; };
+    eq = edge(nm(true), rd ? rd.p : 0, o.ETp[i]).concat(edge(nm(false), rd ? rd.m : 0, o.ETm[i]));
+  }
+  return [{ dk: dk }, { eq: eq }];
 }
 function lgBiggest(o) { return Math.max.apply(null, o.ET.concat(o.CT)); }
 function lgTBlocks(o) {
@@ -11567,15 +11839,16 @@ function lgTBlocks(o) {
   return [
     { dk: rows },
     { eq: lgChain(nm + 'maks', (vals.length > 1 ? ['max(' + vals.join(' , ') + ')'] : []).concat([lgMm(sh)])) },
-    { eq: lgChain('t', [lgCl(nm + 'maks + 2'), lgCl(sh + ' + 2'), lgCl(lgF(big + 2, DECP)), lgMm(String(o.t))]) },
-    { p: 'Dibulatkan ke atas menjadi bilangan bulat.' }
+    { eq: lgChain('t', [lgCl(nm + 'maks + 2'), lgCl(sh + ' + 2'), lgCl(lgF(big + 2, DECP)), lgMm(String(o.t))]) }
   ];
 }
 // Tebal yang dibuang × 70%, 20%, atau 10%. Meridian minus: (t − ET). Meridian plus: (t − CT)
 function lgRemBlocks(o, which) {
   var f = { GR: 0.70, FN: 0.20, PL: 0.10 }[which], nm = { GR: 'Grinding', FN: 'Finning', PL: 'Polishing' }[which], arr = { GR: o.rem.grinding, FN: o.rem.finning, PL: o.rem.polishing }[which], bl = [], i, kd, v, rem, e, pct = Math.round(f * 100) + '%';
   for (i = 0; i < o.P.length; i++) {
-    kd = o.kinds[i]; v = kd === 'minus' ? o.ET[i] : o.CT[i]; e = kd === 'minus' ? 'ET' : 'CT'; rem = o.t - v;
+    kd = o.kinds[i]; v = kd === 'minus' ? o.ET[i] : o.CT[i]; e = kd === 'minus' ? 'ET' : 'CT';
+    if (lgEdgeOn(o, i)) { v = Math.max(o.ET[i], o.CT[i]); e = o.ET[i] >= o.CT[i] ? 'ET' : 'CT'; }   // ADD: bagian paling tebal bisa tepi atas
+    rem = o.t - v;
     if (o.two) bl.push({ h: lgMer(o, i) });
     bl.push({ dk: [['t', 'tebal blank', lgMm(String(o.t))], lgDkTh(e, lgF(v, DECP))] });
     bl.push({ eq: lgChain(nm, [
@@ -11624,7 +11897,7 @@ function lgOEye(ev) {
   var r = ev.r, o = lgOBase(ev);
   o.two = r.hasCyl; o.P = classifyLens(ev.sph, ev.cyl).P; o.kinds = r.kinds; o.type = r.type; o.n = ev.n; o.dia = r.dia; o.mode = r.mode;
   o.SE = r.SE; o.BCraw = r.BCraw; o.BC = r.BC; o.auto = true; o.F1 = r.F1; o.F2 = r.F2.map(r6); o.radF1 = r.radF1; o.radF2 = r.radF2;
-  o.sag = r.sag; o.ET = r.ET; o.CT = r.CT; o.t = r.t; o.thick = ev.thick; o.rem = { grinding: r.grinding, finning: r.finning, polishing: r.polishing };
+  o.sag = r.sag; o.ET = r.ET; o.ETa = r.ETa; o.rd = ev.rd; o.ETp = r.ETp; o.ETm = r.ETm; o.CT = r.CT; o.t = r.t; o.thick = ev.thick; o.rem = { grinding: r.grinding, finning: r.finning, polishing: r.polishing };
   return o;
 }
 function lgOFt(ev) {
@@ -11691,6 +11964,7 @@ var LGK = {
     var bl = lgTrNote(o, o.noAx), i, ln;
     for (i = 0; i < o.P.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) + ' · lensa ' + o.kinds[i] });
+      if (lgEdgeOn(o, i)) { ln = lgEdgeThick(o, i, 'ET'); bl.push(ln[0]); bl.push(ln[1]); continue; }
       ln = lgThickLine(o.kinds[i], o.sag[i], o.thick, o.ET[i], 'ET');
       bl.push({ dk: ln.dk });
       bl.push({ eq: ln.eq });
@@ -11701,6 +11975,7 @@ var LGK = {
     var bl = lgTrNote(o, o.noAx), i, ln;
     for (i = 0; i < o.P.length; i++) {
       if (o.two) bl.push({ h: lgMer(o, i) + ' · lensa ' + o.kinds[i] });
+      if (lgEdgeOn(o, i)) { ln = lgEdgeThick(o, i, 'CT'); bl.push(ln[0]); bl.push(ln[1]); continue; }
       ln = lgThickLine(o.kinds[i], o.sag[i], o.thick, o.CT[i], 'CT');
       bl.push({ dk: ln.dk });
       bl.push({ eq: ln.eq });
