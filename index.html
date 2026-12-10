@@ -8621,7 +8621,7 @@ function dpRender() {
 }
 var DP_HASADD = false;   // ada lensa dengan ADD di kartu Dispensing (PD dekat dipakai)
 var BADGE = { kartu: 0, disp: 0 };   // jumlah mata di tombol tab Hasil, per halaman
-function badgeSync() { var n = shown === 'disp' ? BADGE.disp : BADGE.kartu, b = $('#badge'); b.hidden = !n; b.textContent = n; }
+function badgeSync() { var n = shown === 'dispensing' ? BADGE.disp : BADGE.kartu, b = $('#badge'); b.hidden = !n; b.textContent = n; }
 
 /* ---------- Perbarui layar ---------- */
 // Label jenis lensa (plus, minus, campuran) di pojok kanan atas kartu input. id = awalan isian: od, os, sag, bc
@@ -8770,7 +8770,7 @@ function touch(path) { samakan(path); if (!path || !/^(mbs|sag|bc|ft|rad|et|kr|l
 
 /* ---------- Tab ---------- */
 // Dua halaman memakai tab Input / Hasil, masing-masing mengingat tab sendiri
-function tabCols() { return $(shown === 'disp' ? '#dp-cols' : '#cols'); }
+function tabCols() { return $(shown === 'dispensing' ? '#dp-cols' : '#cols'); }
 function tabMark(t) {
   $('#tabs').style.setProperty('--tab-i', t === 'result' ? '1' : '0');   // penanda tab bergeser ke tab yang aktif
   $$('[data-go]').forEach(function (b) { if (b.dataset.go === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -10358,21 +10358,21 @@ var SVG = function (d, o) { o = o || {}; return '<svg' + (o.cls ? ' class="' + o
 var GLASS_HALF = '<path d="M90 38L76 52L69 61L58 78L57 85L60 114L70 156L75 170L82 182L94 199L105 209L118 216L135 220L157 223L190 223L216 219L232 215L247 205L260 188L276 160L285 138L290 118L291 85L290 79L284 68L272 52L261 42L251 37L229 31L200 28L146 26L128 28L103 32Z"/><path d="M291 74C297 69 313 66 330 66"/><path d="M24 62C22 44 36 30 56 28C68 27 76 30 82 40L140 133"/><rect x="20" y="64" width="42" height="23" rx="5" fill="currentColor" stroke="none"/>';
 var GLASS = SVG('<g>' + GLASS_HALF + '</g><g transform="matrix(-1 0 0 1 660.2 0)">' + GLASS_HALF + '</g>', { vb: '8 12 644.2 226', sw: 24, cls: 'wide' });
 var FEATURES = [
-  { route: 'kartu', ready: true,  title: _T('js.kartu_kerja_surfacing'), desc: _T('js.hitung_kartu_kerja_surfacing'),
+  { route: 'surfacing', ready: true,  title: _T('js.kartu_kerja_surfacing'), desc: _T('js.hitung_kartu_kerja_surfacing'),
     ico: SVG('<path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 9h6M9 13h6M9 17h3"/>') },
-  { route: 'disp', ready: true, title: _T('disp.judul'), desc: _T('disp.menu_desc'),
+  { route: 'dispensing', ready: true, title: _T('disp.judul'), desc: _T('disp.menu_desc'),
     ico: SVG('<path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><circle cx="9.4" cy="11" r="1.9"/><circle cx="14.6" cy="11" r="1.9"/><path d="M11.3 10.6c.4-.4 1-.4 1.4 0M9 17h6"/>') },
-  { route: 'mbs', ready: true, title: _T('js.data_precal'), desc: _T('js.ed_mbs_dan_diameter'),
+  { route: 'precal', ready: true, title: _T('js.data_precal'), desc: _T('js.ed_mbs_dan_diameter'),
     ico: GLASS },
   { route: 'bc', ready: true, title: _T('js.base_curve_2'), desc: _T('js.pengukuran_tingkat_kelengkungan_'),
     ico: SVG('<path d="M3.5 17C7 8 17 8 20.5 17"/><path d="M3 20.5h18"/>') },
-  { route: 'ft', ready: true, title: _T('js.tools'), desc: _T('js.permukaan_depan_f1_dan'),
+  { route: 'tools', ready: true, title: _T('js.tools'), desc: _T('js.permukaan_depan_f1_dan'),
     ico: SVG('<path d="M4 9c5-4 11-4 16 0"/><path d="M4 16c5-4 11-4 16 0"/>') },
   { route: 'radius', ready: true, title: _T('js.radius_kelengkungan'), desc: _T('js.radius_kelengkungan_desc'),
     ico: SVG('<path d="M5 4A15 15 0 0 1 20 19"/><path d="M5 19L15.6 8.4"/><circle cx="5" cy="19" r="1.3" fill="currentColor"/>') },
   { route: 'sagita', ready: true, title: _T('js.sagita'), desc: _T('js.sagita_dari_power_diameter'),
     ico: SVG('<path d="M4 17h16"/><path d="M4 17c3-9 13-9 16 0"/><path d="M12 17V9.8"/>') },
-  { route: 'et', ready: true, title: _T('js.ketebalan_lensa'), desc: _T('js.tebal_tepi_tengah_dan'),
+  { route: 'tebal', ready: true, title: _T('js.ketebalan_lensa'), desc: _T('js.tebal_tepi_tengah_dan'),
     ico: SVG('<path d="M5 4c3 3 11 3 14 0v16c-3-3-11-3-14 0z"/>') },
   { route: 'bvp', ready: true, title: 'Vertex Power', desc: 'Kekuatan lensa diukur dari puncak permukaan belakangnya.',
     ico: SVG('<path d="M7 4c4 3 4 13 0 16"/><path d="M13 4c4 3 4 13 0 16"/><path d="M3 12h4M17 12h4" opacity=".6"/>') },
@@ -10430,14 +10430,14 @@ $('#menu').innerHTML = CATS.map(function (c) {
 var HOME_TITLE = _T('js.kalkulator_optik');
 var VIEWS = {
   rumus: { el: '#v-rumus', h: '#rumus-h', title: _T('rumus.kumpulan_rumus') },
-  kartu: { el: '#v-kartu', h: '#kartu-h', title: _T('js.kartu_kerja_surfacing'), tabs: true },
-  disp: { el: '#v-disp', h: '#disp-h', title: _T('disp.judul'), tabs: true },
-  mbs:   { el: '#v-mbs',   h: '#mbs-h',   title: _T('js.data_precal') },
+  surfacing: { el: '#v-kartu', h: '#kartu-h', title: _T('js.kartu_kerja_surfacing'), tabs: true },
+  dispensing: { el: '#v-disp', h: '#disp-h', title: _T('disp.judul'), tabs: true },
+  precal: { el: '#v-mbs',   h: '#mbs-h',   title: _T('js.data_precal') },
   sagita: { el: '#v-sagita', h: '#sag-h', title: _T('js.sagita') },
   bc: { el: '#v-bc', h: '#bc-h', title: _T('js.base_curve_2') },
-  ft: { el: '#v-ft', h: '#ft-h', title: _T('js.tools') },
+  tools: { el: '#v-ft', h: '#ft-h', title: _T('js.tools') },
   radius: { el: '#v-radius', h: '#rad-h', title: _T('js.radius_kelengkungan') },
-  et: { el: '#v-et', h: '#et-h', title: _T('js.ketebalan_lensa') },
+  tebal: { el: '#v-et', h: '#et-h', title: _T('js.ketebalan_lensa') },
   bvp: { el: '#v-bvp', h: '#bvp-h', title: 'Vertex Power' },
   kerato: { el: '#v-kerato', h: '#kr-h', title: _T('js.keratometer') },
   parlk: { el: '#v-parlk', h: '#lk-h', title: _T('js.parameter_lk') },
@@ -11488,14 +11488,14 @@ document.addEventListener('keydown', function (e) {
 // SEARCH_KW menambah istilah yang tidak ada di judul, mis. "pinhole", "grinding", "astigmat", biar menu tetap ketemu
 // Menu baru di FEATURES otomatis ikut dicari. Tambah kata kuncinya di SEARCH_KW (kunci = route menu) jika perlu
 var SEARCH_KW = {
-  kartu: 'surfacing prisma base precal data frame ed dec mbs diameter base curve bc tools f1 f2 radius jari-jari kelengkungan sagita ketebalan et ct blank grinding finning polishing resep spheris cylinder axis transposisi cetak print pdf word unduh download',
-  disp: 'dispensing klinik optik 2 ii kartu kerja frame metal plastik pd mono bino jauh dekat segmen inset drop raise depth bifokal flat top kryptok blended curve top progresif pupil vertikal ed mbs dec gcd bridge datum lensa layout resep transposisi prisma pitch timah alloy siongka spotting oc mrp bahan kaca base curve cetak print pdf word unduh download',
-  mbs: 'precal frame kacamata ed dec mbs diameter lensa pd binocular monocular decentration dbl',
+  surfacing: 'surfacing prisma base precal data frame ed dec mbs diameter base curve bc tools f1 f2 radius jari-jari kelengkungan sagita ketebalan et ct blank grinding finning polishing resep spheris cylinder axis transposisi cetak print pdf word unduh download',
+  dispensing: 'dispensing klinik optik 2 ii kartu kerja frame metal plastik pd mono bino jauh dekat segmen inset drop raise depth bifokal flat top kryptok blended curve top progresif pupil vertikal ed mbs dec gcd bridge datum lensa layout resep transposisi prisma pitch timah alloy siongka spotting oc mrp bahan kaca base curve cetak print pdf word unduh download',
+  precal: 'precal frame kacamata ed dec mbs diameter lensa pd binocular monocular decentration dbl',
   bc: 'bc se spherical equivalent lengkung dasar kelengkungan permukaan depan',
-  ft: 'f1 f2 permukaan depan belakang tool',
+  tools: 'f1 f2 permukaan depan belakang tool',
   radius: 'radius jari-jari jari kelengkungan lengkung curvature mm r bc f1 f2 permukaan depan belakang tool indeks bias resep',
   sagita: 'sag tinggi lengkung approximate exact indeks bias diameter power',
-  et: 'et ct edge thickness center thickness tebal tepi tengah blank grinding finning polishing dibuang',
+  tebal: 'et ct edge thickness center thickness tebal tepi tengah blank grinding finning polishing dibuang',
   bvp: 'back front depan belakang vertex power bvp fvp fv f′v lensa tebal tengah indeks bias power nominal f1 f2 thick lens',
   kerato: 'keratometri kornea radius astigmat horizontal vertikal k dioptri with the rule against the rule',
   parlk: 'lk lensa kontak hvid diameter total base curve bc flat radius kornea',
@@ -11509,7 +11509,7 @@ var SEARCH_KW = {
   tentang: 'developer pembuat versi aplikasi info kontak'
 };
 // Singkatan yang dianggap bagian judul (buat urutan hasil saja): "bc" utamakan Base Curve, "f1" atau "f2" utamakan Tools
-var SEARCH_AL = { kartu: 'kartu kerja', disp: 'kartu kerja', mbs: 'precal', bc: 'bc', ft: 'f1 f2', et: 'et ct', parlk: 'lk' };
+var SEARCH_AL = { surfacing: 'kartu kerja', dispensing: 'kartu kerja', precal: 'precal', bc: 'bc', tools: 'f1 f2', tebal: 'et ct', parlk: 'lk' };
 function srchNorm(s) {
   s = String(s).toLowerCase();
   return s.normalize ? s.normalize(_T('js.nfd')).replace(/[̀-ͯ]/g, '') : s;
