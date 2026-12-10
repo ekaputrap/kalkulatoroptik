@@ -9291,7 +9291,7 @@ var PRX = (function () {
   }
   function dpFrameTable(card) {
     var cells = [], add = adder(cells), f = card.frame;
-    [['Eye Size /', 'Lens Size', '( A )'], ['Bridge', 'Size ( DBL )'], ['Datum', 'Length', '( B )'], 'GCD', ['Efektif', 'Diameter'], ['Minimum', 'Blank', 'Size'], 'Dec'].forEach(function (t, i) { add(0, i, t, { b: 1 }); });
+    [['Eye Size /', 'Lens Size', '( A )'], ['Bridge', 'Size ( DBL )'], ['Datum', 'Length', '( B )'], ['PD', 'Frame', 'GCD'], ['Efektif', 'Diameter'], ['Minimum', 'Blank', 'Size'], 'Dec'].forEach(function (t, i) { add(0, i, t, { b: 1 }); });
     var fk = ['dp.A', 'dp.DBL', 'dp.B', null, 'dp.ed'];   // GCD, ED, MBS, dan Dec dihitung otomatis
     [f.A, f.DBL, f.B, f.GCD, f.ED, f.MBS, f.DEC].forEach(function (t, i) { add(1, i, t, { ed: fk[i] }); });
     return { cw: dpW([1260, 1260, 1080, 1080, 1080, 1094, 886]), rh: [42, 42], cells: cells };
