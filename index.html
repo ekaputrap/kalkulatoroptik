@@ -179,28 +179,91 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .pr-tg { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.9fr) minmax(0, 1.1fr); gap: 6px; max-width: 24rem; }
 .pr-tg input[type="text"], .pr-tg select { padding: 0 9px; }
 .pr-dlg .msg { margin-top: 0; }
-.pr-prev { position: relative; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 8px; cursor: zoom-in; }
-.pr-prev.zoom { cursor: zoom-out; }
-.pr-prev { touch-action: manipulation; }   /* ketuk dua kali tidak memicu zoom halaman oleh browser */
+/* identitas dilipat jadi satu baris; ringkasan isinya tampil di kanan */
+.pr-id { min-width: 0; border: 1px solid var(--line); border-radius: 10px; }
+.pr-id > summary { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; list-style: none; cursor: pointer; font-size: .9rem; font-weight: 600; }
+.pr-id > summary::-webkit-details-marker { display: none; }
+.pr-id > summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+.pr-id[open] > summary::after { transform: rotate(225deg); }
+.pr-id-v { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; font-weight: 500; color: var(--ink-2); }
+.pr-id > .grid2 { padding: 4px 12px 12px; }
+.pr-prev { position: relative; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 8px; }
+.pr-prev { touch-action: pan-x pan-y; }   /* ketuk dua kali tidak memicu zoom halaman oleh browser */
 .pr-prev:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* gaya lembar hanya untuk SVG di dalam [data-pg]. Jangan pakai .pr-prev svg: ikon tombol di panel edit (.ed-pop) ikut membesar dan hilang */
 .pr-prev [data-pg] svg { display: block; width: 100%; height: auto; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 .pr-prev.zoom [data-pg] svg { min-width: 842px; }
 .pr-prev:not(.zoom) [data-pg] svg[viewBox="0 0 595 842"] { max-width: 520px; margin: 0 auto; }   /* lembar portrait */
+.pr-prev.zoom.pz [data-pg] svg { width: var(--pz); min-width: 0; max-width: none; margin: 0 auto; }   /* hasil cubit */
+/* tombol layar penuh melayang di pojok kanan atas pratinjau, di atas lembarnya (tanpa ruang sendiri) */
+.pr-pw { position: relative; min-width: 0; }
+/* di luar layar penuh, tinggi kotak pratinjau tetap seukuran lembar pas: saat diperbesar, lembar digeser di dalam kotak */
+.pr-dlg:not(.full) .pr-b { container-type: inline-size; }
+.pr-dlg:not(.full) .pr-prev { box-sizing: border-box; height: calc((100cqw - 18px) * 595 / 842 + 19px); }
+.pr-dlg:not(.full) .pr-prev:has([data-pg]:not([hidden]) svg[viewBox="0 0 595 842"]) { height: calc(min(100cqw - 18px, 520px) * 842 / 595 + 19px); }
+.pr-dlg:not(.full) .pr-prev.zoom { overscroll-behavior: contain; }
+.pr-pw > .pr-fs { position: absolute; z-index: 3; top: 6px; right: 6px; width: 36px; height: 36px; background: rgba(255,255,255,.88); border-color: #c3cad0; color: #2b343b; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+.pr-pw > .pr-rot { display: none; }
+.pr-st { display: contents; }   /* pembungkus isi dialog, hanya berperan di layar penuh */
+.pr-dlg.full .pr-pw { display: contents; }
+.pr-dlg.full .pr-pw > .pr-fs, .pr-dlg.full .pr-pw > .pr-rot { position: absolute; z-index: 5; width: 40px; height: 40px; top: max(8px, env(safe-area-inset-top, 0px)); }
+.pr-dlg.full .pr-pw > .pr-fs { right: max(8px, env(safe-area-inset-right, 0px)); }
+.pr-dlg.full .pr-pw > .pr-rot { display: grid; right: calc(max(8px, env(safe-area-inset-right, 0px)) + 48px); }   /* di kiri tombol keluar */
+.pr-dlg.full .pr-pw > .pr-rot[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 2px #2b343b, 0 2px 10px rgba(0,0,0,.28); }
+/* Lembar cetak layar penuh, seperti chart Snellen: lembar memenuhi layar berlatar putih, hanya tombol yang melayang */
+.pr-fs .fs-out, .pr-dlg.full .pr-fs .fs-in { display: none; }
+.pr-dlg.full .pr-fs .fs-out { display: block; }
+.pr-dlg.full { width: 100%; max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; overflow: hidden; background: #fff; }
+.pr-dlg.full .pr-b { position: relative; display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 0; overflow: hidden; container-type: size; background: #fff; color: var(--ink); }
+.pr-dlg.full .pr-st { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.pr-dlg.full .pr-st > :not(.seg):not(.pr-pw) { display: none; }   /* hanya tombol, tab halaman, dan lembar yang tampil. Tombol Tutup juga disembunyikan: di layar penuh yang ada hanya tombol keluar layar penuh, jadi kartu cetak tidak ikut tertutup */
+.pr-dlg.full .pr-prev { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 0; border: 0; border-radius: 0; background: #fff; container-type: size; }
+.pr-dlg.full .pr-prev [data-pg] svg { box-shadow: none; }
+.pr-dlg.full .pr-prev [data-pg]:not([hidden]) { display: grid; grid-template-columns: 100%; align-content: center; min-height: 100%; }
+.pr-dlg.full .pr-prev:not(.zoom) [data-pg] svg { width: min(100cqw, calc(100cqh * 842 / 595)); max-width: none; margin: 0 auto; }
+.pr-dlg.full .pr-prev:not(.zoom) [data-pg] svg[viewBox="0 0 595 842"] { width: min(100cqw, calc(100cqh * 595 / 842)); max-width: none; }
+/* tab halaman di layar penuh: dua tombol kotak berangka, sama dengan tombol keluar dan Tutup. Teks "Halaman 1/2" tetap ada untuk pembaca layar */
+.pr-dlg.full .pr-st > .seg { position: absolute; z-index: 5; top: max(8px, env(safe-area-inset-top, 0px)); left: max(8px, env(safe-area-inset-left, 0px)); gap: 8px; border: 0; border-radius: 0; overflow: visible; background: none; }
+.pr-dlg.full .pr-st > .seg label { flex: none; width: 40px; height: 40px; border: 0; }
+.pr-dlg.full .pr-st > .seg span { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; padding: 0; font-size: 0; border: 1px solid #c3cad0; border-radius: 10px; background: #eceff1; color: #2b343b; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+.pr-dlg.full .pr-st > .seg span::before { display: none; }
+.pr-dlg.full .pr-st > .seg span::after { content: "1"; content: "1" / ""; font-size: 1rem; font-weight: 700; line-height: 1; }
+.pr-dlg.full .pr-st > .seg label + label span::after { content: "2"; content: "2" / ""; }
+.pr-dlg.full .pr-st > .seg input:checked + span { background: #fff; color: #2b343b; box-shadow: inset 0 0 0 2px #2b343b, 0 2px 10px rgba(0,0,0,.28); }   /* halaman terpilih: putih bergaris tepi gelap, seperti OD/OS di chart layar penuh */
+.pr-dlg.full .pr-x { background: #eceff1; border-color: #c3cad0; color: #2b343b; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+/* Putar layar tanpa kunci orientasi (iPhone, iPad, laptop): isi diputar 90°. Elemen layar penuh tidak bisa di-transform, jadi yang diputar pembungkus di dalamnya. Sisi aman (notch) ikut dipindah */
+.pr-dlg.full.rot .pr-st { left: 100%; width: 100cqh; height: 100cqw; transform-origin: 0 0; transform: rotate(90deg); }
+.pr-dlg.full.rot .pr-st > .seg { top: max(8px, env(safe-area-inset-right, 0px)); left: max(8px, env(safe-area-inset-top, 0px)); }
+.pr-dlg.full.rot .pr-pw > .pr-fs, .pr-dlg.full.rot .pr-pw > .pr-rot { top: max(8px, env(safe-area-inset-right, 0px)); }
+.pr-dlg.full.rot .pr-pw > .pr-fs { right: max(8px, env(safe-area-inset-bottom, 0px)); }
+.pr-dlg.full.rot .pr-pw > .pr-rot { right: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 48px); }
 .pr-prev .ed { fill: transparent; stroke: none; vector-effect: non-scaling-stroke; cursor: text; }   /* transparent, bukan none: kolom harus tetap bisa diketuk */
 .pr-prev .ed.cy { cursor: pointer; }
 .pr-prev .ed:hover { fill: rgba(255,200,0,.35); }
-.pr-prev .ed.on { stroke: #2b7de9; stroke-width: 2px; fill: rgba(255,200,0,.25); }
+/* kolom yang masih perlu diisi (hanya pratinjau, tidak ikut PDF dan Word) */
+.pr-prev .ed.need { fill: rgba(245,130,0,.3); stroke: #e06c00; stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.pr-prev .ed.need + .ed-i { stroke: #b85600; }
+.pr-prev .ed.on { stroke-dasharray: none; stroke: #2b7de9; stroke-width: 2px; fill: rgba(255,200,0,.25); }
 .pr-prev .ed-i { fill: none; stroke: #2b7de9; stroke-linecap: round; stroke-linejoin: round; }
 .pr-prev .ed-i { stroke-width: 2.4; pointer-events: none; }
-.ed-pop { position: absolute; z-index: 4; display: grid; gap: 10px; padding: 12px; width: min(20rem, calc(100% - 8px)); box-sizing: border-box; background: var(--surface); color: var(--ink); border: 1.5px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.4); cursor: default; text-align: left; }
+.ed-pop { position: absolute; z-index: 4; display: grid; gap: 6px; padding: 8px; width: min(15rem, calc(100% - 8px)); box-sizing: border-box; background: var(--surface); color: var(--ink); border: 1.5px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.4); cursor: default; text-align: left; }
 .ed-pop[hidden] { display: none; }
+.pr-dlg.full .ed-pop { z-index: 6; max-height: calc(100% - 8px); overflow: auto; }
 .ed-t { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .8rem; }
-.ed-pop .ed-ok { justify-self: end; }
-.sg-row { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 8px; }
+.ed-pop .ed-ok { justify-self: end; padding: 5px 10px; font-size: .8rem; }
+/* kontrol di panel dibuat ringkas supaya lembar tidak banyak tertutup. Huruf isian tetap 16px agar layar sentuh tidak zoom sendiri */
+.ed-pop .f { gap: 3px; }
+.ed-pop input[type="text"], .ed-pop select { height: 34px; padding: 0 8px; border-radius: 8px; }
+.ed-pop .sign, .ed-pop .step { width: 34px; height: 34px; border-radius: 8px; }
+.ed-pop .seg span { padding: 7px 6px; font-size: .82rem; }
+.ed-pop .chip { height: 1.4rem; min-width: 2rem; font-size: .75rem; }
+.ed-pop.one { width: min(13rem, calc(100% - 8px)); grid-template-columns: minmax(0, 1fr) auto; align-items: end; }   /* satu isian ketik: tombol Selesai di sebelahnya */
+.ed-pop.one > .ed-t { grid-column: 1 / -1; }
+.ed-pop.one .ed-ok { height: 34px; }
+.sg-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }   /* kedua kolom selalu sama lebar dan sama tinggi */
 .sg-row > span { grid-column: 1 / -1; font-weight: 600; font-size: .9rem; }
-.sg-col { display: grid; gap: 6px; min-width: 0; }   /* kiri dan kanan sesuai letak di lembar */
-.sg-col button { width: 100%; min-height: 2.75rem; }
+.sg-col { display: grid; grid-template-rows: 1fr auto; gap: 6px; min-width: 0; }   /* kiri dan kanan sesuai letak di lembar */
+.sg-col button { width: 100%; max-width: none; min-height: 2.75rem; }
 .sg-col button.on { border-color: var(--accent); background: var(--accent-soft); }   /* sudah ditandatangani */
 .sg-col input { width: 100%; box-sizing: border-box; }
 .pr-prev .sg { fill: transparent; cursor: pointer; }
@@ -343,7 +406,25 @@ textarea:disabled { opacity: .62; }
 .dp2-g { margin-top: 14px; }
 .dp2-gh, .dp2-r { display: grid; grid-template-columns: minmax(0, 1fr) 104px 104px; gap: 6px; align-items: center; }
 .dp2-gh { font-size: .78rem; font-weight: 700; color: var(--ink-2); letter-spacing: .02em; margin-bottom: 4px; }
-.dp2-gh span + span { text-align: center; }
+.dp2-gh span { text-align: center; }
+.dp2-i { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dp2-gh .dp2-i { font-weight: 700; }
+.dp2-i.dp2-l { font-size: .85rem; font-weight: 600; }
+.dp2-i::after, .dp2-std li[data-bg]::after { content: "?"; flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border: 1px solid currentColor; border-radius: 50%; font-size: .68rem; opacity: .55; }
+.dp2-std li[data-bg] { cursor: pointer; }
+.dp2-std li[data-bg]::after { margin-left: 6px; vertical-align: middle; }
+.bg-st { position: relative; margin-top: 12px; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, var(--surface), var(--surface-2) 70%); }
+.bg-st > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bg-st canvas { filter: drop-shadow(0 10px 8px rgba(0,0,0,.28)); }
+#bg-svg { color: var(--ink); touch-action: none; cursor: grab; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#bg-svg .bg-ghost { stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 4 5; opacity: .6; }
+#bg-svg text { fill: var(--ink); stroke: none; font: 700 13px var(--f-ui); text-anchor: middle; }
+.bg-no { color: #d63a32; } .bg-ok { color: #22a066; }
+.bg-lg { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .82rem; font-weight: 700; }
+.bg-lg input { flex: 1; accent-color: var(--accent); }
+.bg-acts { display: flex; gap: 8px; margin-top: 8px; }
+.bg-b { min-height: 40px; padding: 0 14px; }
+.bg-b[hidden], #bg-ctl[hidden] { display: none; }
 .dp2-r { padding: 2px 0; }
 .dp2-l { font-size: .85rem; font-weight: 600; overflow-wrap: anywhere; }
 .dp2-s span { padding: 7px 0; font-size: .95rem; }
@@ -2094,6 +2175,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+      <details class="pr-id"><summary>Identitas<span class="pr-id-v" id="pr-idv"></span></summary>
       <div class="grid2">
         <div class="f"><label for="pr-nama" data-t="cetak.nama_cust"></label><input type="text" id="pr-nama" maxlength="60" autocomplete="off" autocapitalize="words"></div>
         <div class="f"><label for="pr-lok" data-t="cetak.lokasi_magang"></label><input type="text" id="pr-lok" maxlength="60" autocomplete="off"></div>
@@ -2105,12 +2187,12 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
           </div>
         </div>
       </div>
-      <div class="msg warn" id="pr-warn" hidden></div>
+      </details>
       <div class="seg" role="radiogroup" data-t-aria-label="cetak.pratinjau">
         <label><input type="radio" name="prpg" id="pr-pg1" value="1" checked><span data-t="cetak.halaman_1"></span></label>
         <label><input type="radio" name="prpg" id="pr-pg2" value="2"><span data-t="cetak.halaman_2"></span></label>
       </div>
-      <div class="pr-prev nosg" id="pr-prev" role="button" tabindex="0" aria-pressed="false" data-t-aria-label="cetak.perbesar"></div>
+      <div class="pr-prev nosg" id="pr-prev" role="group" tabindex="0" data-t-aria-label="cetak.pratinjau"></div>
       <div class="sg-row"><span>Tanda tangan</span><div class="sg-col"><button type="button" class="ghost" data-sgb="sfA"></button><input type="text" data-sgn="sfA" maxlength="40" placeholder="Nama" aria-label="Nama Pemeriksa" autocomplete="off" autocapitalize="words"></div><div class="sg-col"><button type="button" class="ghost" data-sgb="sfB"></button><input type="text" data-sgn="sfB" maxlength="40" placeholder="Nama" aria-label="Nama Pembimbing/Instruktur" autocomplete="off" autocapitalize="words"></div></div>
       <div class="msg info" id="pr-msg" role="status" hidden></div>
       <div class="pr-act">
@@ -2128,18 +2210,19 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+      <details class="pr-id"><summary>Identitas<span class="pr-id-v" id="dp-idv"></span></summary>
       <div class="grid2">
         <div class="f wide"><label for="dp-pnama" data-t="disp.nama"></label><input type="text" id="dp-pnama" maxlength="60" autocomplete="off" autocapitalize="words"></div>
         <div class="f"><label for="dp-pnim" data-t="disp.nim"></label><input type="text" id="dp-pnim" maxlength="24" autocomplete="off"></div>
         <div class="f"><label for="dp-pwaktu" data-t="disp.waktu"></label><input type="text" id="dp-pwaktu" maxlength="30" autocomplete="off"></div>
         <div class="f wide"><label for="dp-ptahun" data-t="disp.tahun"></label><input type="text" id="dp-ptahun" maxlength="11" autocomplete="off"></div>
       </div>
-      <div class="msg warn" id="dp-pwarn" hidden></div>
+      </details>
       <div class="seg" role="radiogroup" data-t-aria-label="cetak.pratinjau">
         <label><input type="radio" name="dppg" value="1" checked><span data-t="cetak.halaman_1"></span></label>
         <label><input type="radio" name="dppg" value="2"><span data-t="cetak.halaman_2"></span></label>
       </div>
-      <div class="pr-prev nosg" id="dp-prev" role="button" tabindex="0" aria-pressed="false" data-t-aria-label="cetak.perbesar"></div>
+      <div class="pr-prev nosg" id="dp-prev" role="group" tabindex="0" data-t-aria-label="cetak.pratinjau"></div>
       <div class="sg-row"><span>Tanda tangan</span><div class="sg-col"><button type="button" class="ghost" data-sgb="dpA"></button><input type="text" data-sgn="dpA" maxlength="40" placeholder="Nama" aria-label="Nama Peserta Praktikum" autocomplete="off" autocapitalize="words"></div><div class="sg-col"><button type="button" class="ghost" data-sgb="dpB"></button><input type="text" data-sgn="dpB" maxlength="40" placeholder="Nama" aria-label="Nama Dosen" autocomplete="off" autocapitalize="words"></div></div>
       <div class="msg info" id="dp-pmsg" role="status" hidden></div>
       <div class="pr-act">
@@ -3229,7 +3312,9 @@ var TEKS = {
   "cetak.tgl_tahun": "Tahun",
   "cetak.lokasi_magang": "Lokasi Magang",
   "cetak.pratinjau": "Pratinjau halaman",
-  "cetak.perbesar": "Perbesar pratinjau",
+  "cetak.layar_penuh": "Layar penuh",
+  "cetak.keluar_layar_penuh": "Keluar layar penuh",
+  "cetak.putar_layar": "Putar layar",
   "cetak.halaman_1": "Halaman 1",
   "cetak.halaman_2": "Halaman 2",
   "cetak.unduh_pdf": "Unduh PDF",
@@ -8391,10 +8476,10 @@ function dpEyeHTML(k, o) {
 function dpLayoutData(ev) {
   var p = S.dp, A = num(p.A), B = num(p.B), DBL = num(p.DBL), pre = evalPre(p);
   if (!(dpPos(A) && dpPos(B) && dpPos(DBL)) || (ev.od.decS == null && ev.os.decS == null)) return null;
-  return { A: A, B: B, DBL: DBL, ED: pre ? pre.ED : null, round: p.shape === 'bulat', corner: pre && p.shape !== 'bulat' ? dpCorner(A, B, pre.ED) : 0, eyes: [ev.od, ev.os] };
+  return { A: A, B: B, DBL: DBL, ED: pre ? pre.ED : null, round: p.shape === 'bulat', corner: p.shape !== 'bulat' ? dpCorner(A, B, A + 2) : 0, eyes: [ev.od, ev.os] };
 }
 // Bentuk lensa mengikuti data precal: Bentuk frame (kotak atau bulat), A, B, dan ED.
-// Kotak = persegi bersudut tumpul. Jari-jari sudut (mm) dipilih supaya ED di gambar sama dengan ED hasil precal
+// Kotak = persegi bersudut tumpul. Jari-jari sudut (mm) hanya ditentukan A dan B (acuan ED biasa = A + 2), jadi bentuknya tidak berubah saat rumus ED diganti
 function dpCorner(A, B, ED) {
   var a = A / 2, b = B / 2, m = Math.min(a, b), lo = Math.min(2, m), hi = m * 0.7;   // dibatasi supaya tetap terlihat kotak
   var half = function (r) { return Math.hypot(a - r, b - r) + r; };   // setengah ED untuk jari-jari r, mengecil jika r membesar
@@ -9282,11 +9367,12 @@ var PRX = (function () {
     card.rows.forEach(function (d, i) {
       var r = 1 + i;
       add(r, 0, d.lbl, { b: 1 });
-      var q = i ? 'dpos' : 'dpod', k1 = [q + '.sph', q + '.cyl', q + '.axis', q + '.prisma', q + '.base', 'dp.PD' + (i ? 'os' : 'od')], k2 = [q + '.add', d.add && d.shape ? q + '.hseg' : null, null, d.add ? q + '.stype' : null];
+      var q = i ? 'dpos' : 'dpod', k1 = [q + '.sph', q + '.cyl', q + '.axis', q + '.prisma', q + '.base', 'dp.PD' + (i ? 'os' : 'od')], k2 = [q + '.add', d.add && d.shape ? q + '.hseg' : null, d.add && card.mono ? 'dp.PDn' + (i ? 'os' : 'od') : null, d.add ? q + '.stype' : null];
       [d.sph, d.cyl, d.ax, d.pr, d.bs, d.pdm].forEach(function (t, j) { add(r, 1 + j, t, { ed: k1[j] }); });
       [d.add, d.hseg, d.inset, d.shape].forEach(function (t, j) { add(r, 8 + j, t, { ed: k2[j] }); });
     });
     add(1, 7, card.pdb, { rs: 2, ed: 'dp.PD' });
+    if (!card.mono && card.rows.some(function (d) { return d.add; })) cells.forEach(function (c) { if (c.r === 1 && c.c === 10) c.eds = [['dp.PDn', 0, 2]]; });   // PD dekat binocular: satu area untuk R dan L
     return { cw: dpW([720, 1620, 1421, 919, 1080, 900, 900, 900, 1080, 1422, 1422, 1422]), rh: [30, 32, 32], cells: cells };
   }
   function dpFrameTable(card) {
@@ -9840,16 +9926,29 @@ function prRender() {
   var card = prCard(), h = '';
   [PRX.page1(card), PRX.page2()].forEach(function (ops, i) { h += '<div data-pg="' + (i + 1) + '"' + (PRS.pg === i + 1 ? '' : ' hidden') + '>' + PRX.svg(ops) + '</div>'; });
   edPages($('#pr-prev'), h);
-  var w = [];
-  [['R', card.ev.od], ['L', card.ev.os]].forEach(function (x) {
-    var st = x[1].state;
-    if (st !== 'ok') w.push(x[0] + ': ' + _T(st === 'empty' ? 'cetak.resep_belum_diisi' : st === 'wait' ? 'cetak.precal_belum_lengkap' : 'cetak.isian_tidak_valid'));
+  var P = S.pre, need = [];
+  ['A', 'DBL'].concat(P.ed === 'pyth' ? ['B'] : []).forEach(function (f) { if (edKosong(P[f])) need.push('pre.' + f); });
+  if (P.mono ? edKosong(P.PDod) || edKosong(P.PDos) : edKosong(P.PD)) need.push('pre.PD');
+  ['od', 'os'].forEach(function (k) {
+    var ev = card.ev[k], e = S[k];
+    if (prismOf(k).warn) need.push(k + '.base');
+    if (ev.state === 'empty') need.push(k + '.sph');
+    if (ev.state !== 'error') return;
+    var sph = num(e.sph), t = num(e.thick), n = nOf(k), awal = need.length;
+    if (sph === null || Number.isNaN(sph)) need.push(k + '.sph');
+    if (Number.isNaN(num(e.cyl))) need.push(k + '.cyl');
+    if (bad(n) || n <= 1) need.push(k + '.mat');
+    if (bad(t) || t < 0) need.push(k + '.thick');
+    if (need.length === awal) need.push(k + '.sph');
   });
-  var el = $('#pr-warn');
-  var pw = [['R', 'od'], ['L', 'os']].map(function (x) { var m = prismOf(x[1]).warn; return m ? x[0] + ': ' + m : ''; }).filter(Boolean);
-  el.hidden = !(w.length || pw.length);
-  el.innerHTML = (w.length ? prEsc(_T('cetak.baris_kosong')) + '<ul>' + w.map(function (x) { return '<li>' + prEsc(x) + '</li>'; }).join('') + '</ul>' : '') +
-    pw.map(function (x) { return '<div>' + prEsc(x) + '</div>'; }).join('');
+  edNeed($('#pr-prev'), need);
+  prIdShow('#pr-idv', [PRS.nama, PRS.lokasi, prTglText(PRS.tgl)]);
+}
+function prIdShow(sel, v) { $(sel).textContent = v.map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(', ') || 'belum diisi'; }
+// Tanda "perlu diisi" di lembar pratinjau, pengganti teks peringatan
+function edKosong(s) { var v = num(s); return bad(v) || v <= 0; }
+function edNeed(box, keys) {
+  Array.prototype.forEach.call(box.querySelectorAll('.ed[data-ed]'), function (r) { r.classList.toggle('need', keys.indexOf(r.getAttribute('data-ed')) >= 0); });
 }
 // Tanggal diisi urut tanggal, bulan, tahun (tiga kolom), tidak bergantung pada bahasa atau format tanggal perangkat. PRS.tgl tetap berbentuk yyyy-mm-dd
 $('#pr-tg-m').innerHTML = '<option value="">' + prEsc(_T('cetak.tgl_bulan')) + '</option>' + PR_BLN.map(function (n, i) { return '<option value="' + (i + 1) + '">' + n + '</option>'; }).join('');
@@ -9868,7 +9967,7 @@ function prTglRead() {
 function prOpen() {
   if (!PRS.tglEdit) PRS.tgl = prToday();
   PRS.pg = 1;
-  $('#pr-prev').classList.remove('zoom'); $('#pr-prev').setAttribute('aria-pressed', 'false');
+  $('#pr-prev').classList.remove('zoom', 'pz');
   $('#pr-nama').value = PRS.nama; prTglSet(PRS.tgl); $('#pr-lok').value = PRS.lokasi;
   $('#pr-pg1').checked = true;
   $('#pr-msg').hidden = true;
@@ -9913,16 +10012,6 @@ $('#pr-lok').addEventListener('input', function () { PRS.lokasi = this.value; pr
     Array.prototype.forEach.call(document.querySelectorAll('#pr-prev [data-pg]'), function (d) { d.hidden = d.getAttribute('data-pg') !== String(n); });
   });
 });
-function prZoom() { var el = $('#pr-prev'); el.classList.toggle('zoom'); el.setAttribute('aria-pressed', el.classList.contains('zoom') ? 'true' : 'false'); }
-function prevTap(e, box, zoomFn) {
-  var path = e.composedPath ? e.composedPath() : [];
-  if (path.some(function (n) { return n.classList && n.classList.contains('ed-pop'); }) || (e.target.closest && e.target.closest('.ed-pop'))) return;
-  if (!box.classList.contains('zoom')) { zoomFn(); return; }   // belum zoom: satu ketukan memperbesar
-  var now = Date.now();
-  if (now - (box._tap || 0) < 450) { box._tap = 0; zoomFn(); } else box._tap = now;   // sudah zoom: dua ketukan cepat baru mengecilkan, satu ketukan nyasar diabaikan
-}
-$('#pr-prev').addEventListener('click', function (e) { prevTap(e, this, prZoom); });
-$('#pr-prev').addEventListener('keydown', function (e) { if (e.target === this && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); prZoom(); } });
 $('#pr-pdf').addEventListener('click', function () { prDownload('pdf'); });
 $('#pr-doc').addEventListener('click', function () { prDownload('docx'); });
 
@@ -9974,27 +10063,31 @@ function dpCard() {
 }
 var dpDlg = $('#dp-dlg');
 function dpPreview() {
-  var card = dpCard(), w = [];
+  var card = dpCard(), P = S.dp, need = [];
   edPages($('#dp-prev'), [PRX.dpPage(card), PRX.dpPage2(card)].map(function (ops, i) { return '<div data-pg="' + (i + 1) + '"' + (DPG === i + 1 ? '' : ' hidden') + '>' + PRX.svg(ops) + '</div>'; }).join(''));
+  ['A', 'DBL', 'B'].forEach(function (f) { if (edKosong(P[f])) need.push('dp.' + f); });
   EYES.forEach(function (k) {
-    var o = card.ev[k];
-    if (!o.rx) w.push((k === 'od' ? 'R: ' : 'L: ') + _T(o.errs.length ? 'cetak.isian_tidak_valid' : 'cetak.resep_belum_diisi'));
-    if (o.prism.warn) w.push((k === 'od' ? 'R: ' : 'L: ') + o.prism.warn);
+    var o = card.ev[k], q = 'dp' + k, e = S[q];
+    if (edKosong(P.mono ? P['PD' + k] : P.PD)) need.push(P.mono ? 'dp.PD' + k : 'dp.PD');
+    if (!o.rx) {
+      var sph = num(e.sph), cylSalah = Number.isNaN(num(e.cyl));
+      if (cylSalah) need.push(q + '.cyl');
+      if (!cylSalah || sph === null || Number.isNaN(sph)) need.push(q + '.sph');
+    }
+    if (o.warns.indexOf(_T('js.axis_tidak_valid_isi')) >= 0) need.push(q + '.axis');
+    if (o.prism.warn) need.push(q + '.base');
+    if (!o.bahan) need.push(q + '.bahan');
+    if (!o.add) return;
+    if (!o.stype) need.push(q + '.stype');
+    else if (o.stype === 'prog' && o.hseg == null) need.push(q + '.hseg');
+    if (edKosong(P.mono ? P['PDn' + k] : P.PDn)) need.push(P.mono ? 'dp.PDn' + k : 'dp.PDn');
   });
-  if (EYES.some(function (k) { return !card.ev[k].bahan; })) w.push(_T('disp.bahan_kosong'));
-  var adds = EYES.map(function (k) { return card.ev[k]; }).filter(function (o) { return o.add; });
-  if (adds.some(function (o) { return !o.stype; })) w.push(_T('disp.bentuk_kosong'));
-  var noInset = adds.some(function (o) { return o.inset == null; });
-  if (!card.pre || !card.layout || (noInset && adds.every(function (o) { return o.near != null || o.inset != null; }))) w.push(_T('disp.isi_frame'));   // satu petunjuk untuk semua data frame yang kurang
-  if (adds.some(function (o) { return o.near == null; })) w.push(_T('disp.isi_pd_dekat'));
-  if (adds.some(function (o) { return o.stype === 'prog' && o.hseg == null; })) w.push(_T('disp.isi_pupil'));
-  var el = $('#dp-pwarn');
-  el.hidden = !w.length;
-  el.innerHTML = w.map(function (x) { return '<div>' + prEsc(x) + '</div>'; }).join('');
+  edNeed($('#dp-prev'), need);
+  prIdShow('#dp-idv', [DPS.nama, DPS.nim, DPS.waktu, DPS.tahun]);
 }
 $('#dp-open').addEventListener('click', function () {
   ['nama', 'nim', 'waktu', 'tahun'].forEach(function (f) { $('#dp-p' + f).value = DPS[f]; });
-  $('#dp-prev').classList.remove('zoom'); $('#dp-prev').setAttribute('aria-pressed', 'false');
+  $('#dp-prev').classList.remove('zoom', 'pz');
   $('#dp-pmsg').hidden = true;
   dpPreview();
   if (typeof dpDlg.showModal === 'function') dpDlg.showModal(); else dpDlg.setAttribute('open', '');
@@ -10004,9 +10097,6 @@ dpDlg.addEventListener('click', function (e) { if (e.target === dpDlg) dpDlg.clo
 ['nama', 'nim', 'waktu', 'tahun'].forEach(function (f) {
   $('#dp-p' + f).addEventListener('input', function () { DPS[f] = this.value; dpStore(); dpPreview(); });
 });
-function dpZoom() { var el = $('#dp-prev'); el.classList.toggle('zoom'); el.setAttribute('aria-pressed', el.classList.contains('zoom') ? 'true' : 'false'); }
-$('#dp-prev').addEventListener('click', function (e) { prevTap(e, this, dpZoom); });
-$('#dp-prev').addEventListener('keydown', function (e) { if (e.target === this && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); dpZoom(); } });
 function dpDownload(kind) {
   var msg = $('#dp-pmsg');
   try {
@@ -10063,13 +10153,22 @@ function dp2Save() { try { localStorage.setItem(DP2_KEY, JSON.stringify(DP2)); }
 function dp2Each(fn) { DP2_DEF.forEach(function (g) { g[1].forEach(function (it) { (it[2] ? ['R', 'L'] : ['']).forEach(function (sd) { fn(it, sd, it[0] + (sd ? '_' + sd : '')); }); }); }); }
 var DP2_SYM = { s: 'Simetris', t: 'Tidak simetris' };
 function dp2Mark(v) { return v === '-' ? '\u2013' : DP2_SYM[v] || v || ''; }
+var dp2Ref = [];
+// Frame plastik: pad menyatu dengan frame (tidak ada pad arm), jadi cara menyetelnya lain. Ubah di sini jika kartu kerja menyebut cara lain
+var DP2_TXP = {
+  splay: 'panaskan pad {s}, lalu bentuk ulang sudut splay-nya',
+  vert: 'panaskan pad {s}, lalu bentuk ulang sudut vertikalnya',
+  front: 'panaskan pad {s}, lalu bentuk ulang sudut frontalnya'
+};
 function dp2Std() {
   var out = [];
+  dp2Ref = [];
   dp2Each(function (it, sd, k) {
-    var v = DP2.v[k], tx = DP2_TX[it[0]];
-    if (it[3]) { if (v === 't') out.push(it[1] + ': ' + tx[0] + '. ' + tx[1].charAt(0).toUpperCase() + tx[1].slice(1) + '.'); return; }
+    var v = DP2.v[k], tx = S.dp.rangka === 'plastik' && DP2_TXP[it[0]] ? [DP2_TX[it[0]][0], DP2_TXP[it[0]]] : DP2_TX[it[0]];
+    if (it[3]) { if (v === 't') dp2Ref.push([it[0], '']), out.push(it[1] + ': ' + tx[0] + '. ' + tx[1].charAt(0).toUpperCase() + tx[1].slice(1) + '.'); return; }
     if (v !== '-' && v !== '+') return;
     var f = function (t) { return t.replace(/\{s\}/g, sd === 'R' ? 'kanan' : 'kiri').replace(/\{a\}/g, v === '-' ? 'agak' : 'sangat'); }, act = f(tx[1]);
+    dp2Ref.push([it[0], sd]);
     out.push(it[1] + (sd ? ' ' + sd : '') + ' (' + dp2Mark(v) + '): ' + f(tx[0]) + '. ' + act.charAt(0).toUpperCase() + act.slice(1) + '.');
   });
   return out;
@@ -10086,14 +10185,14 @@ function dp2Seg(it, sd) {
 }
 function dp2Show() {
   var L = dp2Std(), el = $('#dp2-std');
-  el.innerHTML = L.map(function (x) { return '<li>' + prEsc(x) + '</li>'; }).join('');
+  el.innerHTML = L.map(function (x, i) { return '<li data-bg="' + dp2Ref[i][0] + '" data-sd="' + dp2Ref[i][1] + '" tabindex="0" role="button">' + prEsc(x) + '</li>'; }).join('');
   el.hidden = !L.length;
 }
 function dp2Fill() {
   $('#dp2-grid').innerHTML = DP2_DEF.map(function (g) {
     var sided = g[1].some(function (it) { return it[2]; });
-    return '<div class="dp2-g"><div class="dp2-gh"><span>' + g[0] + '</span>' + (sided ? '<span>R</span><span>L</span>' : '') + '</div>' +
-      g[1].map(function (it) { return '<div class="dp2-r"><span class="dp2-l">' + it[1] + '</span>' + (it[2] ? dp2Seg(it, 'R') + dp2Seg(it, 'L') : dp2Seg(it, '')) + '</div>'; }).join('') + '</div>';
+    return '<div class="dp2-g"><div class="dp2-gh"><button type="button" class="dp2-i" data-bg="g' + DP2_DEF.indexOf(g) + '">' + g[0] + '</button>' + (sided ? '<span>R</span><span>L</span>' : '') + '</div>' +
+      g[1].map(function (it) { return '<div class="dp2-r"><button type="button" class="dp2-i dp2-l" data-bg="' + it[0] + '">' + it[1] + '</button>' + (it[2] ? dp2Seg(it, 'R') + dp2Seg(it, 'L') : dp2Seg(it, '')) + '</div>'; }).join('') + '</div>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('input[name="dpf-kons"]'), function (r) { r.checked = r.value === DP2.kons; });
   DP2.py.forEach(function (x, i) { $('#dp2-py' + i).value = x; });
@@ -10109,6 +10208,7 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="dpf-kons"]')
 document.addEventListener('change', function (e) {
   if (!e.target.dataset || e.target.dataset.k !== 'dp.rangka') return;
   Array.prototype.forEach.call(document.querySelectorAll('[data-k="dp.rangka"]'), function (el) { el.checked = el.value === S.dp.rangka; });
+  dp2Show();   // teks Penyetelan standar ikut jenis frame
 });
 [0, 1, 2, 3].forEach(function (i) { $('#dp2-py' + i).addEventListener('input', function () { DP2.py[i] = this.value; dp2Save(); dp2Fit(); }); });
 function dp2Fit() {   // keempat kotak sama tinggi: mengikuti kotak yang isinya paling panjang (minimal 120 px, maksimal 240 px lalu digulir). Dilewati jika kotak sedang tersembunyi atau dipindah ke panel edit
@@ -10126,6 +10226,306 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="dppg"]'), fu
   });
 });
 dp2Fill();
+/* ---------- Lembar 2: ilustrasi animasi istilah setelan frame ---------- */
+var BG = (function () {
+  // [arti, tampak: f depan, a atas, s samping, q miring, bagian yang disorot, bagian yang disetel, cara memeriksa]
+  var D = {
+    xing: ['Kedua lensa terpuntir berlawanan, dari samping terlihat bersilangan seperti huruf X', 's', 'bridge'],
+    skb: ['Skewed bridge: bridge miring, satu lensa lebih tinggi', 'f', 'bridge'],
+    vp: ['Variant planes: satu lensa lebih maju daripada yang lain', 'a', 'bridge'],
+    ff: ['Face form: lengkung bagian depan frame mengikuti bentuk wajah', 'a', 'bridge'],
+    tspre: ['Temple spread: lebar bukaan gagang', 'a', 'end temple'],
+    pantos: ['Sudut pantoskopik: bagian bawah lensa lebih dekat ke pipi', 's', 'end temple tip'],
+    retros: ['Retroskopik: bagian bawah lensa menjauh dari wajah (kebalikan pantoskopik)', 's', 'end temple tip'],
+    tpar: ['Temple parallelism: kesejajaran gagang kanan dan kiri', 's', 'temple tip'],
+    hinge: ['Engsel: sambungan lipat gagang, bisa kendur', 'q', 'hinge screw'],
+    dowel: ['Lubang sekrup (dowel) pada engsel', 'q', 'screw'],
+    splay: ['Sudut splay: arah permukaan nose pad dilihat dari atas', 'a', 'pad'],
+    vert: ['Sudut vertikal: kemiringan nose pad dilihat dari samping', 's', 'pad'],
+    front: ['Sudut frontal: kemiringan nose pad dilihat dari depan', 'f', 'pad'],
+    bend: ['Bend down: tekukan ujung gagang di belakang telinga', 's', 'tip'],
+    lip: ['Cara gagang terlipat: harus simetris', 'f', 'temple tip']
+  };
+  var G = [['Bridge', 'bridge', 'Jembatan yang menghubungkan lensa kanan dan kiri'], ['End piece', 'end', 'Ujung luar bagian depan, tempat gagang menempel'], ['Temple', 'temple tip hinge', 'Gagang kacamata'], ['Nose pad', 'pad', 'Bantalan kecil yang bertumpu di hidung'], ['Bend down & lipatan', 'tip', 'Tekukan ujung gagang dan cara gagang dilipat']];
+  var V = { f: [0, 0, 1.5, 0, 0, -20], a: [0, 90, 1.25, 0, 0, -75], s: [90, 0, 1.45, 0, 0, -75], q: [32, 24, 1.15, 0, 0, -60] };
+  var FULL = { xing: 'Crossing', skb: 'Skewed Bridge', vp: 'Variant Planes', ff: 'Face Form', tspre: 'Temple Spread', pantos: 'Pantoscopic Angle', retros: 'Retroscopic Angle', tpar: 'Temple Parallelism' };   // kepanjangan singkatan, tampil di bawah judul
+  var VN = { f: 'Tampak depan', a: 'Tampak atas', s: 'Tampak samping', q: 'Tampak dekat' };
+  var dlg, key, sd, cam, t, t0, raf, play, drag, pushed, whole, from, lock, cur, tip;
+  var NAMES = { rim: 'Rim', bridge: 'Bridge', end: 'End piece', temple: 'Temple', tip: 'Temple tip', hinge: 'Hinge', screw: 'Sekrup', slot: 'Sekrup', pin: 'Dowel', shaft: 'Obeng', grip: 'Obeng', pad: 'Nose pad', arm: 'Pad arm' };   // nama bagian yang muncul sebentar saat frame diketuk
+  function rot(p, ax, deg, o) {
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), q = [p[0] - o[0], p[1] - o[1], p[2] - o[2]], i = (ax + 1) % 3, j = (ax + 2) % 3, u = q[i], v = q[j];
+    q[i] = u * c - v * s; q[j] = u * s + v * c;
+    return [q[0] + o[0], q[1] + o[1], q[2] + o[2]];
+  }
+  function model(k) {   // k: besar kesalahan, 1 = salah, 0 = benar
+    var out = [], fr = [];
+    [-1, 1].forEach(function (s) {
+      var me = s === sd, e = me ? k : 0, HX = FR.hx, GI = FR.gi, H = [s * HX, 12, -4], PC = [s * (GI - 2), -9, -13];
+      function half(p) {
+        if (key === 'xing') p = rot(p, 0, -s * 12 * k, [0, 0, 0]);
+        if (key === 'skb') p = [p[0], p[1] - s * 10 * k, p[2]];
+        if (key === 'vp') p = [p[0], p[1], p[2] + s * 16 * k];
+        if (key === 'ff') p = rot(p, 1, s * (7 - 20 * k), [0, 0, 0]);
+        return p;
+      }
+      function front(p) {
+        return half(p);
+      }
+      function arm(p) {
+        if (key === 'bend') p = rot(p, 0, 35 * e * Math.min(1, Math.max(0, (-142 - p[2]) / 14)), [s * (HX - 1), 9, -142]);
+        if (key === 'pantos') p = rot(p, 0, -11 * (1 - e), H);
+        if (key === 'retros') p = rot(p, 0, -11 + 24 * e, H);
+        if (key === 'tspre') p = rot(p, 1, -s * 17 * e, H);
+        if (key === 'tpar') p = rot(p, 0, -15 * e, H);
+        if (key === 'hinge') p = rot(p, 0, 7 * e * Math.sin(Date.now() / 110), H);
+        if (key === 'lip') { var off = (s > 0 ? 11 : 2) * Math.min(1, Math.abs(p[2] + 4) / 14); p = rot(p, 1, s * 88, H); p = [p[0], p[1], p[2] - off]; p = rot(p, 2, s * 14 * e, H); }
+        return half(p);
+      }
+      function pad(p) {
+        if (key === 'splay') p = rot(p, 1, s * (22 - 50 * e), PC);
+        if (key === 'vert') p = rot(p, 0, -12 + 48 * e, PC);
+        if (key === 'front') p = rot(p, 2, s * (18 - 52 * e), PC);
+        return front(p);
+      }
+      function add(part, pts, f, closed) { out.push({ p: part, s: s, c: closed, r: pts, f: f, pts: pts.map(f) }); }
+      var rim = [], pp = [], sc = [], i, a, c, n;
+      for (i = 0; i < 32; i++) { a = i * Math.PI / 16; c = Math.cos(a); n = Math.sin(a); rim.push([s * FR.cx + FR.hw * Math.sign(c) * Math.pow(Math.abs(c), FR.ex), FR.hh * Math.sign(n) * Math.pow(Math.abs(n), FR.ex), 0]); }
+      for (i = 0; i < 7; i++) pp.push([PC[0], PC[1] - 10 + i * 10 / 3, PC[2]]);
+      add('rim', rim, front, 1);
+      fr.push(front);
+      add('end', [[s * (HX - 9), 12, 0], [s * HX, 12, 0], H], front);
+      add('arm', [[s * (GI + 1), -3, 0], [s * (GI - 5), -5, -7], PC], front);
+      add('pad', pp, pad);
+      function same(p) { return p; }
+      add('temple', [H, [s * HX, 12, -70], [s * HX, 12, -128]], arm);
+      add('tip', [[s * HX, 12, -128], [s * (HX - 1), 9, -142], [s * (HX - 3), -28, -170]], arm);
+      add('hinge', [[s * HX, 18, -4], [s * HX, 6, -4]], half);
+      var lift = key === 'dowel' ? 8 * e : 0, y = 19 + lift, x = s * HX, u = 4 * Math.cos(e * 6), v = 4 * Math.sin(e * 6);
+      add('screw', [[x, y - 2, -4], [x, y + 2, -4]], half);
+      add('slot', [[x - u, y + 2.6, -4 - v], [x + u, y + 2.6, -4 + v]], half);
+      if (key === 'dowel') add('pin', [[x, y, -4], [x, 5 + lift, -4]], half);
+      if (e > .02 && (key === 'hinge' || key === 'dowel')) { add('shaft', [[x, y + 4, -4], [x, y + 22, -4]], half); add('grip', [[x, y + 22, -4], [x, y + 48, -4]], half); }
+    });
+    // bridge satu batang utuh: bentuknya beralih mulus dari gerak sisi R ke sisi L, jadi terpuntir atau menekuk, tidak putus
+    var br = [[-17, 10, 0], [-13, 14, 1], [-9, 17, 2], [-4.5, 18.6, 2.7], [0, 19, 3], [4.5, 18.6, 2.7], [9, 17, 2], [13, 14, 1], [17, 10, 0]];
+    br = br.map(function (q) { return [q[0] * (FR.gi + 1) / 17, q[1], q[2]]; });
+    function bend(p) { var w = Math.min(1, Math.max(0, (p[0] + FR.gi + 1) / (2 * FR.gi + 2))), a = fr[0](p), b = fr[1](p); w = w * w * (3 - 2 * w); return a.map(function (v, i) { return v + (b[i] - v) * w; }); }
+    out.push({ p: 'bridge', s: 0, r: br, f: bend, pts: br.map(bend) });
+    return out;
+  }
+  function proj(p) {
+    var q = rot([p[0] - cam[3], p[1] - cam[4], p[2] - cam[5]], 1, cam[0], [0, 0, 0]);
+    q = rot(q, 0, cam[1], [0, 0, 0]);
+    return [180 + q[0] * cam[2], 120 - q[1] * cam[2], q[2]];
+  }
+  function target() {
+    if (whole || !D[key]) return [34, 22, 1.2 * FR.fz, 0, 0, -65];
+    var v = D[key][1], c = V[v].slice();
+    if (v === 'f' || v === 'a') c[2] *= FR.fz;
+    if (v === 's') c[0] = -90 * sd;
+    if (v === 'q') c = [-32 * sd, 28, 4.2, sd * FR.hx, 12, -10];
+    if (key === 'splay' || key === 'vert' || key === 'front') { c[2] = 4.6; c[3] = sd * (FR.gi - 2); c[4] = -7; c[5] = -10; }
+    if (key === 'pantos' || key === 'retros') { c[2] = 2.2; c[5] = -35; }
+    return c;
+  }
+  var FR = { cx: 52, hw: 36, hh: 25, ex: .6, gi: 16, hx: 96, fz: 1, col: [.07, .07, .08] };
+  function geo() {   // bentuk frame mengikuti inputan lembar 1: A, B, DBL, dan bentuk lensa. Warna frame hitam
+    var p = (S && S.dp) || {}, n = function (v) { v = parseFloat(String(v).replace(',', '.')); return v > 0 ? v : 0; }, round = p.shape === 'bulat', A = n(p.A), B = n(p.B), D = n(p.DBL);
+    A = A >= 30 && A <= 75 ? A : 52; D = D >= 8 && D <= 30 ? D : 18; B = B >= 20 && B <= 70 ? B : round ? A : A * .78;
+    var k = 72 / 52, hw = A * k / 2, hh = Math.min(B * k / 2, 46), gi = D * k / 2, ex = round ? 1 : .6;
+    var xe = hw * Math.pow(Math.max(0, 1 - Math.pow(12 / hh, 2 / ex)), ex / 2), th = document.documentElement.getAttribute('data-theme');
+    var dk = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    FR = { cx: hw + gi, hw: hw, hh: hh, ex: ex, gi: gi, hx: hw + gi + xe + 9, col: dk ? [.22, .23, .26] : [.07, .07, .08] };
+    FR.fz = Math.min(1, 98 / FR.hx);
+  }
+  var GL;
+  var VS = 'attribute vec3 p,m;attribute vec4 c;attribute float g;varying vec3 N;varying vec4 C;varying float G;void main(){N=m;C=c;G=g;gl_Position=vec4(p,1.);}';
+  var FS = 'precision mediump float;varying vec3 N;varying vec4 C;varying float G;void main(){vec3 col;float a=C.a;if(G<1.){float q=(N.x-.12)*7.,r=(N.x+.3)*15.,s=exp(-q*q)+.6*exp(-r*r);a+=s*.38;col=mix(C.rgb,vec3(1.),s);}else{vec3 n=normalize(N);if(n.z<0.)n=-n;vec3 L=normalize(vec3(-.45,.7,.55));vec3 R=reflect(vec3(0.,0.,-1.),n);float d=max(dot(n,L),0.),f=max(dot(n,normalize(vec3(.7,-.1,.6))),0.);float env=smoothstep(.1,.9,R.y)*.28+smoothstep(.55,.95,R.x)*.18;col=C.rgb*(.3+.62*d+.2*f)+env*min(G/70.,1.)+pow(max(dot(R,L),0.),G)*min(G/50.,.9)+pow(max(1.-n.z,0.),3.)*.18;}gl_FragColor=vec4(col*a,a);}';
+  var MAT = { pad: [.8, .9, .96], screw: [.8, .68, .38], slot: [.12, .12, .14], pin: [.8, .68, .38], shaft: [.65, .68, .74], grip: [.12, .4, .56], arm: [.7, .73, .78] };
+  var RAD = { screw: 4.4, slot: .8, pin: 2, shaft: 1.4, grip: 5.5, hinge: 3.2, arm: 1 };
+  function init(cv) {
+    var g = cv.getContext('webgl'); if (!g) return null;
+    var pr = g.createProgram();
+    [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]].forEach(function (x) { var h = g.createShader(x[0]); g.shaderSource(h, x[1]); g.compileShader(h); g.attachShader(pr, h); });
+    g.linkProgram(pr); g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer());
+    [['p', 3, 0], ['m', 3, 3], ['c', 4, 6], ['g', 1, 10]].forEach(function (x) { var i = g.getAttribLocation(pr, x[0]); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, x[1], g.FLOAT, false, 44, x[2] * 4); });
+    g.enable(g.DEPTH_TEST); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
+    cv.addEventListener('webglcontextrestored', function () { GL = null; });
+    return g;
+  }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function nrm(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function smooth(P, closed) {   // Catmull-Rom: lengkungan halus tanpa patahan
+    var n = P.length, out = [], k = n > 20 ? 2 : n > 5 ? 3 : 6;
+    for (var i = 0; i < (closed ? n : n - 1); i++) {
+      var q = [-1, 0, 1, 2].map(function (o) { return P[closed ? (i + o + n) % n : Math.max(0, Math.min(n - 1, i + o))]; });
+      for (var j = 0; j < k; j++) { var u = j / k; out.push([0, 1, 2].map(function (a) { var p = q[0][a], b = q[1][a], c = q[2][a], d = q[3][a]; return b + .5 * u * (c - p + u * (2 * p - 5 * b + 4 * c - d + u * (3 * b - p - 3 * c + d))); })); }
+    }
+    if (!closed) out.push(P[n - 1]);
+    return out;
+  }
+  function size(p, u, pl) {   // jari-jari penampang: [tebal, tinggi]
+    var r = RAD[p] || (pl ? 3.4 : 1.8);
+    if (pl && p === 'arm') r = 2.6;
+    if (p === 'rim') r = DP2.kons === 'rimless' || (DP2.kons === 'nylon' && u > .5) ? .7 : pl ? 3.6 : 1.8;
+    if (p === 'temple') return pl ? [2.2, 4.4] : [1.4, 2.2];
+    if (p === 'tip') return [3 - u, 4.2 - 1.4 * u];
+    if (p === 'pad') { var w = Math.sqrt(1 - .9 * Math.pow(2 * u - 1, 2)); return [2.4 * w, 5.8 * w]; }
+    if (p === 'nose') r = u < .75 ? 4 + 8 * u : 10 - 16 * (u - .75);
+    return [r, r];
+  }
+  function draw() {
+    var d = D[key], on = d ? d[2] : G[+key.slice(1)][1], one = d && !/bridge/.test(on), M = model(d ? 1 - t : 0), pl = S.dp.rangka === 'plastik';
+    var V = [], I = [], T = [], n = 0, glass = [.55, .76, .93], h = '';
+    function hot(l) { return on.indexOf(l.p) >= 0 && (!one || l.s === sd); }
+    function vert(P, ref, col, al, gl, u) {   // normal = arah dari ref ke P
+      var lens = u !== undefined;
+      V.push(P[0] / 180 - 1, 1 - P[1] / 120, -P[2] / 700, lens ? u : (P[0] - ref[0]) / cam[2], lens ? 0 : (ref[1] - P[1]) / cam[2], lens ? 0 : P[2] - ref[2], col[0], col[1], col[2], al, gl);
+      return n++;
+    }
+    M.forEach(function (l) {
+      var part = l.p, skin = /nose|ear/.test(part), plp = pl && (part === 'pad' || part === 'arm'), col = hot(l) ? (d ? [.85 - .72 * t, .2 + .42 * t, .18 + .22 * t] : [.12, .47, .8]) : plp ? FR.col : MAT[part] || FR.col;   // frame plastik: pad menyatu dengan frame
+      var al = skin ? .55 : part === 'pad' && !plp ? .82 : 1, gl = skin ? 6 : part === 'pad' && !plp ? 24 : !MAT[part] || plp ? 56 : 70, out = al < 1 ? T : I;
+      var P = smooth(l.r, l.c), len = P.length, N = /temple|tip|pad/.test(part) ? [1, 0, 0] : [.31, .52, .8];
+      var rings = P.map(function (p, i) {
+        var A = nrm(sub(P[l.c ? (i + 1) % len : Math.min(len - 1, i + 1)], P[l.c ? (i + len - 1) % len : Math.max(0, i - 1)])), k = dot(N, A);
+        N = nrm([N[0] - A[0] * k, N[1] - A[1] * k, N[2] - A[2] * k]);
+        var B = [A[1] * N[2] - A[2] * N[1], A[2] * N[0] - A[0] * N[2], A[0] * N[1] - A[1] * N[0]], r = size(part, i / (len - 1), pl), C = proj(l.f(p)), ring = [];
+        for (var j = 0; j < 12; j++) { var a = j * Math.PI / 6, x = Math.cos(a) * r[0], y = Math.sin(a) * r[1]; ring.push(vert(proj(l.f([p[0] + N[0] * x + B[0] * y, p[1] + N[1] * x + B[1] * y, p[2] + N[2] * x + B[2] * y])), C, col, al, gl)); }
+        ring.C = C; return ring;
+      });
+      for (var i = 0; i < (l.c ? len : len - 1); i++) for (var j = 0; j < 12; j++) { var a = rings[i], b = rings[(i + 1) % len], m = (j + 1) % 12; out.push(a[j], b[j], b[m], a[j], b[m], a[m]); }
+      if (!l.c) [[0, 1], [len - 1, len - 2]].forEach(function (e) {   // ujung ditutup
+        var q = rings[e[0]], c = vert(q.C, rings[e[1]].C, col, al, gl);
+        for (var j = 0; j < 12; j++) out.push(c, q[j], q[(j + 1) % 12]);
+      });
+      if (part === 'rim') {
+        var sx = l.s * FR.cx, o = proj(l.f([sx, 0, 0])), c = vert(o, o, glass, .17, 0, 0);
+        var ids = P.map(function (p) { return vert(proj(l.f(p)), o, glass, .17, 0, (p[0] - sx + p[1] * 1.4) / (2 * FR.hw)); });
+        ids.forEach(function (v, i) { T.push(c, v, ids[(i + 1) % len]); });
+      }
+    });
+    var g = GL || (GL = init($('#bg-gl', dlg)));
+    if (g) {
+      g.depthMask(true); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+      g.bufferData(g.ARRAY_BUFFER, new Float32Array(V), g.STREAM_DRAW); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(I.concat(T)), g.STREAM_DRAW);
+      g.drawElements(g.TRIANGLES, I.length, g.UNSIGNED_SHORT, 0); g.depthMask(false); g.drawElements(g.TRIANGLES, T.length, g.UNSIGNED_SHORT, I.length * 2);
+    }
+    // lapisan petunjuk di atas gambar: posisi benar, panah, R/L, tanda salah/benar
+    function xy(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+    function mv(l) { return /bridge/.test(on) ? l.p === 'rim' || l.p === 'bridge' : hot(l); }
+    if (d && !whole) {
+      var OK = model(0);
+      OK.forEach(function (l) { if (mv(l)) h += '<path class="bg-ghost" d="M' + l.pts.map(function (p) { return xy(proj(p)); }).join('L') + (l.c ? 'Z' : '') + '"/>'; });
+    }
+    var side = Math.abs(Math.sin(cam[0] * Math.PI / 180)) > .8;
+    [-1, 1].forEach(function (s) { if ((side && s !== sd) || cam[2] > 2) return; var q = proj([s * FR.cx, FR.hh + 17, 0]); h += '<text x="' + q[0] + '" y="' + Math.max(14, q[1]) + '">' + (s < 0 ? 'R' : 'L') + '</text>'; });
+    if (d) h += '<circle cx="336" cy="24" r="13" fill="' + (t > .95 ? '#22a066' : '#d63a32') + '"/><text x="336" y="29" style="fill:#fff">' + (t > .95 ? '✓' : '✕') + '</text>';
+    cur = M;
+    if (tip) {   // nama bagian yang diketuk: muncul sebentar lalu memudar
+      var ta = performance.now() - tip.t, tl = null, tq = [0, 0];
+      M.forEach(function (l) { if (l.p === tip.p && l.s === tip.s) tl = l; });
+      if (ta > 1800 || !tl) tip = null;
+      else {
+        if (tip.i < 0) tl.pts.forEach(function (p) { var z = proj(p); tq[0] += z[0] / tl.pts.length; tq[1] += z[1] / tl.pts.length; }); else tq = proj(tl.pts[Math.min(tip.i, tl.pts.length - 1)]);
+        var tw = tip.n.length * 7.6 + 18, tx = Math.max(tw / 2 + 4, Math.min(356 - tw / 2, tq[0])), ty = Math.max(4, tq[1] - 34);
+        h += '<g opacity="' + (ta < 1400 ? 1 : (1800 - ta) / 400).toFixed(2) + '"><rect x="' + (tx - tw / 2).toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="22" rx="11" style="fill:var(--surface);stroke:var(--ink-2);stroke-width:1"/><text x="' + tx.toFixed(1) + '" y="' + (ty + 15).toFixed(1) + '">' + tip.n + '</text></g>';
+      }
+    }
+    $('#bg-svg', dlg).innerHTML = h;
+    $('#bg-rg', dlg).value = Math.round(t * 100);
+  }
+  function tick(now) {
+    if (!dlg.open) return;
+    var age = now - t0, goal = target();
+    if (!drag && (whole || age > 1100)) cam = cam.map(function (v, i) { return v + (goal[i] - v) * .09; });
+    if (play && D[key]) { var m = Math.max(0, age - 1800) % 4400; t = m < 1000 ? 0 : m < 2600 ? (1 - Math.cos((m - 1000) / 1600 * Math.PI)) / 2 : m < 3900 ? 1 : 1 - (m - 3900) / 500; }
+    draw();
+    raf = requestAnimationFrame(tick);
+  }
+  function text() {
+    var d = D[key], name = d ? '' : G[+key.slice(1)][0], sided = false;
+    if (d) DP2_DEF.forEach(function (g) { g[1].forEach(function (it) { if (it[0] === key) { name = it[1]; sided = !!it[2] || !!it[3]; } }); });
+    $('#bg-t', dlg).textContent = name;
+    var fu = d && FULL[key]; $('#bg-sub', dlg).textContent = fu || ''; $('#bg-sub', dlg).hidden = !fu;
+    $('#bg-svg', dlg).setAttribute('aria-label', name + ': ' + (d ? d[0] : G[+key.slice(1)][2]));
+    $('#bg-side', dlg).hidden = !sided || lock;   // dibuka dari Penyetelan standar: sisi sudah pasti, tombol ganti sisi disembunyikan
+    $('#bg-side', dlg).textContent = (sd < 0 ? 'Sisi R' : 'Sisi L') + ' ⇄';
+    $('#bg-ctl', dlg).hidden = !d;
+    if (d) $('#bg-view', dlg).textContent = whole ? VN[d[1]] : 'Seluruh frame';
+  }
+  function close() { if (dlg && dlg.open) dlg.close(); }
+  function ensure() {
+    if (dlg) return;
+    dlg = document.createElement('dialog'); dlg.className = 'lng-dlg'; dlg.setAttribute('aria-labelledby', 'bg-t');
+    dlg.innerHTML = '<div class="lng-sh"><header class="lng-hd"><div class="lng-ht"><div class="lng-tt"><h2 id="bg-t"></h2></div><p id="bg-sub" hidden></p></div><button type="button" class="lng-x" id="bg-x" aria-label="Tutup">✕</button></header>' +
+      '<div class="lng-bd" tabindex="-1" autofocus><div class="bg-st"><canvas id="bg-gl" width="1080" height="720"></canvas><svg id="bg-svg" viewBox="0 0 360 240" role="img"></svg></div>' +
+      '<div id="bg-ctl"><div class="bg-lg"><span class="bg-no">✕</span><input type="range" id="bg-rg" min="0" max="100" aria-label="Geser dari posisi salah ke benar"><span class="bg-ok">✓</span></div><div class="bg-acts"><button type="button" class="ghost bg-b" id="bg-play" aria-label="Putar atau jeda"></button><button type="button" class="ghost bg-b" id="bg-view"></button><button type="button" class="ghost bg-b" id="bg-side"></button></div></div></div></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    $('#bg-x', dlg).addEventListener('click', close);
+    dlg.addEventListener('close', function () { cancelAnimationFrame(raf); if (pushed) { pushed = false; history.back(); } if (from && from.isConnected) from.focus({ preventScroll: true }); });
+    function setPlay(p) { play = p; $('#bg-play', dlg).textContent = p ? '❚❚' : '▶'; if (p) t0 = performance.now() - 1800; }
+    $('#bg-play', dlg).addEventListener('click', function () { setPlay(!play); });
+    $('#bg-rg', dlg).addEventListener('input', function () { var v = this.value / 100; setPlay(false); t = v; });
+    $('#bg-view', dlg).addEventListener('click', function () { whole = !whole; drag = null; t0 = -1e5; text(); });
+    $('#bg-side', dlg).addEventListener('click', function () { sd = -sd; text(); });
+    var s = $('#bg-svg', dlg), last, pts = {}, d0 = 0, tap;
+    function zoom(f) { cam[2] = Math.max(.7, Math.min(9, cam[2] * f)); drag = true; }
+    function pick(e) {   // ketukan: cari bagian frame terdekat dari titik sentuh
+      var r = s.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width, y = (e.clientY - r.top) * 240 / r.height, best = null, bd = 12;
+      (cur || []).forEach(function (l) {
+        var P = l.pts.map(function (p) { return proj(p); }), n = P.length, bias = /^(hinge|screw|slot|pin|pad|arm)$/.test(l.p) ? 5 : 0;
+        for (var i = 0; i < (l.c ? n : n - 1); i++) {
+          var a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], u = dx || dy ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))) : 0, dd = Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy) - bias;
+          if (dd < bd) { bd = dd; best = { p: l.p, s: l.s, i: u > .5 ? (i + 1) % n : i, n: l.p === 'arm' && S.dp.rangka === 'plastik' ? 'Nose pad' : NAMES[l.p] }; }
+        }
+      });
+      if (!best) (cur || []).forEach(function (l) {   // di dalam rim = lensa
+        if (l.p !== 'rim' || best) return;
+        var P = l.pts.map(function (p) { return proj(p); }), ins = false;
+        for (var i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) ins = !ins;
+        if (ins) best = { p: 'rim', s: l.s, i: -1, n: 'Lensa' };
+      });
+      tip = best ? { p: best.p, s: best.s, i: best.i, n: best.n, t: performance.now() } : null;
+    }
+    s.addEventListener('pointerdown', function (e) { pts[e.pointerId] = last = e; tap = Object.keys(pts).length === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; d0 = 0; s.setPointerCapture(e.pointerId); });
+    s.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId]) return;
+      var ids = Object.keys(pts);
+      if (ids.length > 1) {   // cubit dengan dua jari: zoom
+        var o = pts[ids[0] == e.pointerId ? ids[1] : ids[0]], dd = Math.hypot(e.clientX - o.clientX, e.clientY - o.clientY);
+        tap = null; tip = null; if (d0) zoom(dd / d0); d0 = dd; pts[e.pointerId] = e; return;
+      }
+      if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 6) tap = null;
+      if (last && !tap) { drag = true; tip = null; cam[0] += (e.clientX - last.clientX) * .6; cam[1] = Math.max(-90, Math.min(90, cam[1] + (e.clientY - last.clientY) * .6)); }
+      pts[e.pointerId] = last = e;
+    });
+    function up(e) {   // sudut dan zoom bertahan sampai tombol tampilan ditekan
+      if (e.type === 'pointerup' && tap && Object.keys(pts).length === 1 && performance.now() - tap.t < 600) pick(e);
+      tap = null; delete pts[e.pointerId]; d0 = 0; var r = Object.keys(pts)[0]; last = r ? pts[r] : null;
+    }
+    s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    s.addEventListener('wheel', function (e) { e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); }, { passive: false });
+  }
+  window.addEventListener('popstate', function () { if (pushed && dlg && dlg.open) { pushed = false; close(); } });
+  return function (k, side, el) {
+    ensure(); key = k; sd = side === 'L' ? 1 : -1; from = el; lock = !!(el && el.closest && el.closest('#dp2-std')); tip = null; whole = false; drag = null; t = 0;
+    play = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    geo(); cam = [34, 22, 1.2 * FR.fz, 0, 0, -65]; t0 = performance.now(); if (!play) t0 = -1e5;
+    $('#bg-play', dlg).textContent = play ? '❚❚' : '▶';
+    text(); if (!dlg.open) { dlg.showModal(); history.pushState({ kks: 'bg' }, '', location.href); pushed = true; }
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  };
+})();
+$('#dp2-std').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } });
+$('#dp2-cols').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-bg]');
+  if (b) BG(b.getAttribute('data-bg'), b.getAttribute('data-sd'), b);
+});
 var DPL = 1;   // lembar yang sedang diisi di halaman dispensing
 Array.prototype.forEach.call(document.querySelectorAll('input[name="dp-lbr"]'), function (r) {
   r.addEventListener('change', function () {
@@ -10155,7 +10555,7 @@ var ED_MORE = {
   'dpod.bahan': ['dpod.pitch'], 'dpos.bahan': ['dpos.pitch'], 'od.add': ['od.adsn'], 'os.add': ['os.adsn'], 'od.mat': ['od.n'], 'os.mat': ['os.n']
 };
 var EDX = (function () {
-  var pop = document.createElement('div'), cur = null, t0 = 0;
+  var pop = document.createElement('div'), cur = null;
   pop.className = 'ed-pop'; pop.hidden = true;
   function srcEl(key) {   // kontrol asli di tab Input untuk kolom ini
     var p = key.split('.'), el;
@@ -10176,11 +10576,19 @@ var EDX = (function () {
     var h = cur && cur.box === box && hit(box, cur.key);
     if (h) h.classList.add('on');
   }
+  // Panel diletakkan di luar kotak pratinjau (di .pr-pw), jadi tidak terpotong dan lembar tidak perlu diperbesar.
+  // Di layar penuh .pr-pw dilepas (display: contents), sehingga acuannya seluruh layar (.pr-st)
   function place(h) {
-    var b = cur.box, s = h.ownerSVGElement, br = b.getBoundingClientRect(), sr = s.getBoundingClientRect(), k = sr.width / s.viewBox.baseVal.width;
-    var w = h.width.baseVal.value * k, x = sr.left - br.left - b.clientLeft + b.scrollLeft + h.x.baseVal.value * k, y = sr.top - br.top - b.clientTop + b.scrollTop + h.y.baseVal.value * k;
-    pop.style.left = Math.min(Math.max(x + w / 2 - pop.offsetWidth / 2, 4), Math.max(4, b.scrollWidth - pop.offsetWidth - 4)) + 'px';
-    pop.style.top = (y + h.height.baseVal.value * k + 6) + 'px';
+    var dlg = cur.box.closest('.pr-dlg'), full = dlg.classList.contains('full'), host = full ? dlg.querySelector('.pr-st') : cur.box.parentNode;
+    var s = h.ownerSVGElement, hr = prRect(host), sr = prRect(s), k = sr.width / s.viewBox.baseVal.width;
+    var x = sr.left - hr.left + (h.x.baseVal.value + h.width.baseVal.value / 2) * k - pop.offsetWidth / 2;
+    var top = sr.top - hr.top + h.y.baseVal.value * k, y = top + h.height.baseVal.value * k + 6;
+    if (full) {   // harus muat di layar: di bawah kolom, kalau tidak di atasnya, kalau tidak juga menempel di tepi bawah
+      var max = host.clientHeight - pop.offsetHeight - 4, up = top - pop.offsetHeight - 6;
+      if (y > max) y = up >= 4 ? up : Math.max(4, max);
+    }
+    pop.style.left = Math.max(4, Math.min(x, host.clientWidth - pop.offsetWidth - 4)) + 'px';
+    pop.style.top = y + 'px';
   }
   function re() { if (!cur) return; var h = hit(cur.box, cur.key); if (h) { place(h); mark(cur.box); } else hide(); }   // setelah lembar digambar ulang, panel mengikuti kolomnya
   function sync() { if (cur) { cur.rr(); re(); } }   // dipanggil setiap isian berubah
@@ -10222,12 +10630,12 @@ var EDX = (function () {
     });
     if (sw) { var ph4 = document.createComment('ed'); sw.parentNode.insertBefore(ph4, sw); pop.firstChild.appendChild(sw); cur.more.push({ el: sw, ph: ph4 }); }   // dipindah paling akhir, dikembalikan lagi saat panel ditutup
     pop.insertAdjacentHTML('beforeend', '<button type="button" class="ghost ed-ok">Selesai</button>');
-    if (!box.classList.contains('zoom') && s.getBoundingClientRect().width < s.viewBox.baseVal.width * 0.85) { box.classList.add('zoom'); box.setAttribute('aria-pressed', 'true'); }   // layar sempit: perbesar dulu supaya kolom enak disentuh
-    if (pop.parentNode !== box) box.appendChild(pop);
+    pop.classList.toggle('one', !cur.more.length && !!f.querySelector('input[type="text"]') && !f.querySelector('button, select, input[type="radio"]'));
+    if (pop.parentNode !== box.parentNode) box.parentNode.appendChild(pop);
     pop.hidden = false; place(h); mark(box);
     var t = pop.querySelector('input[type="text"], textarea');
     if (t && !t.disabled && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)) { t.focus(); t.select(); }   // di layar sentuh keyboard tidak dibuka otomatis
-    try { pop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* abaikan */ }
+    if (!box.closest('.pr-dlg.full')) try { pop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* abaikan */ }
   }
   function go(d) {   // Enter di kolom ketik: kolom isian berikutnya
     var c = cur; if (!c) return;
@@ -10250,16 +10658,17 @@ var EDX = (function () {
   document.addEventListener('pointerdown', function (e) {   // ketuk di luar kolom dan panel menutup editor
     var t = e.target;
     if (!cur || (t.closest && (t.closest('.ed-pop') || t.closest('.ed')))) return;
-    hide(); t0 = Date.now();
+    hide();
   }, true);
   [['#pr-prev', function () { prRender(); }], ['#dp-prev', function () { dpPreview(); }]].forEach(function (x) {
     var box = $(x[0]);
-    box.addEventListener('click', function (e) {   // fase tangkap: ketukan di kolom berisian atau tepat setelah menutup panel tidak ikut memperbesar pratinjau
+    box.addEventListener('click', function (e) {   // fase tangkap: ketukan di kolom berisian membuka panel isian
       var h = e.target.closest && e.target.closest('.ed');
       if (h) { e.stopPropagation(); open(box, x[1], h); }
-      else if (Date.now() - t0 < 600) { e.stopPropagation(); t0 = 0; }
     }, true);
+    box.addEventListener('scroll', re);   // panel mengikuti kolomnya saat lembar digeser
   });
+  window.addEventListener('resize', re);
   document.addEventListener('change', function (e) { if (e.target.name === 'prpg' || e.target.name === 'dppg') hide(); });
   ['#pr-dlg', '#dp-dlg'].forEach(function (s) { $(s).addEventListener('close', hide); });
   return { hide: hide, mark: mark, sync: sync };
@@ -10268,11 +10677,128 @@ var EDX = (function () {
 var edUpdate = update;
 update = function () { var r = edUpdate.apply(this, arguments); EDX.sync(); return r; };
 
+/* ---------- Lembar cetak: cubit untuk zoom dan layar penuh (surfacing dan dispensing) ---------- */
+// Saat isi diputar dengan CSS (.rot, 90° searah jarum jam), kotak di layar diubah dulu ke sumbu lembar sebelum dipakai berhitung
+function prRect(el) {
+  var r = el.getBoundingClientRect();
+  return el.closest('.pr-dlg.rot') ? { left: r.top, top: -r.right, width: r.height, height: r.width } : r;
+}
+['#pr-dlg', '#dp-dlg'].forEach(function (sel) {
+  var dlg = $(sel), body = dlg.querySelector('.pr-b'), box = dlg.querySelector('.pr-prev');
+  var pin = null, last = 0, native = false;
+  function sheet() { return box.querySelector('[data-pg]:not([hidden]) svg'); }
+  function point(x, y) { return dlg.classList.contains('rot') ? { x: y, y: -x } : { x: x, y: y }; }   // titik jari di sumbu lembar
+  function fitView() { box.classList.remove('zoom', 'pz'); }
+
+  // Cubit: lebar lembar diatur lewat --pz di kotak pratinjau, jadi tetap bertahan saat lembar digambar ulang
+  function start(cx, cy) {
+    var s = sheet(); if (!s) return null;
+    var z = box.classList.contains('zoom'), p = box.classList.contains('pz'), sx = box.scrollLeft, sy = box.scrollTop, dy = dlg.scrollTop, r = prRect(s), c = point(cx, cy);
+    box.classList.remove('zoom', 'pz');
+    var fit = prRect(s).width;
+    box.classList.toggle('zoom', z); box.classList.toggle('pz', p);
+    box.scrollLeft = sx; box.scrollTop = sy; dlg.scrollTop = dy;
+    return { s: s, w: r.width, fit: fit, ax: (c.x - r.left) / r.width, ay: (c.y - r.top) / r.height };
+  }
+  function zoomTo(g, w, cx, cy) {   // titik di bawah jari tetap di bawah jari
+    var on = w > g.fit * 1.02;
+    if (on) box.style.setProperty('--pz', Math.min(w, Math.max(g.fit * 5, 2400)) + 'px');
+    box.classList.toggle('zoom', on); box.classList.toggle('pz', on);
+    var r = prRect(g.s), c = point(cx, cy), dx = r.left + g.ax * r.width - c.x, dy = r.top + g.ay * r.height - c.y, y = box.scrollTop;
+    box.scrollLeft += dx; box.scrollTop += dy;
+    if (!(window.CSS && CSS.supports && CSS.supports('height', '1cqw'))) dlg.scrollTop += dy - (box.scrollTop - y);   // browser lama: tinggi kotak ikut membesar, gulir vertikal ada di dialog
+  }
+  function two(e) { var a = e.touches[0], c = e.touches[1]; return { x: (a.clientX + c.clientX) / 2, y: (a.clientY + c.clientY) / 2, d: Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY) }; }
+  box.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 2 || (e.target.closest && e.target.closest('.ed-pop'))) return;
+    if (e.cancelable) e.preventDefault();
+    var t = two(e); pin = start(t.x, t.y); if (pin) pin.d = t.d || 1;
+  }, { passive: false });
+  box.addEventListener('touchmove', function (e) {
+    if (!pin || e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    var t = two(e); zoomTo(pin, pin.w * t.d / pin.d, t.x, t.y);
+  }, { passive: false });
+  function end(e) { if (pin && e.touches.length < 2) { pin = null; last = Date.now(); EDX.sync(); } }
+  box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+  box.addEventListener('wheel', function (e) {   // laptop: cubit di touchpad atau Ctrl + scroll
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    var g = start(e.clientX, e.clientY);
+    if (g) { zoomTo(g, g.w * Math.exp(-Math.max(-25, Math.min(25, e.deltaY)) / 100), e.clientX, e.clientY); EDX.sync(); }
+  }, { passive: false });
+  body.addEventListener('click', function (e) { if (box.contains(e.target) && Date.now() - last < 400) e.stopPropagation(); }, true);   // selesai mencubit tidak dihitung ketukan
+
+  // Layar penuh: overlay CSS (.full) selalu dipakai, Fullscreen API ditambahkan bila didukung. Yang diminta .pr-b, karena <dialog> tidak boleh jadi elemen layar penuh
+  var stage = document.createElement('div'), wrap = document.createElement('div'), b = document.createElement('button'), rb = document.createElement('button');
+  var svgAttr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  stage.className = 'pr-st';
+  while (body.firstChild) stage.appendChild(body.firstChild);
+  body.appendChild(stage);
+  wrap.className = 'pr-pw'; b.type = rb.type = 'button'; b.className = 'pr-x pr-fs'; rb.className = 'pr-x pr-rot';
+  b.innerHTML = svgAttr + ' class="fs-in"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>' + svgAttr + ' class="fs-out"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+  rb.innerHTML = svgAttr + '><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/><rect x="9.5" y="8.5" width="5" height="7" rx="1"/></svg>';
+  rb.title = _T('cetak.putar_layar'); rb.setAttribute('aria-label', rb.title); rb.setAttribute('aria-pressed', 'false');
+  box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); wrap.appendChild(rb); wrap.appendChild(b);   // tombol di luar kotak pratinjau: tidak ikut tergulir dan ketukannya tidak memperbesar lembar
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function label(on) { var t = _T(on ? 'cetak.keluar_layar_penuh' : 'cetak.layar_penuh'); b.title = t; b.setAttribute('aria-label', t); }
+
+  // Putar layar: hanya lewat tombol. Selama tombol tidak ditekan, arah layar mengikuti HP (ikut berputar jika putar otomatis menyala).
+  // turned: '' = ikut HP, 'lock' = dikunci lewat Screen Orientation API, 'css' = isi diputar dengan CSS (browser yang tidak bisa mengunci, mis. iPhone)
+  var turned = '';
+  function turnMark() { rb.setAttribute('aria-pressed', turned ? 'true' : 'false'); }
+  function turnOff() {
+    if (turned === 'lock') try { screen.orientation.unlock(); } catch (err) {}
+    turned = ''; dlg.classList.remove('rot'); turnMark();
+  }
+  function turnCss() { turned = 'css'; dlg.classList.add('rot'); turnMark(); EDX.sync(); }
+  function turnOn() {
+    var o = window.screen && screen.orientation, p;
+    if (fsEl() !== body || !o || !o.lock) { turnCss(); return; }
+    turned = 'lock'; turnMark();
+    try { p = o.lock(/^landscape/.test(o.type) ? 'portrait' : 'landscape'); } catch (err) { turnCss(); return; }
+    if (p && p.catch) p.catch(function () { if (turned === 'lock') turnCss(); });
+  }
+  rb.addEventListener('click', function () { fitView(); if (turned) turnOff(); else turnOn(); setTimeout(EDX.sync, 150); });
+  window.addEventListener('orientationchange', function () { if (turned === 'css') turnOff(); });   // HP diputar sungguhan: putaran buatan dilepas supaya tidak berputar dua kali
+
+  // Keluar layar penuh (tombol, Esc, tombol atau geser kembali) tidak boleh ikut menutup kartu cetak
+  var pushed = false, leftAt = 0;
+  function justLeft() { return Date.now() - leftAt < 500; }
+  function set(on) {
+    if (dlg.classList.contains('full') === on) return;
+    if (!on) { turnOff(); leftAt = Date.now(); }
+    dlg.classList.toggle('full', on); label(on); fitView();
+    if (on) { try { history.pushState({ kks: 'prfs' }, '', location.href); pushed = true; } catch (err) {} }   // satu entri riwayat: "kembali" menutup layar penuh, bukan pindah halaman
+    else if (pushed) { pushed = false; try { history.back(); } catch (err) {} }
+    try {
+      var f = on ? body.requestFullscreen || body.webkitRequestFullscreen : fsEl() === body && (document.exitFullscreen || document.webkitExitFullscreen);
+      var p = f && f.call(on ? body : document);
+      if (p && p.catch) p.catch(function () {});
+    } catch (err) {}
+    setTimeout(EDX.sync, 150);
+  }
+  function changed() {   // keluar lewat Esc atau tombol kembali: tampilan ikut kembali normal
+    if (fsEl() === body) { native = true; setTimeout(EDX.sync, 150); }
+    else if (native) { native = false; set(false); }
+  }
+  label(false);
+  b.addEventListener('click', function () { set(!dlg.classList.contains('full')); });
+  document.addEventListener('fullscreenchange', changed);
+  document.addEventListener('webkitfullscreenchange', changed);
+  window.addEventListener('popstate', function () { if (pushed && dlg.classList.contains('full')) { pushed = false; set(false); } });
+  window.addEventListener('resize', function () { if (dlg.classList.contains('full')) EDX.sync(); });
+  dlg.addEventListener('change', function (e) { if (e.target.name === 'prpg' || e.target.name === 'dppg') fitView(); });
+  dlg.addEventListener('cancel', function (e) { if (dlg.classList.contains('full') || justLeft()) { e.preventDefault(); set(false); } });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg && justLeft()) e.stopImmediatePropagation(); }, true);   // ketukan susulan setelah dialog mengecil jangan dihitung ketukan latar
+  dlg.addEventListener('close', function () { set(false); });
+});
+
 /* ---------- Papan tanda tangan ---------- */
 function sigButtons() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-sgb]'), function (b) {
     var id = b.getAttribute('data-sgb');
-    b.textContent = SIG_BTN[id];
+    b.textContent = SIG_BTN[id].replace('/', '/\u200B');   // layar sempit: boleh turun baris setelah garis miring
     b.classList.toggle('on', !!SIG[id]);
     b.setAttribute('aria-label', (SIG[id] ? 'Ubah tanda tangan ' : 'Gambar tanda tangan ') + SIG_BTN[id]);
   });
@@ -13571,7 +14097,7 @@ function lgDiaChain(MBS, dia) {
 }
 function lgPreSheet(pre, key) {
   var bl = [], eyes, k, e, diff, ds, half, sg;
-  var title = { ED: 'ED (effective diameter)', DEC: 'DEC (decentration)', MBS: 'MBS (minimum blank size)', dia: 'Diameter blank', GCD: 'GCD' }[key];
+  var title = { ED: 'ED (effective diameter)', DEC: 'DEC (decentration)', MBS: 'MBS (minimum blank size)', dia: 'Diameter blank', GCD: 'GCD (PD frame)' }[key];
   var rA = ['A', 'lebar kotak frame', lgMm(mm(pre.A))], rDBL = ['DBL', 'jarak antar lensa (DBL)', pre.DBL == null ? '' : lgMm(mm(pre.DBL))];
   var rED = ['ED', 'effective diameter', lgMm(mm(pre.ED))], rPD, rMBS;
   if (key === 'ED') {
