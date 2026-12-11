@@ -9,6 +9,8 @@
 body{margin:0;font:14px system-ui,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
+.ed-pop.pdp:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.ed-pop.pdp>.ed-t,.ed-pop.pdp>button{grid-column:1/-1}
 </style>
 <title>Kalkulator Optik</title>
 <meta name="description" content="Alat bantu optik yang bisa dipakai tanpa internet">
@@ -175,6 +177,16 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .lbr-cta small { font-size: .78rem; color: var(--ink-2); }
 .lbr-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 520px) { .pr-btn span { display: none; } .pr-btn { padding: 8px 10px; } }
+/* tombol header seragam 40px; Atur ulang berupa ikon, konfirmasinya melayang supaya tidak memakan tempat */
+.top-acts > .ghost, .ghost.rst { height: 40px; }
+.ghost.rst { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 0; }
+.ghost.rst svg { width: 18px; height: 18px; flex: none; }
+.ghost.rst:not(.armed) { color: var(--bad); }   /* ikon merah: jelas beda dari tombol lain yang bukan penghapus */
+.rst-tip { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: none; white-space: nowrap; padding: 5px 10px; border: 1px solid var(--bad); border-radius: 8px; background: var(--surface); color: var(--bad); font-size: .75rem; pointer-events: none; }
+.rst.armed .rst-tip { display: block; }
+.ghost.rst.armed { z-index: 30; }   /* selama animasi goyang, label tetap di atas tab */
+@media (max-width: 520px) { .top-acts { gap: 6px; } .top-acts > .pr-btn { width: 40px; padding: 0; justify-content: center; } }
+@media (max-width: 359px) { .top h1 { font-size: 1.05rem; } .top .brand { gap: 8px; } }
 .pr-dlg { width: min(54rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgba(0,0,0,.3); overflow: auto; }
 .pr-dlg::backdrop { background: rgba(0,0,0,.5); }
 .pr-b { padding: 18px; display: grid; gap: 14px; }
@@ -211,6 +223,12 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .pr-dlg:not(.full) .pr-prev.zoom { overscroll-behavior: contain; }
 .pr-pw > .pr-fs { position: absolute; z-index: 3; top: 6px; right: 6px; width: 36px; height: 36px; background: rgba(255,255,255,.88); border-color: #c3cad0; color: #2b343b; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
 .pr-pw > .pr-rot { display: none; }
+/* Atur ulang di kartu cetak: mengosongkan isian kartu kerja, sama dengan Atur ulang di tab Input, tanpa harus keluar masuk kartu cetak */
+.pr-pw > .pr-rs { display: none; position: absolute; z-index: 3; top: 6px; right: 48px; width: 36px; height: 36px; background: rgba(255,255,255,.88); border-color: #c3cad0; color: #b3261e; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+.pr-dlg .pr-pw > .pr-rs.armed { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.pr-dlg.full .pr-pw > .pr-rs:not(.armed) { color: #b3261e; }   /* di layar penuh warna tombol disamakan dengan tombol lain, ini mengembalikan merahnya */
+.pr-dlg.full .pr-pw > .pr-rs { display: grid; z-index: 5; width: 40px; height: 40px; top: max(8px, env(safe-area-inset-top, 0px)); right: calc(max(8px, env(safe-area-inset-right, 0px)) + 96px); }
+.pr-dlg.full.rot .pr-pw > .pr-rs { top: max(8px, env(safe-area-inset-right, 0px)); right: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 96px); }
 .pr-st { display: contents; }   /* pembungkus isi dialog, hanya berperan di layar penuh */
 .pr-dlg.full .pr-pw { display: contents; }
 .pr-dlg.full .pr-pw > .pr-fs, .pr-dlg.full .pr-pw > .pr-rot { position: absolute; z-index: 5; width: 40px; height: 40px; top: max(8px, env(safe-area-inset-top, 0px)); }
@@ -247,6 +265,9 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .pr-prev .ed { fill: transparent; stroke: none; vector-effect: non-scaling-stroke; cursor: text; }   /* transparent, bukan none: kolom harus tetap bisa diketuk */
 .pr-prev .ed.cy { cursor: pointer; }
 .pr-prev .ed:hover { fill: rgba(255,200,0,.35); }
+.kk-toast { position: fixed; z-index: 999; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: #17212b; color: #fff; border-left: 5px solid #2fae66; box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: 14px; }
+.kk-toast.bad { border-left-color: #e5484d; }
+.kk-toast[hidden] { display: none; }
 /* kolom yang masih perlu diisi (hanya pratinjau, tidak ikut PDF dan Word) */
 .pr-prev .ed.need { fill: rgba(245,130,0,.3); stroke: #e06c00; stroke-width: 1.5px; stroke-dasharray: 4 3; }
 .pr-prev .ed.need + .ed-i { stroke: #b85600; }
@@ -1988,6 +2009,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
     </div>
     <div class="top-acts">
+      <button type="button" class="ghost pr-btn" data-kk-imp="sf" data-t-aria-label="file.impor_aria" data-t-title="file.impor_aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="file.impor"></span></button>
       <button type="button" class="ghost pr-btn" id="pr-open" data-t-aria-label="cetak.cetak_kartu_kerja" data-t-title="cetak.cetak_kartu_kerja">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
         <span data-t="cetak.cetak"></span>
@@ -2073,6 +2095,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
     </div>
     <div class="top-acts">
+      <button type="button" class="ghost pr-btn" data-kk-imp="dp" data-t-aria-label="file.impor_aria" data-t-title="file.impor_aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="file.impor"></span></button>
       <button type="button" class="ghost pr-btn" id="dp-open" data-t-aria-label="cetak.cetak_kartu_kerja" data-t-title="cetak.cetak_kartu_kerja">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
         <span data-t="cetak.cetak"></span>
@@ -2217,6 +2240,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
       <div class="pr-prev nosg" id="pr-prev" role="group" tabindex="0" data-t-aria-label="cetak.pratinjau"></div>
       <div class="sg-row"><span>Tanda tangan</span><button type="button" class="ghost" data-sgb="sfA"></button><button type="button" class="ghost" data-sgb="sfB"></button></div>
+      <div class="f"><label for="pr-file" data-t="file.nama"></label><input type="text" id="pr-file" maxlength="90" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
       <div class="msg info" id="pr-msg" role="status" hidden></div>
       <div class="pr-act">
         <button type="button" class="primary" id="pr-pdf" data-t="cetak.unduh_pdf"></button>
@@ -2224,6 +2248,9 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
     </div>
   </dialog>
+
+  <input type="file" id="kk-file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <div class="kk-toast nosg" id="kk-toast" role="status" hidden></div>
 
   <dialog class="pr-dlg" id="dp-dlg" aria-labelledby="dp-dlg-t">
     <div class="pr-b">
@@ -2247,6 +2274,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
       <div class="pr-prev nosg" id="dp-prev" role="group" tabindex="0" data-t-aria-label="cetak.pratinjau"></div>
       <div class="sg-row"><span>Tanda tangan</span><button type="button" class="ghost" data-sgb="dpA"></button><button type="button" class="ghost" data-sgb="dpB"></button></div>
+      <div class="f"><label for="dp-file" data-t="file.nama"></label><input type="text" id="dp-file" maxlength="90" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>
       <div class="msg info" id="dp-pmsg" role="status" hidden></div>
       <div class="pr-act">
         <button type="button" class="primary" id="dp-pdf" data-t="cetak.unduh_pdf"></button>
@@ -3341,12 +3369,24 @@ var TEKS = {
   "cetak.layar_penuh": "Layar penuh",
   "cetak.keluar_layar_penuh": "Keluar layar penuh",
   "cetak.putar_layar": "Putar layar",
+  "cetak.kosongkan_isian": "Kosongkan isian",
+  "cetak.ketuk_lagi_untuk_mengosongkan": "Ketuk lagi untuk mengosongkan semua isian",
+  "cetak.ketuk_lagi_mengosongkan": "Ketuk lagi untuk mengosongkan",
   "cetak.halaman_1": "Halaman 1",
   "cetak.halaman_2": "Halaman 2",
   "cetak.unduh_pdf": "Unduh PDF",
   "cetak.unduh_word": "Unduh Word",
   "cetak.pdf_diunduh": "PDF diunduh:",
   "cetak.word_diunduh": "File Word diunduh:",
+  "file.impor": "Impor",
+  "js.ketuk_lagi": "Ketuk lagi",
+  "file.impor_aria": "Impor isian dari PDF atau Word",
+  "file.nama": "Nama file",
+  "file.dimuat": "Isian dimuat dari",
+  "file.editan": "isian diambil dari editan di Word",
+  "file.tanpa_data": "File ini tidak menyimpan data isian. Pakai PDF atau Word yang diunduh dari versi aplikasi yang sudah punya fitur impor.",
+  "file.itu_sf": "Ini file Kartu Kerja Surfacing. Impor dari halaman Surfacing.",
+  "file.itu_dp": "Ini file Kartu Kerja Dispensing. Impor dari halaman Dispensing.",
   "cetak.gagal": "File gagal dibuat. Coba lagi.",
   "cetak.baris_kosong": "Baris berikut belum bisa dihitung, jadi dicetak kosong:",
   "cetak.resep_belum_diisi": "resep belum diisi",
@@ -4652,8 +4692,27 @@ function bindArm(sel, fn, idleKey, armKey) {
   });
   return off;
 }
+/* Ikon tombol Atur ulang di semua halaman: tempat sampah, sengaja bukan panah melingkar supaya tidak tertukar dengan tombol putar (mis. Putar layar di kartu cetak) */
+var RST_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
 /* Tombol Atur ulang di semua halaman: satu pola, fokus tidak dipindah. */
-function bindReset(sel, fn) { return bindArm(sel, fn, 'js.atur_ulang', 'js.ketuk_lagi_untuk_mengatur_ulang'); }
+function bindReset(sel, fn, o) {
+  o = o || {};   // o.icon = SVG pengganti, o.k = { nama, siap, tip } kunci teks pengganti, o.guard = ms: ketukan kedua yang lebih cepat dari ini (dobel ketuk, jari meleset) diabaikan, bawaan 500
+  var b = $(sel), t = null, armedAt = 0, k = o.k || {}, guard = o.guard == null ? 500 : o.guard;
+  var kNama = k.nama || 'js.atur_ulang', kSiap = k.siap || 'js.ketuk_lagi_untuk_mengatur_ulang', kTip = k.tip || 'js.ketuk_lagi';
+  function nama(x) { b.setAttribute('aria-label', _T(x)); b.title = _T(x); }
+  function off() { clearTimeout(t); t = null; nama(kNama); b.classList.remove('armed'); }
+  b.removeAttribute('data-t');
+  b.classList.add('rst');
+  b.innerHTML = (o.icon || RST_TRASH) + '<span class="rst-tip" aria-hidden="true"></span>';
+  b.lastChild.textContent = _T(kTip);
+  nama(kNama);
+  b.addEventListener('click', function () {
+    if (!t) { nama(kSiap); b.classList.add('armed'); armedAt = Date.now(); t = setTimeout(off, 3500); return; }
+    if (guard && Date.now() - armedAt < guard) return;
+    off(); fn();
+  });
+  return off;
+}
 /* Tombol langkah dengan tahan-ulang: ketuk = satu langkah, tahan = mengulang. */
 /* o.delay = jeda sebelum mengulang (ms), o.every = selang ulang, o.fast = selang setelah 12 langkah, o.before = dipanggil sebelum langkah pertama */
 function holdRepeat(root, sel, onStep, o) {
@@ -8772,7 +8831,7 @@ function dpRender() {
   });
   // PD dekat hanya muncul jika ada lensa dengan ADD, sesuai mode PD (binocular satu isian, monocular OD dan OS)
   DP_HASADD = hasAdd;
-  $$('#dp-g [data-near]').forEach(function (el) { el.hidden = !hasAdd || el.dataset.pdf !== (p.mono ? 'mono' : 'bin'); });
+  $$('#dp-g [data-near]').forEach(function (el) { el.hidden = el.dataset.pdf !== (p.mono ? 'mono' : 'bin'); });
   BADGE.disp = (ev.od.rx ? 1 : 0) + (ev.os.rx ? 1 : 0);
 }
 var DP_HASADD = false;   // ada lensa dengan ADD di kartu Dispensing (PD dekat dipakai)
@@ -8969,7 +9028,12 @@ function pdSync(t) {
     var v = num(o[b]);
     if (ok(v)) o[r] = o[l] = fm(v / 2); else if (blank(o[b])) o[r] = o[l] = '';
   }
-  [b, r, l].forEach(function (f) { var el = document.querySelector('[data-k="' + m[1] + '.' + f + '"]'); if (el) setVal(el, o[f]); });   // isian lain ikut tampil (isian yang sedang diketik tidak ditimpa)
+  if (m[1] === 'dp') {
+    if (!m[2]) o.mono = !!m[3]; else o.nbin = !m[3];
+    var fa = num(o.PDod), fc = num(o.PDos), nb = num(o.PDn);
+    if (o.nbin && ok(nb) && ok(fa) && ok(fc)) { var ins = (fa + fc - nb) / 2; o.PDnod = fm(fa - ins); o.PDnos = fm(fc - ins); }
+  }
+  ['PD', 'PDod', 'PDos', 'PDn', 'PDnod', 'PDnos'].forEach(function (f) { var el = document.querySelector('[data-k="' + m[1] + '.' + f + '"]'); if (el) setVal(el, o[f]); });   // isian lain ikut tampil (isian yang sedang diketik tidak ditimpa)
 }
 document.addEventListener('input', onField);
 document.addEventListener('change', onField);
@@ -9189,13 +9253,15 @@ document.addEventListener('keydown', function (e) {
   stepPower(t.dataset.k, e.key === 'ArrowUp' ? 1 : -1);
 });
 
-bindReset('#reset', function () {
+function sfReset(cetak) {   // cetak = dipanggil dari kartu cetak: tab tidak dipindah
   var keepMbs = S.mbs, keepSag = S.sag, keepBc = S.bc, keepFt = S.ft, keepRad = S.rad, keepBvp = S.bvp, keepEt = S.et, keepCalc = S.calc, keepKr = S.kr, keepBg = S.bg, keepSn = S.sn, keepLk = S.lk, keepDp = S.dp, keepDpod = S.dpod, keepDpos = S.dpos, keepDpSame = S.dpSame;   // Atur ulang di kartu kerja tidak menghapus isian halaman lain
-  S = blank(); S.mbs = keepMbs; S.sag = keepSag; S.bc = keepBc; S.ft = keepFt; S.rad = keepRad; S.bvp = keepBvp; S.et = keepEt; S.calc = keepCalc; S.kr = keepKr; S.bg = keepBg; S.sn = keepSn; S.lk = keepLk; S.dp = keepDp; S.dpod = keepDpod; S.dpos = keepDpos; S.dpSame = keepDpSame; delete SIG.sfA; delete SIG.sfB; delete SIGN.sfA; delete SIGN.sfB; sigButtons(); prResetFields(); hydrate(); save(); update(); setTab('input');
-});
-bindReset('#dp-reset', function () {
-  var b = blank(); S.dp = b.dp; S.dpod = b.dpod; S.dpos = b.dpos; S.dpSame = b.dpSame; DPS.waktu = ''; delete SIG.dpA; delete SIG.dpB; delete SIGN.dpA; delete SIGN.dpB; sigButtons(); DP2 = dp2Blank(); dp2Save(); dp2Fill(); hydrate(); save(); update(); setTab('input');
-});
+  S = blank(); S.mbs = keepMbs; S.sag = keepSag; S.bc = keepBc; S.ft = keepFt; S.rad = keepRad; S.bvp = keepBvp; S.et = keepEt; S.calc = keepCalc; S.kr = keepKr; S.bg = keepBg; S.sn = keepSn; S.lk = keepLk; S.dp = keepDp; S.dpod = keepDpod; S.dpos = keepDpos; S.dpSame = keepDpSame; delete SIG.sfA; delete SIG.sfB; delete SIGN.sfA; delete SIGN.sfB; sigButtons(); prResetFields(); hydrate(); save(); update(); if (!cetak) setTab('input');
+}
+bindReset('#reset', function () { sfReset(); });
+function dpReset(cetak) {
+  var b = blank(); S.dp = b.dp; S.dpod = b.dpod; S.dpos = b.dpos; S.dpSame = b.dpSame; DPS.waktu = ''; DPS.file = ''; delete SIG.dpA; delete SIG.dpB; delete SIGN.dpA; delete SIGN.dpB; sigButtons(); DP2 = dp2Blank(); dp2Save(); dp2Fill(); hydrate(); save(); update(); if (!cetak) setTab('input');
+}
+bindReset('#dp-reset', function () { dpReset(); });
 bindReset('#mbs-reset', function () {
   S.mbs = blank().mbs; hydrate(); save(); update();
 });
@@ -9376,8 +9442,14 @@ var PRX = (function () {
     tb.cells.forEach(function (c) {
       var x = xs[c.c], y = ys[c.r], w = xs[c.c + (c.cs || 1)] - x, h = ys[c.r + (c.rs || 1)] - y;
       o.push({ k: 'rect', x: x, y: y, w: w, h: h });
-      cellInk(o, c, x, y, w, h);
-      var has = c.t && (typeof c.t !== 'object' || c.t.fr || c.t.runs || c.t.some(function (q) { return q; }));
+      if (c.t && c.t.diag) {   // pecahan miring: pembilang naik, penyebut turun, menempel pada garis miringnya
+        var n1 = c.t.diag[0], n2 = c.t.diag[1], z = Math.min(11, 11 * (w - 4) / (tw(n1, 11, 0) + tw(n2, 11, 0) + 11 * 0.6));
+        var w1 = tw(n1, z, 0), sl = z * 0.6, px = x + (w - w1 - sl - tw(n2, z, 0)) / 2, cy = y + h / 2;
+        T(o, n1, px, cy - z * 0.1, z, 0, 'l');
+        o.push({ k: 'line', x1: px + w1, y1: cy + z * 0.8, x2: px + w1 + sl, y2: cy - z * 0.9, w: 0.7 });
+        T(o, n2, px + w1 + sl, cy + z * 0.8, z, 0, 'l');
+      } else cellInk(o, c, x, y, w, h);
+      var has = c.t && (typeof c.t !== 'object' || c.t.fr || c.t.runs || c.t.diag || c.t.some(function (q) { return q; }));
       if (c.ed) o.push({ k: 'hit', x: x, y: y, w: w, h: h, ed: c.ed, fx: has ? c.fx : null });   // sel yang bisa diedit di pratinjau (tidak ikut PDF dan Word). fx: panelnya ada tombol Lihat rumus
       else if (c.fx && has && !c.eds) o.push({ k: 'fxhit', x: x, y: y, w: w, h: h, fx: c.fx });   // isian otomatis: diketuk menampilkan rumus
       (c.fxs || []).forEach(function (q) { o.push({ k: 'fxhit', x: x, y: y + h * q[1], w: w, h: h * (q[2] - q[1]), fx: q[0] }); });
@@ -9398,6 +9470,11 @@ var PRX = (function () {
     var nm = 'Nama Cust : ' + card.nama, nz = fit(nm, 10, 0, 520, 8);
     T(o, clip(nm, nz, 0, 520), MX, 110, nz, 0);
     T(o, 'Tanggal : ' + card.tgl, MX + CW, 110, 10, 0, 'r');
+    // identitas bisa diisi langsung di lembar (pratinjau saja, tidak ikut PDF dan Word)
+    var tgw = Math.max(110, tw('Tanggal : ' + card.tgl, 10, 0) + 14);
+    o.push({ k: 'hit', x: bx - 2, y: 45, w: bw + 2, h: 15, ed: 'id.pr-lok' });
+    o.push({ k: 'hit', x: MX - 2, y: 99, w: Math.min(522, CW - tgw - 8), h: 15, ed: 'id.pr-nama' });
+    o.push({ k: 'hit', x: MX + CW - tgw + 2, y: 99, w: tgw, h: 15, ed: 'id.pr-tg-d' });
     T(o, 'KARTU KERJA', PW / 2, 136, 11, 1, 'c');
     T(o, 'PRAKTIKUM LABORATORIUM SURFACING', PW / 2, 150, 11, 1, 'c');
     var ye = tableInk(o, mainTable(card), MX, 160);
@@ -9447,7 +9524,7 @@ var PRX = (function () {
       var k3 = [null, d.hauto ? q + ':HSEG' : null, card.mono ? q + ':INSET' : null, null];   // rumus lewat tombol di panel edit. Inset PD binocular: satu panel untuk R dan L, tanpa tombol rumus
       [d.add, d.hseg, d.inset, d.shape].forEach(function (t, j) { add(r, 8 + j, t, { ed: k2[j], fx: k3[j] }); });
     });
-    add(1, 7, card.pdb, { rs: 2, ed: 'dp.PD' });
+    add(1, 7, card.pdn ? { diag: [card.pdb || '', card.pdn] } : card.pdb, { rs: 2, ed: 'dp.PD' });
     if (!card.mono && card.rows.some(function (d) { return d.add; })) cells.forEach(function (c) { if (c.r === 1 && c.c === 10) c.eds = [['dp.PDn', 0, 2]]; });   // PD dekat binocular: satu area untuk R dan L
     return { cw: dpW([720, 1620, 1421, 919, 1080, 900, 900, 900, 1080, 1422, 1422, 1422]), rh: [30, 32, 32], cells: cells };
   }
@@ -9507,7 +9584,10 @@ var PRX = (function () {
       var y = 48 + i * 15, z = fit(x[1], 10, 0, vw, 7);
       T(o, x[0], hx, y, 10, 0); T(o, ':', vx, y, 10, 0);
       T(o, clip(x[1], z, 0, vw), vx + 6, y, z, 0);
+      o.push({ k: 'hit', x: vx + 4, y: y - 11, w: vw + 4, h: 14, ed: ['id.dp-pnama', 'id.dp-pnim', 'id.dp-pwaktu'][i] });
     });
+    var thw = Math.max(200, tw(dpTitle(card)[2], 13.5, 1) + 16);
+    o.push({ k: 'hit', x: PW / 2 - 8 - thw / 2, y: 68, w: thw, h: 16, ed: 'id.dp-ptahun' });
     T(o, 'KARTU KERJA', PW / 2, 114, 11, 1, 'c');
     T(o, 'PRAKTIKUM', PW / 2, 128, 11, 1, 'c');
     var ye = tableInk(o, dpMain(card), MX, 142), px = MX, fy = ye + 24;
@@ -9591,6 +9671,8 @@ var PRX = (function () {
     T(o, 'Lembar 2', P2R, 40, 10, 0, 'r');
     o.push({ k: 'img', x: P2L, y: 53, w: 76, h: 74 });
     dp2Head(card).forEach(function (t, i) { T(o, t, 313, 64 + i * 13, 10, 1, 'c'); });
+    var t2w = Math.max(150, tw(dp2Head(card)[2], 10, 1) + 14);
+    o.push({ k: 'hit', x: 313 - t2w / 2, y: 79, w: t2w, h: 14, ed: 'id.dp-ptahun' });
     T(o, tt, P2C, 125, 11, 1, 'c'); o.push({ k: 'line', x1: P2C - tx / 2, y1: 127.5, x2: P2C + tx / 2, y2: 127.5, w: 0.8 });
     [['Jenis Frame Kacamata', p.jenis], ['Konstruksi Frame', p.kons]].forEach(function (x, i) {
       var y = 153 + i * 27, z = fit(x[1], 10, 0, P2R - 224, 7);
@@ -9631,7 +9713,7 @@ var PRX = (function () {
       par(run('Lembar 2', 10), { al: 'right', after: 80 }) +
       boxTable([90, 304.4, 90], [{ x: par(logoXml(3), { al: 'left' }) }, { x: dp2Head(card).map(function (t) { return par(run(t, 10, 1), { al: 'center' }); }).join('') }, { x: par('') }], 74) +
       par(ul(run('KARTU KERJA FITTING KACAMATA', 11, 1)), { al: 'center', before: 120, after: 280 }) +
-      [['Jenis Frame Kacamata', p.jenis], ['Konstruksi Frame', p.kons]].map(function (x) { return par(run(x[0], 10, 1) + tabr + run(': ', 10, 1) + run(x[1], 10), { ltab: 2900, after: 300 }); }).join('') +
+      [['Jenis Frame Kacamata', p.jenis], ['Konstruksi Frame', p.kons]].map(function (x, i) { var p = par(run(x[0], 10, 1) + tabr + run(': ', 10, 1) + run(x[1], 10), { ltab: 2900, after: 300 }); return i ? sdt('p2.kons', p) : p; }).join('') +
       par(run('PENILAIAN SETELAN FRAME KACAMATA :', 10), { after: 120, keep: 1 }) +
       tableXml(dp2Table(card)) +
       par(ul(run('PENYETELAN STANDAR :', 10, 1)), { before: 300, after: 120, keep: 1 }) +
@@ -9713,9 +9795,9 @@ var PRX = (function () {
     return c.join('\n');
   }
   function b64bytes(b64) { var b = atob(b64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-  function pdf(card) { return pdfBuild([page1(card), page2()], 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : '')); }
-  function dpPdf(card) { return pdfBuild([dpPage(card), dpPage2(card)], 'Kartu Kerja Dispensing' + (card.nama ? ' - ' + card.nama : '')); }
-  function pdfBuild(pages, ttl) {
+  function pdf(card) { return pdfBuild([page1(card), page2()], 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : ''), card.kkd); }
+  function dpPdf(card) { return pdfBuild([dpPage(card), dpPage2(card)], 'Kartu Kerja Dispensing' + (card.nama ? ' - ' + card.nama : ''), card.kkd); }
+  function pdfBuild(pages, ttl, kkd) {
     var parts = [], offs = [], len = 0;
     function put(x) { var u = typeof x === 'string' ? latin1(x) : x; parts.push(u); len += u.length; }
     function obj(n, body) { offs[n] = len; put(n + ' 0 obj\n' + body + '\nendobj\n'); }
@@ -9730,7 +9812,7 @@ var PRX = (function () {
     obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
     var jpg = b64bytes(LOGO.b64);
     stream(5, '/Type /XObject /Subtype /Image /Width ' + LOGO.w + ' /Height ' + LOGO.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', jpg);
-    obj(6, '<< /Title <' + hex + '> /Producer (Kalkulator Optik) >>');
+    obj(6, '<< /Title <' + hex + '> /Producer (Kalkulator Optik)' + (kkd ? ' /KKData (' + kkd + ')' : '') + ' >>');
     pages.forEach(function (ops, i) {
       obj(7 + i * 2, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + (ops.pw || PW) + ' ' + (ops.ph || PH) + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents ' + (8 + i * 2) + ' 0 R >>');
       stream(8 + i * 2, '', latin1(inkPdf(ops)));
@@ -9783,14 +9865,16 @@ var PRX = (function () {
       '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="240" w:lineRule="auto"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '"/>' : '') + (o.al ? '<w:jc w:val="' + o.al + '"/>' : '') + (o.sz ? '<w:rPr><w:sz w:val="' + Math.round(o.sz * 2) + '"/><w:szCs w:val="' + Math.round(o.sz * 2) + '"/></w:rPr>' : '');
     return '<w:p><w:pPr>' + p + '</w:pPr>' + (inner || '') + '</w:p>';
   }
-  function frac(a, d, sz, b) {   // pecahan bertumpuk (persamaan Word), sama dengan cara templat aslinya
+  function frac(a, d, sz, b, skw) {   // pecahan bertumpuk (persamaan Word), sama dengan cara templat aslinya
     function mr(t) { return '<m:r><m:rPr><m:nor/></m:rPr>' + rpr(sz, b) + '<m:t xml:space="preserve">' + xe(t) + '</m:t></m:r>'; }
-    return '<m:oMathPara><m:oMath><m:f><m:fPr><m:ctrlPr><w:rPr>' + RF + '<w:i/></w:rPr></m:ctrlPr></m:fPr><m:num>' + mr(a) + '</m:num><m:den>' + mr(d) + '</m:den></m:f></m:oMath></m:oMathPara>';
+    return '<m:oMathPara><m:oMath><m:f><m:fPr>' + (skw ? '<m:type m:val="skw"/>' : '') + '<m:ctrlPr><w:rPr>' + RF + '<w:i/></w:rPr></m:ctrlPr></m:fPr><m:num>' + mr(a) + '</m:num><m:den>' + mr(d) + '</m:den></m:f></m:oMath></m:oMathPara>';
   }
+  function sdt(key, x) { return '<w:sdt><w:sdtPr><w:tag w:val="kk:' + key + '"/></w:sdtPr><w:sdtContent>' + x + '</w:sdtContent></w:sdt>'; }
   function cellXml(c, w) {
     var sz = c.sz || 10, b = !!c.b, al = c.al === 'l' ? 'left' : c.al === 'r' ? 'right' : 'center', t = c.t, inner;
     var ind = c.al === 'l' ? tw20(Math.max((c.pad == null ? 3 : c.pad) - 3, 0)) : 0;
     if (t == null || t === '') inner = par('', { al: al });
+    else if (t.diag) inner = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>' + frac(t.diag[0], t.diag[1], 11, 0, 1) + '</w:p>';
     else if (t.fr) {
       var z = Math.min(sz, fit(t.fr[0], sz, b, w - 6), fit(t.fr[1], sz, b, w - 6));
       inner = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>' + frac(t.fr[0], t.fr[1], z, b) + '</w:p>';
@@ -9820,7 +9904,8 @@ var PRX = (function () {
         var cell = org[r + ',' + c], cv2 = cov[r + ',' + c];
         if (cell) {
           var cs = cell.cs || 1, w = span(cell, c, cs);
-          x += '<w:tc><w:tcPr><w:tcW w:w="' + tw20(w) + '" w:type="dxa"/>' + (cs > 1 ? '<w:gridSpan w:val="' + cs + '"/>' : '') + ((cell.rs || 1) > 1 ? '<w:vMerge w:val="restart"/>' : '') + '<w:vAlign w:val="' + (o.top ? 'top' : 'center') + '"/></w:tcPr>' + cellXml(cell, w) + '</w:tc>';
+          var tc = '<w:tc><w:tcPr><w:tcW w:w="' + tw20(w) + '" w:type="dxa"/>' + (cs > 1 ? '<w:gridSpan w:val="' + cs + '"/>' : '') + ((cell.rs || 1) > 1 ? '<w:vMerge w:val="restart"/>' : '') + '<w:vAlign w:val="' + (o.top ? 'top' : 'center') + '"/></w:tcPr>' + cellXml(cell, w) + '</w:tc>';
+          x += cell.ed ? sdt(cell.ed, tc) : cell.eds && cell.eds[0][0] === 'pre.shape' ? sdt('frame', tc) : tc;
           c += cs;
         } else if (cv2 && cv2.dj === 0) {
           var cs2 = cv2.o.cs || 1;
@@ -9857,9 +9942,9 @@ var PRX = (function () {
   function sigXml(id, size, w, h, gap, dots) {
     var cx = w * 12700, cy = h * 12700, n = { sfA: 11, sfB: 12, dpA: 13, dpB: 14 }[id], head = run(SIG_ROLE[id], size, 1);
     dots = sigName(id, dots);
-    if (!SIG[id]) return par(head, { al: 'center', after: gap }) + par(run(dots, 10), { al: 'center' });
+    if (!SIG[id]) return par(head, { al: 'center', after: gap }) + sdt('sign.' + id, par(run(dots, 10), { al: 'center' }));
     var img = '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + n + '" name="' + id + '" descr="Tanda tangan"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="' + n + '" name="' + id + '.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId' + n + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
-    return par(head, { al: 'center', after: Math.max(0, gap - h * 20) }) + par(img, { al: 'center' }) + par(run(dots, 10), { al: 'center' });
+    return par(head, { al: 'center', after: Math.max(0, gap - h * 20) }) + par(img, { al: 'center' }) + sdt('sign.' + id, par(run(dots, 10), { al: 'center' }));
   }
   function sigFiles(ids, w, h) {
     return ids.filter(function (id) { return SIG[id]; }).map(function (id) { return { rid: 'rId' + { sfA: 11, sfB: 12, dpA: 13, dpB: 14 }[id], name: id + '.png', data: sigPng(id, w, h) }; });
@@ -9869,10 +9954,10 @@ var PRX = (function () {
     var head = boxTable([166, 410, 210], [
       { x: par(logoXml(), { al: 'left' }) },
       { x: par(run('KARTU KERJA SURFACING ( KO 1 )', 14, 1), { al: 'center', after: 120 }) + par(run('AKADEMI REFRAKSI OPTISI & OPTOMETRY GAPOPIN', 14, 1), { al: 'center' }) },
-      { x: par(run('Lembar 3', 10), { ind: 800, after: 60 }) + par(run(clip(lk, lz, 0, 160), lz), { ind: 800 }), va: 'top' }], 70);
+      { x: par(run('Lembar 3', 10), { ind: 800, after: 60 }) + sdt('lokasi', par(run(clip(lk, lz, 0, 160), lz), { ind: 800 })), va: 'top' }], 70);
     var nm = 'Nama Cust : ' + card.nama, nz = fit(nm, 10, 0, 520, 8);
     return head +
-      par(run(clip(nm, nz, 0, 520), nz) + '<w:r><w:tab/></w:r>' + run('Tanggal : ' + card.tgl, 10), { before: 80, tab: tab }) +
+      sdt('sfid', par(run(clip(nm, nz, 0, 520), nz) + '<w:r><w:tab/></w:r>' + run('Tanggal : ' + card.tgl, 10), { before: 80, tab: tab })) +
       par(run('KARTU KERJA', 11, 1), { al: 'center', before: 160 }) + par(run('PRAKTIKUM LABORATORIUM SURFACING', 11, 1), { al: 'center', after: 140 }) +
       tableXml(mainTable(card)) +
       par(run('Keterangan :', 10, 1), { before: 120, after: 60, keep: 1 }) +
@@ -9895,23 +9980,23 @@ var PRX = (function () {
     var tabr = '<w:r><w:tab/></w:r>';
     var head = boxTable([188, 394, 204], [
       { x: par(logoXml(), { al: 'left' }) },
-      { x: dpTitle(card).map(function (t) { return par(run(t, 13.5, 1), { al: 'center' }); }).join('') },
-      { x: dpIdent(card).map(function (x) {
+      { x: dpTitle(card).map(function (t, i) { var p = par(run(t, 13.5, 1), { al: 'center' }); return i === 2 ? sdt('tahun', p) : p; }).join('') },
+      { x: dpIdent(card).map(function (x, i) {
         var z = fit(x[1], 10, 0, 100, 7);
-        return par(run(x[0], 10) + tabr + run(': ' + clip(x[1], z, 0, 100), z), { ind: 400, ltab: 2060, after: 40 });
+        return sdt('id.' + ['nama', 'nim', 'waktu'][i], par(run(x[0], 10) + tabr + run(': ' + clip(x[1], z, 0, 100), z), { ind: 400, ltab: 2060, after: 40 }));
       }).join('') }], 70);
     return head +
       par(run('KARTU KERJA', 11, 1), { al: 'center', before: 160 }) + par(run('PRAKTIKUM', 11, 1), { al: 'center', after: 140 }) +
       tableXml(dpMain(card)) +
-      par(dpFrameRuns(card.rangka).map(function (r) { return run(r.s, 11, 0, r.strike); }).join('') + tabr + run('Layout :', 11) + (card.layout ? layoutXml() : ''), { before: 200, after: 100, ltab: 8800, keep: 1 }) +
+      sdt('rangka', par(dpFrameRuns(card.rangka).map(function (r) { return run(r.s, 11, 0, r.strike); }).join('') + tabr + run('Layout :', 11) + (card.layout ? layoutXml() : ''), { before: 200, after: 100, ltab: 8800, keep: 1 })) +
       tableXml(dpFrameTable(card)) +
       par(run('Lensa :', 11), { before: card.layout ? 960 : 220, after: 100, keep: 1 }) +
       tableXml(dpLensTable(card)) +
       par('', { sz: 4 });
   }
-  function docx(card) { return docxBuild(body1(card) + body2(), 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : ''), null, null, sigFiles(['sfA', 'sfB'], 180, 48)); }
-  function dpDocx(card) { return docxBuild(dpBody(card) + dpBody2(card), 'Kartu Kerja Dispensing' + (card.nama ? ' - ' + card.nama : ''), card.layout ? dpPng(card.layout) : null, SECT_P2, sigFiles(['dpA', 'dpB'], 160, 60)); }
-  function docxBuild(bodyXml, title, png, sect, sigs) {
+  function docx(card) { return docxBuild(body1(card) + body2(), 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : ''), null, null, sigFiles(['sfA', 'sfB'], 180, 48), card.kkd); }
+  function dpDocx(card) { return docxBuild(dpBody(card) + dpBody2(card), 'Kartu Kerja Dispensing' + (card.nama ? ' - ' + card.nama : ''), card.layout ? dpPng(card.layout) : null, SECT_P2, sigFiles(['dpA', 'dpB'], 160, 60), card.kkd); }
+  function docxBuild(bodyXml, title, png, sect, sigs, kkd) {
     sigs = sigs || [];
     var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
     var doc = X + '<w:document ' + NS + '><w:body>' + bodyXml +
@@ -9920,14 +10005,19 @@ var PRX = (function () {
       '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
       '<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
     var ct = X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>' + (png || sigs.length ? '<Default Extension="png" ContentType="image/png"/>' : '') +
-      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' + (kkd ? '<Override PartName="/customXml/itemProps1.xml" ContentType="application/vnd.openxmlformats-officedocument.customXmlProperties+xml"/>' : '') + '</Types>';
     var rels = X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
-    var drels = X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.jpg"/>' + (png ? '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/layout.png"/>' : '') + sigs.map(function (g) { return '<Relationship Id="' + g.rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + g.name + '"/>'; }).join('') + '</Relationships>';
+    var drels = X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.jpg"/>' + (png ? '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/layout.png"/>' : '') + sigs.map(function (g) { return '<Relationship Id="' + g.rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + g.name + '"/>'; }).join('') + (kkd ? '<Relationship Id="rIdKK" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml" Target="../customXml/item1.xml"/>' : '') + '</Relationships>';
     var core = X + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xe(title) + '</dc:title><dc:creator>Kalkulator Optik</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + new Date().toISOString().replace(/\.\d+Z$/, 'Z') + '</dcterms:created></cp:coreProperties>';
+    var extra = kkd ? [
+      { name: 'customXml/item1.xml', data: utf8(X + '<kartuKerja xmlns="urn:kalkulatoroptik:kartu-kerja">' + kkd + ' ' + kkEnc('KKS1', kkSnap(doc)) + '</kartuKerja>') },
+      { name: 'customXml/itemProps1.xml', data: utf8(X + '<ds:datastoreItem ds:itemID="{6B1F3C2A-9D4E-4A57-8C31-2E7A5B90D114}" xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"><ds:schemaRefs/></ds:datastoreItem>') },
+      { name: 'customXml/_rels/item1.xml.rels', data: utf8(X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps" Target="itemProps1.xml"/></Relationships>') }
+    ] : [];
     return zip([
       { name: '[Content_Types].xml', data: utf8(ct) }, { name: '_rels/.rels', data: utf8(rels) }, { name: 'docProps/core.xml', data: utf8(core) },
       { name: 'word/document.xml', data: utf8(doc) }, { name: 'word/styles.xml', data: utf8(styles) }, { name: 'word/_rels/document.xml.rels', data: utf8(drels) },
-      { name: 'word/media/logo.jpg', data: b64bytes(LOGO.b64) }].concat(png ? [{ name: 'word/media/layout.png', data: png }] : [], sigs.map(function (g) { return { name: 'word/media/' + g.name, data: g.data }; })));
+      { name: 'word/media/logo.jpg', data: b64bytes(LOGO.b64) }].concat(png ? [{ name: 'word/media/layout.png', data: png }] : [], sigs.map(function (g) { return { name: 'word/media/' + g.name, data: g.data }; }), extra));
   }
 
   return { page1: page1, page2: page2, svg: svg, pdf: pdf, docx: docx, dpPage: dpPage, dpPdf: dpPdf, dpDocx: dpDocx, dpPage2: dpPage2 };
@@ -9942,7 +10032,7 @@ try {
   if (typeof _pj.lokasi === 'string') PRS.lokasi = _pj.lokasi.slice(0, 60);
 } catch (e) { /* penyimpanan tidak tersedia: pakai bawaan */ }
 function prStore() { try { localStorage.setItem(PR_KEY, JSON.stringify({ lokasi: PRS.lokasi })); } catch (e) { /* abaikan */ } }
-function prResetFields() { PRS.nama = ''; PRS.tglEdit = false; }
+function prResetFields() { PRS.file = ''; PRS.nama = ''; PRS.tglEdit = false; }
 function prEsc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function prP2(n) { return (n < 10 ? '0' : '') + n; }
 function prToday() { var d = new Date(); return d.getFullYear() + '-' + prP2(d.getMonth() + 1) + '-' + prP2(d.getDate()); }
@@ -10000,11 +10090,13 @@ function prCard() {
     ev: ev
   };
 }
-function prFileName(card, ext) {
+function prAuto(card) {
   var base = 'Kartu Kerja Surfacing' + (card.nama ? ' - ' + card.nama : '') + (card.tgl ? ' - ' + card.tgl : '');
   base = base.replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).trim();
-  return base + '.' + ext;
+  return base;
 }
+function prFileName(card, ext) { return kkName(PRS.file, prAuto(card)) + '.' + ext; }
+function dpAuto(card) { return kkName('', 'Kartu Kerja Dispensing' + (card.nama ? ' - ' + card.nama : '') + (card.nim ? ' - ' + card.nim : '')); }
 
 var prDlg = $('#pr-dlg');
 function prRender() {
@@ -10028,6 +10120,7 @@ function prRender() {
   });
   edNeed($('#pr-prev'), need);
   prIdShow('#pr-idv', [PRS.nama, PRS.lokasi, prTglText(PRS.tgl)]);
+  kkFileShow('#pr-file', PRS.file, prAuto(card));
 }
 function prIdShow(sel, v) { $(sel).textContent = v.map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(', ') || 'belum diisi'; }
 // Tanda "perlu diisi" di lembar pratinjau, pengganti teks peringatan
@@ -10070,6 +10163,7 @@ function prDownload(kind) {
   var card = prCard(), msg = $('#pr-msg');
   try {
     var pdf = kind === 'pdf', name = prFileName(card, pdf ? 'pdf' : 'docx');
+    card.kkd = kkPack('sf');
     prSaveFile(pdf ? PRX.pdf(card) : PRX.docx(card), name, pdf);
     msg.className = 'msg info'; msg.textContent = _T(pdf ? 'cetak.pdf_diunduh' : 'cetak.word_diunduh') + ' ' + name;
   } catch (e) {
@@ -10142,7 +10236,7 @@ function dpCard() {
   if (P.mono) { var a = num(P.PDod), b = num(P.PDos); pdb = dpPos(a) && dpPos(b) ? f(a + b) : ''; }
   return {
     nama: DPS.nama.trim(), nim: DPS.nim.trim(), waktu: DPS.waktu.trim(), tahun: DPS.tahun.trim(),
-    rows: rows, pdb: pdb, rangka: P.rangka, mono: !!P.mono,
+    rows: rows, pdb: pdb, pdn: P.mono ? (dpPos(num(P.PDnod)) && dpPos(num(P.PDnos)) ? f(num(P.PDnod) + num(P.PDnos)) : '') : pos(P.PDn), rangka: P.rangka, mono: !!P.mono,
     frame: { A: pos(P.A), DBL: pos(P.DBL), B: pos(P.B), GCD: dpPos(A) && dpPos(DBL) ? f(A + DBL) : '', ED: pre ? f(pre.ED) : '', MBS: pair(f(ev.od.mbs), f(ev.os.mbs)), DEC: pair(rows[0].dec, rows[1].dec) },
     layout: dpLayoutData(ev), pre: pre, ev: ev, p2: dp2Card()
   };
@@ -10170,6 +10264,7 @@ function dpPreview() {
   });
   edNeed($('#dp-prev'), need);
   prIdShow('#dp-idv', [DPS.nama, DPS.nim, DPS.waktu, DPS.tahun]);
+  kkFileShow('#dp-file', DPS.file, dpAuto(card));
 }
 $('#dp-open').addEventListener('click', function () {
   ['nama', 'nim', 'waktu', 'tahun'].forEach(function (f) { $('#dp-p' + f).value = DPS[f]; });
@@ -10187,7 +10282,8 @@ function dpDownload(kind) {
   var msg = $('#dp-pmsg');
   try {
     var card = dpCard(), pdf = kind === 'pdf';
-    var name = ('Kartu Kerja Dispensing' + (card.nama ? ' - ' + card.nama : '') + (card.nim ? ' - ' + card.nim : '')).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).trim() + (pdf ? '.pdf' : '.docx');
+    var name = kkName(DPS.file, dpAuto(card)) + (pdf ? '.pdf' : '.docx');
+    card.kkd = kkPack('dp');
     prSaveFile(pdf ? PRX.dpPdf(card) : PRX.dpDocx(card), name, pdf);
     msg.className = 'msg info'; msg.textContent = _T(pdf ? 'cetak.pdf_diunduh' : 'cetak.word_diunduh') + ' ' + name;
   } catch (e) {
@@ -10197,6 +10293,180 @@ function dpDownload(kind) {
 }
 $('#dp-pdf').addEventListener('click', function () { dpDownload('pdf'); });
 $('#dp-doc').addEventListener('click', function () { dpDownload('docx'); });
+
+/* ---------- Nama file, simpan data di dalam PDF/Word, dan impor ---------- */
+function kkName(custom, auto) {
+  var clean = function (v) { return String(v || '').replace(/\.(pdf|docx)\s*$/i, '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').replace(/^[. ]+/, '').slice(0, 90).trim(); };
+  return clean(custom) || clean(auto);
+}
+function kkFileShow(sel, custom, auto) { var el = $(sel); if (document.activeElement !== el) el.value = custom || kkName('', auto); }
+[['#pr-file', PRS, prRender], ['#dp-file', DPS, dpPreview]].forEach(function (x) {
+  $(x[0]).addEventListener('input', function () { x[1].file = this.value; });
+  $(x[0]).addEventListener('blur', function () { if (!this.value.trim()) x[1].file = ''; x[2](); });
+});
+function kkPack(kind) {
+  var sf = kind === 'sf', d = sf
+    ? { od: S.od, os: S.os, pre: S.pre, same: S.osSame, id: { nama: PRS.nama, tgl: PRS.tgl, lokasi: PRS.lokasi, file: PRS.file || '' }, sign: { sfA: SIGN.sfA || '', sfB: SIGN.sfB || '' } }
+    : { dpod: S.dpod, dpos: S.dpos, dp: S.dp, same: S.dpSame, p2: DP2, id: { nama: DPS.nama, nim: DPS.nim, waktu: DPS.waktu, tahun: DPS.tahun, file: DPS.file || '' }, sign: { dpA: SIGN.dpA || '', dpB: SIGN.dpB || '' } };
+  d.sig = {};
+  (sf ? ['sfA', 'sfB'] : ['dpA', 'dpB']).forEach(function (k) {
+    if (SIG[k]) d.sig[k] = SIG[k].map(function (a) { return a.map(function (q) { return [+q[0].toFixed(4), +q[1].toFixed(4)]; }); });
+  });
+  return kkEnc('KKD1', { kind: kind, d: d });
+}
+function kkEnc(mark, o) { return mark + '.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))) + '.END'; }
+function kkDec(b64) { return JSON.parse(decodeURIComponent(escape(atob(b64)))); }
+// hanya kunci yang dikenal dengan jenis nilai yang sama yang diambil
+function kkMerge(base, src) {
+  Object.keys(base).forEach(function (k) {
+    if (src && typeof src[k] === typeof base[k] && typeof base[k] !== 'object') base[k] = typeof src[k] === 'string' ? src[k].slice(0, 160) : src[k];
+  });
+  return base;
+}
+function kkApply(kind, d, now, old) {
+  var b = blank(), id = d.id || {}, str = function (v) { return typeof v === 'string' ? v.slice(0, 90) : ''; };
+  var ids = kind === 'sf' ? ['sfA', 'sfB'] : ['dpA', 'dpB'];
+  ids.forEach(function (k) {
+    var st = (d.sig || {})[k];
+    delete SIG[k];
+    if (Array.isArray(st) && st.length && st.every(function (a) { return Array.isArray(a) && a.length && a.every(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }); })) SIG[k] = st;
+    var n = str((d.sign || {})[k]); if (n) SIGN[k] = n; else delete SIGN[k]; });
+  if (kind === 'sf') {
+    S.od = kkMerge(b.od, d.od); S.os = kkMerge(b.os, d.os); S.pre = kkMerge(b.pre, d.pre); S.osSame = d.same !== false;
+    PRS.nama = str(id.nama); PRS.lokasi = str(id.lokasi); PRS.file = str(id.file);
+    PRS.tgl = /^\d{4}-\d{2}-\d{2}$/.test(id.tgl) ? id.tgl : ''; PRS.tglEdit = !!PRS.tgl; prStore();
+  } else {
+    S.dpod = kkMerge(b.dpod, d.dpod); S.dpos = kkMerge(b.dpos, d.dpos); S.dp = kkMerge(b.dp, d.dp); S.dpSame = !!d.same;
+    ['nama', 'nim', 'waktu', 'tahun', 'file'].forEach(function (f) { DPS[f] = str(id[f]); }); dpStore();
+    var p = d.p2 || {};
+    DP2 = dp2Blank();
+    if (DP2_KONS.hasOwnProperty(p.kons)) DP2.kons = p.kons;
+    dp2Each(function (it, sd, k) { var v = (p.v || {})[k]; if ((it[3] ? /^[st]$/ : /^[0+-]$/).test(v)) DP2.v[k] = v; });
+    if (Array.isArray(p.py)) DP2.py = DP2.py.map(function (x, i) { return typeof p.py[i] === 'string' ? p.py[i].slice(0, 160) : ''; });
+    dp2Save(); dp2Fill();
+  }
+  var edited = now && old ? kkEdits(now, old) : 0;
+  if (edited) { if (kind === 'sf') prStore(); else { dpStore(); dp2Save(); dp2Fill(); } }
+  S.sample = false; sigButtons(); hydrate(); save(); update();
+  return edited;
+}
+function kkFind(bytes, mark) { var m = new RegExp(mark + '\\.([A-Za-z0-9+\\/=]+)\\.END').exec(new TextDecoder('latin1').decode(bytes)); return m ? m[1] : null; }
+// teks tiap kontrol konten di document.xml; bagian yang dicoret diapit ~
+function kkSnap(xml) {
+  var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', out = {};
+  var all = function (el, n) { return Array.prototype.slice.call(el.getElementsByTagNameNS(W, n)); };
+  all(new DOMParser().parseFromString(xml, 'application/xml'), 'sdt').forEach(function (c) {
+    var tag = all(c, 'tag')[0], key = tag && tag.getAttributeNS(W, 'val');
+    if (!key || key.indexOf('kk:') !== 0) return;
+    out[key.slice(3)] = all(c, 'p').map(function (p) {
+      return all(p, 'r').map(function (r) {
+        var t = Array.prototype.map.call(r.childNodes, function (n) { return n.localName === 't' ? n.textContent : n.localName === 'tab' ? ' ' : ''; }).join('');
+        var st = all(r, 'strike')[0];
+        return t && st && !/^(0|false|off)$/.test(st.getAttributeNS(W, 'val') || '') ? '~' + t + '~' : t;
+      }).join('').replace(/~~/g, '');
+    }).join(' ').replace(/\s+/g, ' ').trim();
+    if (key !== 'kk:dp.PD') return;
+    var M = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+    var bagian = function (n) { var el = c.getElementsByTagNameNS(M, n)[0]; return el ? Array.prototype.map.call(el.getElementsByTagNameNS(M, 't'), function (t) { return t.textContent; }).join('').trim() : null; };
+    var q = bagian('num') !== null ? [bagian('num'), bagian('den') || ''] : out['dp.PD'].split('/');
+    if (q.length === 2) { out['dp.PD'] = q[0].trim(); out['dp.PDn'] = q[1].trim(); }
+  });
+  return out;
+}
+// Word yang disimpan ulang memampatkan isinya, jadi tiap bagian dibuka dulu
+async function kkExtract(u) {
+  if (u[0] !== 0x50 || u[1] !== 0x4B) return { data: kkFind(u, 'KKD1') };
+  var res = {}, v = new DataView(u.buffer), e = u.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) return res;
+  var p = v.getUint32(e + 16, true), n = v.getUint16(e + 10, true);
+  for (var i = 0; i < n; i++) {
+    var size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), off = v.getUint32(p + 42, true);
+    var name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    if (name.indexOf('customXml/') === 0 || name === 'word/document.xml') {
+      var at = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), b = u.subarray(at, at + size);
+      if (v.getUint16(p + 10, true) === 8) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      if (name === 'word/document.xml') res.doc = new TextDecoder().decode(b);
+      else { res.data = res.data || kkFind(b, 'KKD1'); res.snap = res.snap || kkFind(b, 'KKS1'); }
+    }
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return res;
+}
+// Hanya isian yang teksnya berubah di Word yang dipakai. Hasil hitungan selalu dihitung ulang aplikasi
+function kkEdits(now, old) {
+  var ch = Object.keys(now).filter(function (k) { return k in old && now[k] !== old[k]; }), count = 0;
+  var has = function (k) { return ch.indexOf(k) >= 0; };
+  var nm = function (v) { return v.replace(/[\u2012-\u2015\u2212]/g, '-').replace(/[\u00B0\u0394\s]/g, '').replace(',', '.').replace(/^[RL](?=\d)/, ''); };
+  var after = function (v) { return v.replace(/^[^:]*:\s*/, '').slice(0, 60); };
+  var pick = function (v, opts) { var rest = v.replace(/~[^~]*~/g, '').toLowerCase(), l = opts.filter(function (o) { return rest.indexOf(o) >= 0; }); return l.length === 1 ? l[0] : ''; };
+  var keyOf = function (map, v) { return Object.keys(map).filter(function (k) { return map[k].toLowerCase() === v.toLowerCase(); })[0] || ''; };
+  ['od', 'os', 'dpod', 'dpos'].forEach(function (q) {
+    var rx = ['sph', 'cyl', 'axis'];
+    if (!rx.some(function (f) { return has(q + '.' + f); })) return;
+    // yang tercetak adalah resep sesudah transposisi, jadi diambil satu set dan transposisi dimatikan
+    rx.forEach(function (f) { var k = q + '.' + f; if (now[k] || has(k)) S[q][f] = nm(now[k] || ''); });
+    S[q].tr = false;
+  });
+  ch.forEach(function (k) {
+    var v = now[k], m = /^(od|os|dpod|dpos)\.(\w+)$/.exec(k), g = /^(pre|dp)\.(A|B|DBL|PD|PDod|PDos)$/.exec(k);
+    if (m) {
+      var e = S[m[1]], f = m[2];
+      if (f === 'thick') return;
+      if (/^(prisma|add|hseg)$/.test(f)) e[f] = nm(v);
+      else if (f === 'base') e.base = PRISM_BASE.hasOwnProperty(v.toLowerCase()) ? v.toLowerCase() : '';
+      else if (f === 'mat') { var x = nm(v), mt = SURF_MATERIALS.filter(function (z) { return z.id !== 'custom' && Math.abs(z.n - x) < 1e-6; })[0]; e.mat = mt ? mt.id : 'custom'; e.n = mt ? '' : x; }
+      else if (f === 'bahan') e.pitch = /timah/i.test(v) ? 'timah' : /siongka/i.test(v) ? 'siongka' : '';
+      else if (f === 'scr') e.scr = /ya/i.test(v) ? 'ya' : 'tidak';
+      else if (f === 'warna') e.warna = v.slice(0, 24);
+      else if (f === 'stype') e.stype = keyOf(DP_SEG, v);
+      if ((m[1] === 'od' || m[1] === 'os') && OS_SAMA.indexOf(f) >= 0) S.osSame = false;
+      if (m[1].indexOf('dp') === 0 && DP_SAMA.indexOf(f === 'bahan' ? 'pitch' : f) >= 0) S.dpSame = false;
+      return;
+    } else if (g) S[g[1]][g[2]] = nm(v);
+    else if (k === 'frame') { if (/bulat|kotak/i.test(v)) S.pre.shape = /bulat/i.test(v) ? 'bulat' : 'kotak'; S.pre.frame = pick(v, ['full', 'nylon', 'rimless']) || S.pre.frame; }
+    else if (k === 'rangka') S.dp.rangka = pick(v, ['metal', 'plastik']);
+    else if (k === 'lokasi') PRS.lokasi = after(v);
+    else if (k === 'sfid') {
+      var id = /Nama Cust\s*:\s*(.*?)\s*Tanggal\s*:\s*(.*)/i.exec(v);
+      if (!id) return;
+      var t = /^(\d{1,2})\D(\d{1,2})\D(\d{4})$/.exec(id[2].trim());
+      PRS.nama = id[1].slice(0, 60); PRS.tgl = t ? t[3] + '-' + prP2(+t[2]) + '-' + prP2(+t[1]) : ''; PRS.tglEdit = !!t;
+    } else if (/^id\./.test(k)) DPS[k.slice(3)] = after(v);
+    else if (k === 'tahun') DPS.tahun = v.replace(/^.*AJARAN\s*/i, '').slice(0, 11);
+    else if (/^sign\./.test(k)) { var s = v.replace(/^\(|\)$/g, '').trim(); if (/^[.\u2026\s]*$/.test(s)) delete SIGN[k.slice(5)]; else SIGN[k.slice(5)] = s.slice(0, 40); }
+    else if (k === 'p2.kons') DP2.kons = keyOf(DP2_KONS, after(v));
+    else if (/^p2\.py\./.test(k)) DP2.py[+k.slice(6)] = v.slice(0, 160);
+    else if (/^p2\.v\./.test(k)) {
+      var item = k.slice(5), mark = item === 'lip' ? (/tidak/i.test(v) ? 't' : /simetris/i.test(v) ? 's' : '') : nm(v);
+      if (/^[0+st-]$/.test(mark)) DP2.v[item] = mark; else delete DP2.v[item];
+    } else return;
+    count++;
+  });
+  if (has('dp.PDod') || has('dp.PDos')) S.dp.mono = true; else if (has('dp.PD')) S.dp.mono = false;
+  if (has('pre.PD')) S.pre.mono = false;
+  count += ch.filter(function (k) { return /^(od|os|dpod|dpos)\.(?!thick)/.test(k); }).length;
+  return count;
+}
+var kkWant = 'sf', kkTimer = 0;
+function kkToast(text, bad) {
+  var t = $('#kk-toast'); t.textContent = text; t.classList.toggle('bad', !!bad); t.hidden = false;
+  clearTimeout(kkTimer); kkTimer = setTimeout(function () { t.hidden = true; }, 5000);
+}
+$$('[data-kk-imp]').forEach(function (btn) {
+  btn.addEventListener('click', function () { kkWant = btn.getAttribute('data-kk-imp'); $('#kk-file').value = ''; $('#kk-file').click(); });
+});
+$('#kk-file').addEventListener('change', async function () {
+  var file = this.files[0];
+  if (!file) return;
+  try {
+    var got = await kkExtract(new Uint8Array(await file.arrayBuffer())), o = kkDec(got.data);
+    if (!o || !o.d || (o.kind !== 'sf' && o.kind !== 'dp')) throw new Error('data');
+    if (o.kind !== kkWant) { kkToast(_T('file.itu_' + o.kind), true); return; }
+    var n = kkApply(o.kind, o.d, got.doc && got.snap ? kkSnap(got.doc) : null, got.snap ? kkDec(got.snap) : null);
+    kkToast(_T('file.dimuat') + ' ' + file.name + (n ? ' (' + n + ' ' + _T('file.editan') + ')' : ''));
+  } catch (e) { kkToast(_T('file.tanpa_data'), true); }
+});
 
 /* ---------- Kartu Kerja Dispensing lembar 2: penilaian setelan frame ---------- */
 // Kelompok: [judul, butir]. Butir: [kunci, label, ada R/L]. Nilai: '0' tidak ada kesalahan, '-' kesalahan sedikit, '+' kesalahan banyak
@@ -10674,6 +10944,7 @@ var EDX = (function () {
   function srcEl(key) {   // kontrol asli di tab Input untuk kolom ini
     var p = key.split('.'), el;
     if (p[1] === 'pdm') { var pb = $('#' + p[0] + '-pdm'); return pb && pb.parentNode; }
+    if (p[0] === 'id') { var ie = $('#' + p[1]); return ie && ie.closest('.f'); }   // identitas: isian di bagian Identitas kartu cetak (tanggal: tiga kolomnya sekaligus)
     if (p[0] === 'p2') el = p[1] === 'py' ? $('#dp2-py' + p[2]) : document.querySelector('input[name="dpf-kons"]');
     else el = document.querySelector('[data-k="' + key + '"]');
     return el && el.closest('.f');
@@ -10737,11 +11008,20 @@ var EDX = (function () {
       var sh = srcEl('dp.shape');
       if (sh) { var ph2 = document.createComment('ed'); sh.parentNode.insertBefore(ph2, sh); pop.appendChild(sh); cur.more.push({ el: sh, ph: ph2 }); }
     }
-    (ED_MORE[key] || []).forEach(function (mk) {
+    var PDK = ['dp.PDod', 'dp.PDos', 'dp.PDnod', 'dp.PDnos', 'dp.PD', 'dp.PDn'], isPd = PDK.indexOf(key) >= 0;
+    (isPd ? PDK.filter(function (k) { return k !== key; }) : ED_MORE[key] || []).forEach(function (mk) {
       var m = srcEl(mk);
-      if (!m || (/^dp\.PDn/.test(mk) ? !DP_HASADD : m.hidden)) return;   // PD dekat hanya jika ada lensa dengan ADD (mode PD tidak menentukan)
+      if (!m || (!isPd && m.hidden)) return;
       var ph3 = document.createComment('ed'), hid3 = m.hidden; m.hidden = false; m.parentNode.insertBefore(ph3, m); pop.appendChild(m); cur.more.push({ el: m, ph: ph3, hid: hid3 });
     });
+    pop.classList.toggle('pdp', isPd);
+    if (isPd) {
+      // pop bisa belum terpasang di halaman, jadi diurutkan dari elemen yang sudah dipegang, bukan dicari lagi
+      var urut = function (el) { return PDK.indexOf(el.querySelector('[data-k]').getAttribute('data-k')); };
+      [f].concat(cur.more.map(function (q) { return q.el; })).sort(function (x, y) { return urut(x) - urut(y); }).forEach(function (el) { pop.appendChild(el); });
+      // saat panel ditutup, tampil atau tidaknya isian ikut mode PD yang terbaru
+      [cur].concat(cur.more).forEach(function (q) { var el = q === cur ? f : q.el; Object.defineProperty(q, 'hid', { get: function () { return el.dataset.pdf !== (S.dp.mono ? 'mono' : 'bin'); } }); });
+    }
     if (sw) { var ph4 = document.createComment('ed'); sw.parentNode.insertBefore(ph4, sw); pop.firstChild.appendChild(sw); cur.more.push({ el: sw, ph: ph4 }); }   // dipindah paling akhir, dikembalikan lagi saat panel ditutup
     var fx = h.getAttribute('data-fx'); fx = fx && lgBuild(fx) ? fx : '';   // kolom isian yang juga hasil rumus: tombol Lihat rumus
     if (fx) pop.insertAdjacentHTML('beforeend', '<button type="button" class="ghost ed-fx" data-lng="' + fx + '">Lihat rumus</button>');
@@ -10761,6 +11041,7 @@ var EDX = (function () {
   }
   function p2sync(e) {   // lembar 2 tidak lewat update(): simpan dan gambar ulang di sini
     var t = e.target;
+    if (cur && cur.key.indexOf('id.') === 0) { re(); return; }   // identitas: lembar sudah digambar ulang oleh isiannya sendiri, garis kolom aktif dipasang lagi
     if (!cur || cur.key.indexOf('p2.') !== 0) return;
     if (t.name && t.name.indexOf('edp-') === 0) { DP2.v[t.name.slice(4)] = t.value; dp2Save(); dp2Fill(); }
     cur.rr(); re();
@@ -10855,7 +11136,20 @@ function prRect(el) {
   b.innerHTML = svgAttr + ' class="fs-in"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>' + svgAttr + ' class="fs-out"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
   rb.innerHTML = svgAttr + '><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/><rect x="9.5" y="8.5" width="5" height="7" rx="1"/></svg>';
   rb.title = _T('cetak.putar_layar'); rb.setAttribute('aria-label', rb.title); rb.setAttribute('aria-pressed', 'false');
-  box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); wrap.appendChild(rb); wrap.appendChild(b);   // tombol di luar kotak pratinjau: tidak ikut tergulir dan ketukannya tidak memperbesar lembar
+  var zb = document.createElement('button'); zb.type = 'button'; zb.className = 'pr-x pr-rs'; zb.id = dlg.id + '-rs';
+  box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); wrap.appendChild(zb); wrap.appendChild(rb); wrap.appendChild(b);
+  var rsOff = bindReset('#' + zb.id, function () {   // kosongkan isian kartu kerja ini, kartu cetak tetap terbuka
+    EDX.hide(); pin = null;
+    if (sel === '#pr-dlg') {
+      sfReset(true); PRS.tgl = prToday();
+      $('#pr-nama').value = PRS.nama; prTglSet(PRS.tgl); $('#pr-lok').value = PRS.lokasi; $('#pr-msg').hidden = true; prRender();
+    } else {
+      dpReset(true);
+      ['nama', 'nim', 'waktu', 'tahun'].forEach(function (f) { $('#dp-p' + f).value = DPS[f]; }); $('#dp-pmsg').hidden = true; dpPreview();
+    }
+    fitView(); box.scrollLeft = 0; box.scrollTop = 0; EDX.sync();
+  }, { k: { nama: 'cetak.kosongkan_isian', siap: 'cetak.ketuk_lagi_untuk_mengosongkan', tip: 'cetak.ketuk_lagi_mengosongkan' } });
+  dlg.addEventListener('close', rsOff);   // tombol di luar kotak pratinjau: tidak ikut tergulir dan ketukannya tidak memperbesar lembar
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
   function label(on) { var t = _T(on ? 'cetak.keluar_layar_penuh' : 'cetak.layar_penuh'); b.title = t; b.setAttribute('aria-label', t); }
 
@@ -10883,7 +11177,7 @@ function prRect(el) {
   function justLeft() { return Date.now() - leftAt < 500; }
   function set(on) {
     if (dlg.classList.contains('full') === on) return;
-    if (!on) { turnOff(); leftAt = Date.now(); }
+    if (!on) { turnOff(); rsOff(); leftAt = Date.now(); }
     dlg.classList.toggle('full', on); label(on); fitView();
     if (on) { try { history.pushState({ kks: 'prfs' }, '', location.href); pushed = true; } catch (err) {} }   // satu entri riwayat: "kembali" menutup layar penuh, bukan pindah halaman
     else if (pushed) { pushed = false; try { history.back(); } catch (err) {} }
