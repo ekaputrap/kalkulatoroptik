@@ -169,6 +169,7 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .top-acts { display: flex; align-items: center; gap: 8px; flex: none; }
 .pr-btn { display: inline-flex; align-items: center; gap: 6px; }
 .pr-btn svg { width: 17px; height: 17px; flex: none; }
+.top-acts > .pr-btn { max-width: none; white-space: nowrap; }
 /* pintasan ke lembar yang bisa diisi langsung: membuka pratinjau cetak yang sama dengan tombol Cetak */
 .lbr-cta { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; cursor: pointer; }
 .lbr-cta > svg { flex: none; width: 20px; height: 20px; color: var(--accent); }
@@ -306,6 +307,64 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .sg-tools { display: flex; gap: 8px; justify-content: flex-end; }
 .pr-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pr-act .alt { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); }
+/* Simpan & buka: satu kolom, tanpa kotak berlapis. Simpan di atas; di bawahnya daftar dengan dua aksi kecil (cari, buka dari file) */
+.sv-dlg { box-sizing: border-box; width: min(28rem, calc(100vw - 24px)); height: min(28rem, calc(100vh - 24px)); height: min(28rem, calc(100dvh - 24px)); }   /* ukuran tetap: isi dialog berubah, kartunya tidak */
+.sv-dlg .pr-b { box-sizing: border-box; height: 100%; padding: 20px; gap: 16px; grid-template-rows: auto auto minmax(0, 1fr); }
+.sv-dlg.drag { outline: 2px dashed var(--accent); outline-offset: -8px; }   /* file sedang diseret ke dialog */
+.sv-dlg .pr-hd h2 { font-size: 1.2rem; }
+.sv-dlg .pr-x { margin: -6px -8px -6px 0; border-color: transparent; background: transparent; color: var(--ink-2); }
+.sv-ttl { display: grid; gap: 2px; min-width: 0; }
+.sv-ttl small { color: var(--ink-2); font-size: .82rem; }
+.sv-top { display: grid; gap: 4px; }
+.sv-save { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.sv-save input[type="text"] { border-color: transparent; background: var(--surface-2); }
+.sv-save input[type="text"]:focus { border-color: var(--accent); }
+.sv-save .primary { width: auto; height: auto; padding: 0 22px; touch-action: manipulation; }
+.sv-line { min-height: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.sv-st { margin: 0; font-size: .85rem; line-height: 1.4; color: var(--ink-2); }
+.sv-st.warn { color: var(--warn); }
+.sv-st.ok { color: var(--pos); }
+.sv-st.bad { flex: 1 0 100%; padding: 8px 10px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); }
+.sv-link { flex: none; padding: 3px 0; border: 0; background: none; color: var(--accent); font-size: .85rem; font-weight: 600; text-underline-offset: 3px; touch-action: manipulation; }
+.sv-link:hover { text-decoration: underline; }
+.sv-sec { display: grid; grid-template-rows: 40px minmax(0, 1fr); gap: 6px; min-height: 0; }
+.sv-bar { display: flex; align-items: center; min-width: 0; }
+.sv-bar-in { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.sv-h { margin: 0; font-size: .9rem; font-weight: 650; }
+.sv-acts { display: flex; align-items: center; gap: 2px; margin-right: -8px; }
+.sv-ib, .sv-tb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: .85rem; font-weight: 600; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sv-ib { width: 40px; color: var(--ink-2); }
+.sv-tb { padding: 0 10px; color: var(--accent); white-space: nowrap; }
+.sv-ib:disabled { opacity: .35; }
+.sv-ib:not(:disabled):active, .sv-tb:active { background: var(--accent-soft); }
+.sv-ib svg, .sv-tb svg { width: 18px; height: 18px; flex: none; }
+.sv-tb.armed { color: var(--bad); background: var(--bad-soft); }
+.sv-bar .srch { flex: 1; margin: 0; }
+.sv-bar .srch input { height: 40px; border-radius: 12px; border-color: transparent; background: var(--surface-2); }
+.sv-bar .srch input:focus { border-color: var(--accent); }
+.sv-list { list-style: none; margin: 0 -8px; padding: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.sv-it { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px; padding: 8px 6px 8px 10px; border-radius: 12px; }
+.sv-it.on { background: var(--accent-soft); }
+.sv-tx { display: grid; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* ketuk nama: lihat lembarnya */
+.sv-n { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-tx small { color: var(--ink-2); font-size: .78rem; }
+.sv-cur { margin-left: 8px; color: var(--accent); font-weight: 650; }
+.sv-it .ghost { height: 36px; max-width: none; white-space: nowrap; padding: 0 12px; border-color: transparent; background: transparent; touch-action: manipulation; }
+.sv-it .ghost[data-a="open"] { color: var(--accent); }
+.sv-it .ghost[data-a="del"]:not(.armed) { width: 36px; padding: 0; display: inline-grid; place-items: center; color: var(--ink-2); }
+.sv-it .ghost svg { width: 18px; height: 18px; }
+.sv-it .ghost.armed { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+/* Pratinjau lembar data tersimpan: hanya baca. Tinggi kotak lembar mengikuti ukuran lembarnya (aturan .pr-prev bawaan), jadi tanpa ruang kosong */
+.sv-pv { box-sizing: border-box; width: min(34rem, calc(100vw - 24px)); }
+.sv-pv .pr-b { box-sizing: border-box; padding: 20px; gap: 14px; }
+.sv-pv .pr-x { margin: -6px -8px -6px 0; border-color: transparent; background: transparent; color: var(--ink-2); }
+.sv-pv .pr-hd h2 { font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* tombol layar penuh dan putar di atas lembar: gaya .sv-pv .pr-x (tombol Tutup transparan, margin negatif) tidak boleh ikut mengenainya. Tampilannya disamakan dengan kartu cetak */
+.sv-pv .pr-pw > .pr-x { margin: 0; }
+.sv-pv:not(.full) .pr-pw > .pr-fs { border-color: #c3cad0; background: rgba(255,255,255,.88); color: #2b343b; }
+.sv-pv .primary { height: 46px; }
+.sv-pv .primary.armed { background: var(--bad); color: var(--on-bad, #fff); }
+.sv-empty { padding: 24px 12px; text-align: center; color: var(--ink-2); font-size: .9rem; }
 @media (max-width: 420px) { .pr-act { grid-template-columns: 1fr; } }
 .inst-dlg h2 { font-size: 1.1rem; }
 .inst-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: ist; }
@@ -840,6 +899,52 @@ html.bgpan, html.bgpan * { cursor: grabbing !important; }
 /* Snellen Chart */
 .sn { display: grid; gap: 14px; align-content: start; }
 .sn > * { min-width: 0; }
+/* lipatan datar: kalibrasi jadi satu baris status, terbuka = panel kartu */
+.sn-fold > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 10px; cursor: pointer; color: var(--ink-2); font-size: .85rem; font-weight: 600; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sn-fold > summary::-webkit-details-marker { display: none; }
+.sn-fold > summary:focus-visible { outline-offset: -2px; }
+.sn-fs { flex: 1 1 auto; min-width: 0; }
+.sn-fv { flex: none; font: 700 .8rem var(--f-num); color: var(--ink); }
+.sn-fa { flex: none; color: var(--accent); font-weight: 700; }
+.sn-fc { flex: none; width: 16px; height: 16px; transition: transform .15s; }
+.sn-fold[open] > summary .sn-fc { transform: rotate(180deg); }
+.sn-fold.warn > summary { background: var(--warn-soft); color: var(--warn); }
+.sn-fold.warn > summary .sn-fa { color: var(--warn); }
+.sn-fold[open] { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.sn-fold[open] > summary { border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
+.sn-fb { padding: 6px 16px 16px; }
+/* pengaturan datar: jenis optotipe, jarak uji, dan satu tombol Panduan */
+.sn-set { display: grid; gap: 8px; min-width: 0; }
+.sn-set .seg span { padding: 10px 6px; }
+.sn-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sn-srow { display: flex; gap: 8px; min-width: 0; }
+.sn-dist { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 4px 0 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.sn-dist:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.sn-dist label { flex: none; font-size: .78rem; font-weight: 650; color: var(--ink-2); }
+.sn-dist select { flex: 1 1 auto; height: 44px; padding: 0 4px; border: 0; background: transparent; border-radius: 8px; outline: none; }
+.sn-gb { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-2); touch-action: manipulation; }
+.sn-gb svg { width: 20px; height: 20px; }
+.sn-gb[aria-expanded="true"] { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.sn-guide { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.sn-guide .how { margin-top: 10px; }
+.sn-gh { display: block; margin-top: 14px; font-size: .9rem; }
+.sn-guide ol { margin: 8px 0 0; padding-left: 1.2rem; display: grid; gap: 4px; color: var(--ink-2); font-size: .85rem; }
+/* kartu hasil: kotak Visus, konversi sebaris, tabel OD | OS */
+.sn-cap { display: block; margin-top: 2px; font: 500 .75rem var(--f-num); opacity: .85; }
+.sn-conv { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sn-conv .tile { padding: 8px 6px 8px 8px; }
+.sn-conv .tile small, .sn-conv .tile.lng small { padding-right: 0; font-size: .6rem; letter-spacing: .02em; }
+.sn-conv .tile b { font-size: 1rem; }
+.sn-conv .tile .fx { top: 5px; right: 4px; transform: scale(.8); transform-origin: top right; }
+@media (max-width: 374px) { .sn-conv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sn-tw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, max-content) minmax(5rem, max-content); }
+.sn-tw > * { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.sn-tw > .eh { text-align: right; padding: 0 0 8px; }
+.sn-tw > .eh.cur { box-shadow: inset 0 -2px 0 var(--accent); }
+.sn-tw > .l { padding-right: 8px; }
+.sn-tw > .v { text-align: right; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.sn-tw .v small { display: block; margin-top: 2px; color: var(--ink-2); font: 500 .72rem var(--f-ui); }
+.sn-ed { margin-top: 14px; }
 @media (min-width: 900px) and (min-aspect-ratio: 63/50) {
   .sn { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); grid-template-rows: repeat(3, auto) 1fr; grid-template-areas: "cal chart" "ctl chart" "res chart" ". chart"; gap: 14px 20px; align-items: start; }
   #sn-ctl { grid-area: ctl; }
@@ -2009,7 +2114,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
     </div>
     <div class="top-acts">
-      <button type="button" class="ghost pr-btn" data-kk-imp="sf" data-t-aria-label="file.impor_aria" data-t-title="file.impor_aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="file.impor"></span></button>
+      <button type="button" class="ghost pr-btn" data-kk-sv="sf" data-t-aria-label="simpan.aria" data-t-title="simpan.aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span data-t="simpan.simpan_impor"></span></button>
       <button type="button" class="ghost pr-btn" id="pr-open" data-t-aria-label="cetak.cetak_kartu_kerja" data-t-title="cetak.cetak_kartu_kerja">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
         <span data-t="cetak.cetak"></span>
@@ -2095,7 +2200,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
       </div>
     </div>
     <div class="top-acts">
-      <button type="button" class="ghost pr-btn" data-kk-imp="dp" data-t-aria-label="file.impor_aria" data-t-title="file.impor_aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="file.impor"></span></button>
+      <button type="button" class="ghost pr-btn" data-kk-sv="dp" data-t-aria-label="simpan.aria" data-t-title="simpan.aria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span data-t="simpan.simpan_impor"></span></button>
       <button type="button" class="ghost pr-btn" id="dp-open" data-t-aria-label="cetak.cetak_kartu_kerja" data-t-title="cetak.cetak_kartu_kerja">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
         <span data-t="cetak.cetak"></span>
@@ -2280,6 +2385,63 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         <button type="button" class="primary" id="dp-pdf" data-t="cetak.unduh_pdf"></button>
         <button type="button" class="primary alt" id="dp-doc" data-t="cetak.unduh_word"></button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="pr-dlg sv-dlg" id="sv-dlg" aria-labelledby="sv-t sv-sub">
+    <div class="pr-b">
+      <div class="pr-hd">
+        <div class="sv-ttl"><h2 id="sv-t" data-t="simpan.judul"></h2><small id="sv-sub"></small></div>
+        <button type="button" class="pr-x" id="sv-close" data-t-aria-label="cetak.tutup" data-t-title="cetak.tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sv-top">
+        <div class="sv-save">
+          <input type="text" id="sv-nama" maxlength="90" autocomplete="off" enterkeyhint="done" data-t-placeholder="simpan.nama" data-t-aria-label="simpan.nama">
+          <button type="button" class="primary" id="sv-ok"></button>
+        </div>
+        <div class="sv-line" id="sv-line">
+          <p class="sv-st" id="sv-st" role="status"></p>
+          <button type="button" class="sv-link" id="sv-new" data-t="simpan.sebagai_baru" hidden></button>
+        </div>
+      </div>
+      <section class="sv-sec" id="sv-sec">
+        <div class="sv-bar">
+          <div class="sv-bar-in" id="sv-bar-n">
+            <h3 class="sv-h" id="sv-lh"></h3>
+            <div class="sv-acts">
+              <button type="button" class="sv-ib" id="sv-qo" data-t-aria-label="simpan.cari" data-t-title="simpan.cari"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/></svg></button>
+              <button type="button" class="sv-tb" id="sv-imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span id="sv-imp-t"></span></button>
+            </div>
+          </div>
+          <div class="srch" id="sv-bar-s" role="search" hidden>
+            <svg class="srch-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/></svg>
+            <input type="search" id="sv-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-t-placeholder="simpan.cari" data-t-aria-label="simpan.cari">
+            <button type="button" class="srch-x" id="sv-qx" data-t-aria-label="home.hapus_pencarian" data-t-title="home.hapus_pencarian">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+            </button>
+          </div>
+        </div>
+        <ul class="sv-list" id="sv-list"></ul>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="pr-dlg sv-pv" id="sv-pv" aria-labelledby="sv-pv-t">
+    <div class="pr-b">
+      <div class="pr-hd">
+        <div class="sv-ttl"><h2 id="sv-pv-t"></h2><small id="sv-pv-sub"></small></div>
+        <button type="button" class="pr-x" id="sv-pv-x" data-t-aria-label="cetak.tutup" data-t-title="cetak.tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="seg" role="radiogroup" data-t-aria-label="cetak.pratinjau">
+        <label><input type="radio" name="svpg" id="sv-pg1" value="1" checked><span data-t="cetak.halaman_1"></span></label>
+        <label><input type="radio" name="svpg" id="sv-pg2" value="2"><span data-t="cetak.halaman_2"></span></label>
+      </div>
+      <div class="pr-prev nosg" id="sv-pv-prev" role="group" tabindex="0" data-t-aria-label="cetak.pratinjau"></div>
+      <button type="button" class="primary" id="sv-pv-open"></button>
     </div>
   </dialog>
 
@@ -2696,8 +2858,14 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
     </header>
 
     <main class="sn">
-      <section class="card" id="sn-cal">
-        <div class="eye-h"><h2 data-t="snellen.kalibrasi_ukuran_layar"></h2><span class="pill" id="sn-calpill"></span></div>
+      <details class="sn-fold" id="sn-cal">
+        <summary>
+          <span class="sn-fs" id="sn-calpill"></span>
+          <span class="sn-fv" id="sn-calv"></span>
+          <span class="sn-fa" id="sn-calact"></span>
+          <svg class="sn-fc" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+        </summary>
+        <div class="sn-fb">
         <p class="hint" data-t="snellen.agar_huruf_berukuran_sebenarnya"></p>
         <div class="sn-cw"><div class="sn-cbar" id="sn-cbar" data-t="snellen.kartu_54_mm"></div><div class="sn-clab" id="sn-clab" data-t="snellen.kartu_54_mm" hidden></div></div>
         <div class="f" style="margin-top:14px">
@@ -2709,20 +2877,19 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
           </div>
         </div>
         <button type="button" class="primary" data-sn="calok" style="margin-top:14px" data-t="snellen.kalibrasi_sudah_sesuai"></button>
-      </section>
+      
+        </div>
+      </details>
 
-      <section class="card" id="sn-ctl">
-        <div class="eye-h"><h2 data-t="snellen.pengaturan_chart"></h2></div>
-        <div class="stack" style="margin-top:0">
-          <div class="f" role="radiogroup" aria-labelledby="lbl-sn-type">
-            <span class="lbl" id="lbl-sn-type" data-t="snellen.jenis_optotipe"></span>
-            <div class="seg">
-              <label><input type="radio" name="sn-type" data-k="sn.type" value="letter"><span data-t="snellen.huruf"></span></label>
-              <label><input type="radio" name="sn-type" data-k="sn.type" value="e"><span data-t="snellen.huruf_e"></span></label>
-              <label><input type="radio" name="sn-type" data-k="sn.type" value="c"><span data-t="snellen.landolt_c"></span></label>
-            </div>
-          </div>
-          <div class="f"><label for="sn-dist" data-t="snellen.jarak_uji"></label>
+      <section class="sn-set" id="sn-ctl">
+        <span class="sn-vh" id="lbl-sn-type" data-t="snellen.jenis_optotipe"></span>
+        <div class="seg" role="radiogroup" aria-labelledby="lbl-sn-type">
+          <label><input type="radio" name="sn-type" data-k="sn.type" value="letter"><span data-t="snellen.huruf"></span></label>
+          <label><input type="radio" name="sn-type" data-k="sn.type" value="e"><span data-t="snellen.huruf_e"></span></label>
+          <label><input type="radio" name="sn-type" data-k="sn.type" value="c"><span data-t="snellen.landolt_c"></span></label>
+        </div>
+        <div class="sn-srow">
+          <div class="sn-dist"><label for="sn-dist" data-t="snellen.jarak_uji"></label>
             <select id="sn-dist" data-k="sn.dist">
               <option value="" data-t="snellen.otomatis_muat_di_layar"></option>
               <option value="6" data-t="snellen.6_m"></option>
@@ -2733,10 +2900,12 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
               <option value="1" data-t="snellen.1_m"></option>
             </select>
           </div>
+          <button type="button" class="sn-gb" id="sn-gbtn" aria-expanded="false" aria-controls="sn-guide" aria-label="Panduan" title="Panduan"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM7.9 8a2.2 2.2 0 0 1 4.3.7c0 1.5-2.2 1.9-2.2 3M10 14.2h.01"/></svg></button>
         </div>
-        <p class="hint" style="margin-top:12px" data-t="snellen.ukuran_huruf_mengikuti_jarak"></p>
-        <details class="sn-how">
-          <summary>Alur pemeriksaan</summary>
+        <div class="sn-guide" id="sn-guide" hidden>
+          <p class="hint" data-t="snellen.ukuran_huruf_mengikuti_jarak"></p>
+          <p class="how" id="sn-note"></p>
+          <b class="sn-gh">Alur pemeriksaan</b>
           <ol>
             <li>Pilih mata (OD dulu), tutup mata yang lain dengan okluder tanpa menekan bola mata.</li>
             <li>Tanpa koreksi, ketuk baris terkecil yang terbaca dan tandai huruf yang salah. Visus Awal (SC) langsung tercatat otomatis.</li>
@@ -2745,12 +2914,11 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
             <li>Baca tentative spheris, cylinder, dan axis di Hasil, pasang di trial frame, lalu lanjutkan refraksi subjektif.</li>
             <li>Setelah cyl dan axis pas, ketuk Duochrome dan sesuaikan spheris sampai kedua sisi sama jelas (label OVER, UNDER, atau BALANCE tampil sesuai warna yang dipilih). Setelah lensa diganti, ketuk tombol S +0.25 atau S −0.25 (tombol ini menempel di sisi kanan tombol Duochrome, atau di bawah label saat layar penuh) supaya penyesuaian tercatat.</li>
           </ol>
-        </details>
+        </div>
       </section>
 
       <section class="card sn-card" id="sn-chartcard">
         <div class="sn-head">
-          <h2 class="sn-ttl" data-t="snellen.chart"></h2>
           <div class="sn-eyes" id="sn-eyes" role="group" aria-label="Mata yang diperiksa"></div>
           <span class="pill" id="sn-sel"></span>
           <div class="sn-lensrow" id="sn-lensrow" hidden><button type="button" class="tr-btn" id="sn-lens" data-sn="dapply"></button></div>
@@ -2759,10 +2927,6 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         </div>
         <div id="sn-warn"></div>
         <div class="sn-surf" id="sn-surf" role="group" data-t-aria-label="snellen.chart_snellen"></div>
-        <details class="sn-how" id="sn-notebox">
-          <summary>Jarak dan petunjuk chart</summary>
-          <p class="how" id="sn-note"></p>
-        </details>
         <div id="sn-info"></div>
       </section>
 
@@ -3378,15 +3542,13 @@ var TEKS = {
   "cetak.unduh_word": "Unduh Word",
   "cetak.pdf_diunduh": "PDF diunduh:",
   "cetak.word_diunduh": "File Word diunduh:",
-  "file.impor": "Impor",
   "js.ketuk_lagi": "Ketuk lagi",
-  "file.impor_aria": "Impor isian dari PDF atau Word",
   "file.nama": "Nama file",
   "file.dimuat": "Isian dimuat dari",
   "file.editan": "isian diambil dari editan di Word",
-  "file.tanpa_data": "File ini tidak menyimpan data isian. Pakai PDF atau Word yang diunduh dari versi aplikasi yang sudah punya fitur impor.",
-  "file.itu_sf": "Ini file Kartu Kerja Surfacing. Impor dari halaman Surfacing.",
-  "file.itu_dp": "Ini file Kartu Kerja Dispensing. Impor dari halaman Dispensing.",
+  "file.tanpa_data": "File ini tidak menyimpan data isian. Pakai PDF atau Word yang diunduh dari versi aplikasi yang sudah mendukung buka dari file.",
+  "file.itu_sf": "Ini file Kartu Kerja Surfacing. Buka dari halaman Surfacing.",
+  "file.itu_dp": "Ini file Kartu Kerja Dispensing. Buka dari halaman Dispensing.",
   "cetak.gagal": "File gagal dibuat. Coba lagi.",
   "cetak.baris_kosong": "Baris berikut belum bisa dihitung, jadi dicetak kosong:",
   "cetak.resep_belum_diisi": "resep belum diisi",
@@ -4221,6 +4383,34 @@ var TEKS = {
   "streak.jeda_gerakan_otomatis": "Jeda gerakan otomatis",
   "streak.ketuk_untuk_jeda_tahan_untuk": "Ketuk untuk jeda, tahan untuk atur kecepatan",
   "streak.aturan_dibalik_with_tambah_minus": "Aturan dibalik: WITH tambah minus, AGAINST tambah plus.",
+  // ----- Simpan di perangkat -----
+  "simpan.simpan": "Simpan",
+  "simpan.aria": "Simpan atau buka data",
+  "simpan.simpan_impor": "Simpan & buka",
+  "simpan.judul": "Simpan & buka",
+  "simpan.judul_sf": "Kartu Kerja Surfacing",
+  "simpan.judul_dp": "Kartu Kerja Dispensing",
+    "simpan.nama": "Nama simpanan",
+  "simpan.tanpa_nama": "Tanpa nama",
+    "simpan.sebagai_baru": "Simpan sebagai baru",
+      "simpan.status_ubah": "Belum disimpan",
+  "simpan.tersimpan": "Tersimpan",
+  "simpan.cari": "Cari data di perangkat ini",
+  "simpan.tidak_ada": "Tidak ada yang cocok.",
+    "simpan.sedang_dibuka": "Dibuka",
+  "simpan.daftar": "Tersimpan",
+  "simpan.lihat": "Lihat lembar",
+  "simpan.pratinjau_gagal": "Lembar tidak bisa ditampilkan.",
+  "simpan.kosong": "Belum ada data tersimpan.",
+  "simpan.buka": "Buka",
+  "simpan.timpa": "Timpa isian?",
+  "simpan.hapus": "Hapus",
+  "simpan.yakin_hapus": "Hapus?",
+  "simpan.dibuka": "Data dibuka:",
+  "simpan.dihapus": "Data dihapus:",
+  "simpan.gagal": "Gagal menyimpan. Penyimpanan di perangkat penuh atau dimatikan oleh browser. Hapus data lama, atau simpan lewat unduh PDF atau Word.",
+      "simpan.pilih_file": "Buka dari file",
+  "simpan.timpa_impor": "Isian saat ini akan diganti. Ketuk lagi.",
 };
 function _T(k) { return Object.prototype.hasOwnProperty.call(TEKS, k) ? TEKS[k] : k; }
 (function () {
@@ -6662,31 +6852,43 @@ function snDuoResHTML() {
   return h;
 }
 
-function snEyeHTML(k, cur) {
-  var t = snTent(k), nm = k.toUpperCase(), long = k === 'od' ? _T('js.mata_kanan') : _T('js.mata_kiri');
-  var sc = snRec('rec')[k], ph = snRec('rph')[k], dl = snDl(k), isN = typeof dl === 'number', dv = snDuoMap()[k], dsum = snDsum(k), dn = snDst(k).length;
-  var ft = function (x) { return '20/' + SN_ROWS[snIdx(x.id)].ft; };
-  var phNote = !ph ? '' : t.st === 'ok' ? 'membaik ' + t.r1 + ' baris' : t.st === 'noimp' ? 'tidak membaik' : ft(ph);
-  var h = '<div class="sn-ex"><div class="res-h"><span class="chip ' + k + '">' + nm + '</span><h2>' + long + '</h2>' + (cur ? '<span class="pill">Sedang diperiksa</span>' : '') + '</div>';
-  h += '<div class="tbl" style="--cols:1">' +
-    row('Visus Awal (SC)', [sc ? snRecTxt(sc) : '–'], 1, { note: sc ? 'tanpa koreksi · ' + ft(sc) : 'tanpa koreksi' }) +
-    row('Pinhole', [ph ? snRecTxt(ph) : '–'], 1, { note: phNote }) +
-    row('Axis', [isN ? snAxis(dl) + '°' : dl === 'same' ? 'sama jelas' : '–'], 1, { note: isN ? 'garis terjelas ' + dl + '°' : dl === 'same' ? 'fan dial: semua garis sama jelas' : '' }) +
-    row('Duochrome', [dv === 'r' ? 'Merah' : dv === 'g' ? 'Hijau' : dv === 'eq' ? 'Sama jelas' : '–'], 1, { note: dn ? 'penyesuaian S ' + sgn(dsum) : '' }) + '</div>';
-  if (t.st === 'ok') {
-    h += '<div class="tiles" style="margin-top:12px">' +
+// Hasil per mata: tabel OD | OS berdampingan. Tentative dan catatan tampil per mata hanya bila ada isinya; petunjuk langkah hanya untuk mata yang sedang diperiksa (cur)
+function snEyesHTML(cur) {
+  var E = ['od', 'os'].map(function (k) {
+    var t = snTent(k), sc = snRec('rec')[k], ph = snRec('rph')[k], dl = snDl(k), isN = typeof dl === 'number', dv = snDuoMap()[k], dn = snDst(k).length;
+    return { k: k, t: t, dn: dn, sc: sc ? snRecTxt(sc) : '', ph: ph ? snRecTxt(ph) : '',
+      phn: !ph ? '' : t.st === 'ok' ? 'membaik ' + t.r1 + ' baris' : t.st === 'noimp' ? 'tidak membaik' : '',
+      ax: isN ? snAxis(dl) + '°' : dl === 'same' ? 'sama jelas' : '', axn: isN ? 'garis terjelas ' + dl + '°' : '',
+      du: dv === 'r' ? 'Merah' : dv === 'g' ? 'Hijau' : dv === 'eq' ? 'Sama jelas' : '', dun: dn ? 'penyesuaian S ' + sgn(snDsum(k)) : '' };
+  });
+  var rows = [['Visus Awal (SC)', 'sc', ''], ['Pinhole', 'ph', 'phn'], ['Axis', 'ax', 'axn'], ['Duochrome', 'du', 'dun']];
+  var h = '<div class="sn-ex"><div class="sn-tw"><span></span>' + E.map(function (e) {
+    return '<span class="eh' + (e.k === cur ? ' cur' : '') + '"><span class="chip ' + e.k + '">' + e.k.toUpperCase() + '</span></span>';
+  }).join('');
+  rows.forEach(function (r, i) {
+    if (i && !E[0][r[1]] && !E[1][r[1]]) return;   // baris yang kosong di kedua mata disembunyikan sampai terisi
+    h += '<span class="l">' + r[0] + '</span>' + E.map(function (e) {
+      return '<span class="v">' + (e[r[1]] || '–') + (r[2] && e[r[2]] ? '<small>' + e[r[2]] + '</small>' : '') + '</span>';
+    }).join('');
+  });
+  h += '</div>';
+  E.forEach(function (e) {
+    var k = e.k, t = e.t, c = k === cur, b = '';
+    if (t.st === 'ok') {
+      b += '<div class="tiles" style="margin-top:10px">' +
         lgTile('Tentative Spheris', sgn(t.sph), 'sn-' + k + ':SPH', { main: true }) +
         lgTile('Tentative Cylinder', t.r2 ? sgn(t.cyl) : '–', t.r2 ? 'sn-' + k + ':CYL' : '', { main: !!t.r2 }) +
-        '<div class="tile' + (t.r2 && t.axd ? ' main' : '') + '"><small>Axis</small><b>' + (t.r2 && t.axd ? t.axd + '°' : '–') + '</b></div></div>' +
-      '<div class="spec" style="margin-top:12px"><b>' + snRx(t) + '</b></div>';
-    if (!t.r2) h += '<div class="msg info">Pinhole mencapai 6/6, jadi tidak ada cyl tentative.</div>';
-    else if (t.ax === null) h += '<div class="msg info">Pinhole belum 6/6, curigai astigmat. Minta pasien menunjuk garis fan dial yang paling jelas, lalu ketuk garis itu di chart.</div>';
-    else if (t.ax === 'same') h += '<div class="msg warn">Semua garis fan dial sama jelas, jadi axis belum bisa ditentukan. Ulangi fan dial dengan S tentative terpasang dan mata sedikit di-fog.</div>';
-    if (dn) h += '<p class="how">Setelah duochrome: S ' + sgn(t.sph + dsum) + '</p>';
-  } else if (t.st === 'nosc') h += '<p class="empty">Belum ada visus awal. Baca chart tanpa koreksi, lalu ketuk baris terkecil yang terbaca.</p>';
-  else if (t.st === 'good') h += '<div class="msg info">' + _T('js.visus_6_6_bisa') + '</div>';
-  else if (t.st === 'nph') h += '<div class="msg info">Visus awal belum 6/6. Lakukan pinhole: tekan Pinhole di atas chart, minta pasien membaca ulang, lalu ketuk baris terkecil yang terbaca.</div>';
-  else h += '<div class="msg bad">Pinhole tidak membaik (' + t.sc.id + ' → ' + t.ph.id + '). Penurunan visus kemungkinan bukan karena kelainan refraksi, jadi tentative tidak dihitung. Periksa media, retina, dan saraf optik, atau rujuk.</div>';
+        '<div class="tile' + (t.r2 && t.axd ? ' main' : '') + '"><small>Axis</small><b>' + (t.r2 && t.axd ? t.axd + '°' : '–') + '</b></div></div>';
+      if (!t.r2) b += '<div class="msg info">Pinhole mencapai 6/6, jadi tidak ada cyl tentative.</div>';
+      else if (t.ax === null) { if (c) b += '<div class="msg info">Pinhole belum 6/6, curigai astigmat. Tampilkan fan dial dan ketuk garis yang paling jelas.</div>'; }
+      else if (t.ax === 'same') b += '<div class="msg warn">Semua garis fan dial sama jelas, jadi axis belum bisa ditentukan. Ulangi fan dial dengan S tentative terpasang dan mata sedikit di-fog.</div>';
+      if (e.dn) b += '<p class="how">Setelah duochrome: S ' + sgn(t.sph + snDsum(k)) + '</p>';
+    } else if (t.st === 'nosc') { if (c) b += '<p class="empty">Ketuk baris terkecil yang terbaca tanpa koreksi.</p>'; }
+    else if (t.st === 'good') b += '<div class="msg info">' + _T('js.visus_6_6_bisa') + '</div>';
+    else if (t.st === 'nph') { if (c) b += '<div class="msg info">Visus awal belum 6/6. Lakukan pinhole.</div>'; }
+    else b += '<div class="msg bad">Pinhole tidak membaik (' + t.sc.id + ' → ' + t.ph.id + '). Penurunan visus kemungkinan bukan karena kelainan refraksi, jadi tentative tidak dihitung. Periksa media, retina, dan saraf optik, atau rujuk.</div>';
+    if (b) h += '<div class="sn-ed"><div class="res-h"><span class="chip ' + k + '">' + k.toUpperCase() + '</span><h2>' + (k === 'od' ? _T('js.mata_kanan') : _T('js.mata_kiri')) + '</h2></div>' + b + '</div>';
+  });
   return h + '</div>';
 }
 
@@ -6711,29 +6913,30 @@ function snFanHTML(avail, d, px) {
 
 function snResHTML(a) {
   var k = snEye(), ph = snMode() === 'ph', nm = k.toUpperCase();
-  var head = ('<div class="eye-h"><h2>' + _T('js.hasil_baca') + '</h2><span class="pill">') + nm + ' | ' + (ph ? 'PH' : 'SC') + '</span></div>', body, f2 = function (x) { return x.toFixed(2); };
+  var head = ('<div class="eye-h"><h2>' + _T('js.hasil_baca') + '</h2></div>'), body, f2 = function (x) { return x.toFixed(2); };
   var duo = S.sn.cht === 'duo';
   if (duo) { head = ''; body = snDuoResHTML(); }
   else if (a < 0) body = snIsFan() ? '<p class="hint">Ketuk garis yang paling jelas menurut pasien.</p>' : ('<p class="hint">' + _T('js.belum_ada_baris_dipilih') + '</p>');
   else {
     var r = SN_ROWS[a], m = snMiss(a).length, c = r.n - m, need = snNeed(r.n), ef = snEff(a, m);
-    body = ('<div class="spec"><b>' + _T('js.baris') + ' ') + r.id + '</b><br><span>' + r.n + (' ' + _T('js.huruf_benar') + ' ') + c + (' ' + _T('js.salah') + ' ') + m + '</span></div>';
+    var cnt = r.n + ' ' + _T('js.huruf_benar') + ' ' + c + ' ' + _T('js.salah') + ' ' + m;
+    body = '';
     if (ef.below) {   // di bawah 6/60: tidak ada visus yang bisa dicatat
+      body += '<div class="spec"><b>' + _T('js.baris') + ' ' + r.id + '</b><br><span>' + cnt + '</span></div>';
       body += ('<div class="msg warn" style="margin-top:12px">' + _T('js.huruf_yang_benar_kurang') + ' ') + r.id + (' ' + _T('js.belum_terbaca') + ' ') + _T('js.visus_di_bawah_6') + ' ' + _T('js.tidak_bisa_disimpan') + '</div>';
     } else {
       var l = SN_ROWS[ef.i], dec = 6 / l.D;   // yang ditampilkan dan disimpan = baris efektif, bukan baris yang diketuk
-      body += '<div class="tiles" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))">' +
-          '<div class="tile main" style="grid-column:1/-1"><small>' + _T('js.visus') + '</small><b>' + snNS(snLbl(ef)) + '</b></div>' +
+      body += '<div class="tiles" style="grid-template-columns:minmax(0,1fr)"><div class="tile main"><small>' + _T('js.visus') + '</small><b>' + snNS(snLbl(ef)) + '</b><span class="sn-cap">' + (ef.i !== a ? _T('js.baris') + ' ' + r.id + ' · ' : '') + cnt + '</span></div></div>' +
+        '<div class="tiles sn-conv" style="margin-top:8px">' +
           ('<div class="tile"><small>' + _T('js.feet') + '</small><b>20/') + l.ft + '</b></div>' +
           lgTile(_T('js.desimal_3'), f2(dec), 'sn:DEC:' + ef.i) +
           lgTile(_T('js.mar_judul'), f2(1 / dec), 'sn:MAR:' + ef.i) +
-          lgTile(_T('js.logmar_2'), f2(Math.max(0, -Math.log10(dec))), 'sn:LOG:' + ef.i) + '</div>' +
-        ('<p class="how">' + _T('js.baris_dianggap_terbaca_bila') + ' ') + need + ' dari ' + r.n + (' ' + _T('js.huruf_benar_2') + '</p>');
+          lgTile(_T('js.logmar_2'), f2(Math.max(0, -Math.log10(dec))), 'sn:LOG:' + ef.i) + '</div>';
     }
   }
   var any = snDuoAny() || snDl('od') !== null || snDl('os') !== null || ['rec', 'rph'].some(function (n) { var q = snRec(n); return !!(q.od || q.os); });
   var ex = any ? ('<div class="stack" style="margin-top:14px"><button type="button" class="ghost block' + (snClrT ? ' armed' : '') + '" data-sn="clear">' + (snClrT ? _T('js.ketuk_lagi_untuk_menghapus_catatan') : _T('js.hapus_catatan')) + '</button></div>') : '';
-  return head + body + snEyeHTML('od', k === 'od') + snEyeHTML('os', k === 'os') + ex;
+  return head + body + snEyesHTML(k) + ex;
 }
 
 // Tombol S ±0.25: di mode biasa menempel di sisi kanan tombol Duochrome (grup #sn-duog di bar alat). Di layar penuh dikembalikan ke baris di bawah label (#sn-lensrow), karena CSS layar penuh bergantung pada induknya. Panah baris tidak pernah dipindah: selalu menempel di tombol Satu baris (#sn-viewg); CSS layar penuh melepas pembungkusnya. Pemindahan hanya terjadi saat induknya beda
@@ -6741,6 +6944,7 @@ function snPlaceSteps() {
   var ln = $('#sn-lens'), to = snFull ? $('#sn-lensrow') : $('#sn-duog');
   if (ln.parentNode !== to) to.appendChild(ln);
 }
+var snCalSt = '';   // keadaan kalibrasi terakhir: panel kalibrasi dibuka/ditutup otomatis hanya saat keadaan berubah
 function snRender() {
   var surf = $('#sn-surf');
   if (!surf || shown !== 'snellen') return;
@@ -6769,9 +6973,7 @@ function snRender() {
   if (fr !== null) { var nf = surf.querySelector('.sn-r[data-r="' + fr + '"]'); if (nf) nf.focus({ preventScroll: true }); }
   if (ff !== null) { var nfl = surf.querySelector('.sn-fl[data-l="' + ff + '"]'); if (nfl) nfl.focus({ preventScroll: true }); }
 
-  var wr = '', nf = '', go = ('<button type="button" class="ghost" data-sn="cal">' + _T('js.kalibrasi_sekarang') + '</button>');
-  if (stale) wr += ('<div class="msg warn"><span>' + _T('js.zoom_atau_ukuran_layar')) + '</span>' + go + '</div>';
-  else if (!cal) wr += ('<div class="msg warn"><span>' + _T('js.ukuran_layar_belum_dikalibrasi')) + '</span>' + go + '</div>';
+  var wr = '', nf = '';   // peringatan kalibrasi pindah ke baris status #sn-cal
   if ((duo ? snDuoW(d) : snFit(d, list)) > avail) nf += ('<div class="msg info">' + _T('js.chart_lebih_lebar_dari') + ' ') + d + (' ' + _T('js.m_geser_ke_samping')) + (auto ? '' : (' ' + _T('js.pilih_jarak_yang_lebih'))) + '</div>';
   if (list.indexOf(7) >= 0 && snHmm(6, d) * px < 5) nf += ('<div class="msg info">' + _T('js.huruf_baris_6_6') + ' ') + (snHmm(6, d) * px).toFixed(1) + (' ' + _T('js.px_di_layar_ini') + '</div>');
   $('#sn-warn').innerHTML = L(wr);
@@ -6830,9 +7032,12 @@ function snRender() {
   // Slider selalu disamakan dengan skala, juga saat slider masih terfokus (setelah digeser, atau di layar sentuh tempat tombol panah tidak mengambil fokus). setVal() melewatkan elemen terfokus sehingga tombolnya terlihat tidak bekerja
   var pxr = $('#sn-px'); if (parseFloat(pxr.value) !== px) pxr.value = String(px);
   $('#sn-px-d').textContent = Lx(px.toFixed(2)) + ' px/mm';
-  var cp = $('#sn-calpill');
-  cp.textContent = cal ? _T('js.sudah_dikalibrasi') : stale ? _T('js.perlu_kalibrasi_ulang') : _T('js.belum_dikalibrasi');
-  cp.className = 'pill ' + (cal ? 'grn' : 'warn');
+  var cf = $('#sn-cal'), cst = cal ? 'ok' : stale ? 'stale' : 'no';
+  $('#sn-calpill').textContent = cal ? _T('js.sudah_dikalibrasi') : stale ? _T('js.zoom_atau_ukuran_layar') : _T('js.ukuran_layar_belum_dikalibrasi');
+  $('#sn-calv').textContent = cal ? Lx(px.toFixed(2)) + ' px/mm' : '';
+  $('#sn-calact').textContent = cal ? 'Ubah' : 'Kalibrasi';
+  cf.classList.toggle('warn', !cal);
+  if (cst !== snCalSt) { snCalSt = cst; cf.open = !cal; }   // perlu kalibrasi = terbuka, sudah sesuai = tertutup
 
   tvApply();   // chart dan kartu Hasil digambar ulang di atas: sorotan remote TV dipasang lagi
 }
@@ -6974,6 +7179,11 @@ $('#sn-surf').addEventListener('click', function (e) {
   }
   snAutoSave(false);   // ketuk baris atau tandai huruf = visus langsung tercatat (SC atau pinhole sesuai mode)
   save(); snRender();
+});
+// Panduan: satu panel berisi petunjuk, jarak uji, dan alur pemeriksaan
+$('#sn-gbtn').addEventListener('click', function () {
+  var g = $('#sn-guide'), on = g.hidden;
+  g.hidden = !on; this.setAttribute('aria-expanded', on ? 'true' : 'false');
 });
 // Tombol di halaman Snellen (data-sn): up, dn, shuf, full, cal, calok, eye:od, eye:os, ph, clear
 document.addEventListener('click', function (e) {
@@ -9254,11 +9464,13 @@ document.addEventListener('keydown', function (e) {
 });
 
 function sfReset(cetak) {   // cetak = dipanggil dari kartu cetak: tab tidak dipindah
+  SV.cur.sf = ''; SV.base.sf = '';   // kartu baru: Simpan membuat catatan baru, tidak menimpa yang lama
   var keepMbs = S.mbs, keepSag = S.sag, keepBc = S.bc, keepFt = S.ft, keepRad = S.rad, keepBvp = S.bvp, keepEt = S.et, keepCalc = S.calc, keepKr = S.kr, keepBg = S.bg, keepSn = S.sn, keepLk = S.lk, keepDp = S.dp, keepDpod = S.dpod, keepDpos = S.dpos, keepDpSame = S.dpSame;   // Atur ulang di kartu kerja tidak menghapus isian halaman lain
   S = blank(); S.mbs = keepMbs; S.sag = keepSag; S.bc = keepBc; S.ft = keepFt; S.rad = keepRad; S.bvp = keepBvp; S.et = keepEt; S.calc = keepCalc; S.kr = keepKr; S.bg = keepBg; S.sn = keepSn; S.lk = keepLk; S.dp = keepDp; S.dpod = keepDpod; S.dpos = keepDpos; S.dpSame = keepDpSame; delete SIG.sfA; delete SIG.sfB; delete SIGN.sfA; delete SIGN.sfB; sigButtons(); prResetFields(); hydrate(); save(); update(); if (!cetak) setTab('input');
 }
 bindReset('#reset', function () { sfReset(); });
 function dpReset(cetak) {
+  SV.cur.dp = ''; SV.base.dp = '';
   var b = blank(); S.dp = b.dp; S.dpod = b.dpod; S.dpos = b.dpos; S.dpSame = b.dpSame; DPS.waktu = ''; DPS.file = ''; delete SIG.dpA; delete SIG.dpB; delete SIGN.dpA; delete SIGN.dpB; sigButtons(); DP2 = dp2Blank(); dp2Save(); dp2Fill(); hydrate(); save(); update(); if (!cetak) setTab('input');
 }
 bindReset('#dp-reset', function () { dpReset(); });
@@ -10304,7 +10516,7 @@ function kkFileShow(sel, custom, auto) { var el = $(sel); if (document.activeEle
   $(x[0]).addEventListener('input', function () { x[1].file = this.value; });
   $(x[0]).addEventListener('blur', function () { if (!this.value.trim()) x[1].file = ''; x[2](); });
 });
-function kkPack(kind) {
+function kkObj(kind) {
   var sf = kind === 'sf', d = sf
     ? { od: S.od, os: S.os, pre: S.pre, same: S.osSame, id: { nama: PRS.nama, tgl: PRS.tgl, lokasi: PRS.lokasi, file: PRS.file || '' }, sign: { sfA: SIGN.sfA || '', sfB: SIGN.sfB || '' } }
     : { dpod: S.dpod, dpos: S.dpos, dp: S.dp, same: S.dpSame, p2: DP2, id: { nama: DPS.nama, nim: DPS.nim, waktu: DPS.waktu, tahun: DPS.tahun, file: DPS.file || '' }, sign: { dpA: SIGN.dpA || '', dpB: SIGN.dpB || '' } };
@@ -10312,8 +10524,9 @@ function kkPack(kind) {
   (sf ? ['sfA', 'sfB'] : ['dpA', 'dpB']).forEach(function (k) {
     if (SIG[k]) d.sig[k] = SIG[k].map(function (a) { return a.map(function (q) { return [+q[0].toFixed(4), +q[1].toFixed(4)]; }); });
   });
-  return kkEnc('KKD1', { kind: kind, d: d });
+  return { kind: kind, d: d };
 }
+function kkPack(kind) { return kkEnc('KKD1', kkObj(kind)); }
 function kkEnc(mark, o) { return mark + '.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))) + '.END'; }
 function kkDec(b64) { return JSON.parse(decodeURIComponent(escape(atob(b64)))); }
 // hanya kunci yang dikenal dengan jenis nilai yang sama yang diambil
@@ -10323,7 +10536,7 @@ function kkMerge(base, src) {
   });
   return base;
 }
-function kkApply(kind, d, now, old) {
+function kkSet(kind, d) {   // hanya mengisi data ke state, tanpa menyimpan atau memperbarui layar (dipakai juga untuk pratinjau data tersimpan)
   var b = blank(), id = d.id || {}, str = function (v) { return typeof v === 'string' ? v.slice(0, 90) : ''; };
   var ids = kind === 'sf' ? ['sfA', 'sfB'] : ['dpA', 'dpB'];
   ids.forEach(function (k) {
@@ -10334,17 +10547,20 @@ function kkApply(kind, d, now, old) {
   if (kind === 'sf') {
     S.od = kkMerge(b.od, d.od); S.os = kkMerge(b.os, d.os); S.pre = kkMerge(b.pre, d.pre); S.osSame = d.same !== false;
     PRS.nama = str(id.nama); PRS.lokasi = str(id.lokasi); PRS.file = str(id.file);
-    PRS.tgl = /^\d{4}-\d{2}-\d{2}$/.test(id.tgl) ? id.tgl : ''; PRS.tglEdit = !!PRS.tgl; prStore();
+    PRS.tgl = /^\d{4}-\d{2}-\d{2}$/.test(id.tgl) ? id.tgl : ''; PRS.tglEdit = !!PRS.tgl;
   } else {
     S.dpod = kkMerge(b.dpod, d.dpod); S.dpos = kkMerge(b.dpos, d.dpos); S.dp = kkMerge(b.dp, d.dp); S.dpSame = !!d.same;
-    ['nama', 'nim', 'waktu', 'tahun', 'file'].forEach(function (f) { DPS[f] = str(id[f]); }); dpStore();
+    ['nama', 'nim', 'waktu', 'tahun', 'file'].forEach(function (f) { DPS[f] = str(id[f]); });
     var p = d.p2 || {};
     DP2 = dp2Blank();
     if (DP2_KONS.hasOwnProperty(p.kons)) DP2.kons = p.kons;
     dp2Each(function (it, sd, k) { var v = (p.v || {})[k]; if ((it[3] ? /^[st]$/ : /^[0+-]$/).test(v)) DP2.v[k] = v; });
     if (Array.isArray(p.py)) DP2.py = DP2.py.map(function (x, i) { return typeof p.py[i] === 'string' ? p.py[i].slice(0, 160) : ''; });
-    dp2Save(); dp2Fill();
   }
+}
+function kkApply(kind, d, now, old) {
+  kkSet(kind, d);
+  if (kind === 'sf') prStore(); else { dpStore(); dp2Save(); dp2Fill(); }
   var edited = now && old ? kkEdits(now, old) : 0;
   if (edited) { if (kind === 'sf') prStore(); else { dpStore(); dp2Save(); dp2Fill(); } }
   S.sample = false; sigButtons(); hydrate(); save(); update();
@@ -10448,24 +10664,249 @@ function kkEdits(now, old) {
   count += ch.filter(function (k) { return /^(od|os|dpod|dpos)\.(?!thick)/.test(k); }).length;
   return count;
 }
-var kkWant = 'sf', kkTimer = 0;
+var kkTimer = 0;
 function kkToast(text, bad) {
   var t = $('#kk-toast'); t.textContent = text; t.classList.toggle('bad', !!bad); t.hidden = false;
   clearTimeout(kkTimer); kkTimer = setTimeout(function () { t.hidden = true; }, 5000);
 }
-$$('[data-kk-imp]').forEach(function (btn) {
-  btn.addEventListener('click', function () { kkWant = btn.getAttribute('data-kk-imp'); $('#kk-file').value = ''; $('#kk-file').click(); });
-});
-$('#kk-file').addEventListener('change', async function () {
-  var file = this.files[0];
+// Impor dari PDF atau Word, dipanggil dari dialog Simpan & impor. Gagal: pesan tampil di dalam dialog (toast tertutup dialog). Berhasil: dialog menutup dan toast tampil
+async function kkImport(file) {
   if (!file) return;
   try {
     var got = await kkExtract(new Uint8Array(await file.arrayBuffer())), o = kkDec(got.data);
     if (!o || !o.d || (o.kind !== 'sf' && o.kind !== 'dp')) throw new Error('data');
-    if (o.kind !== kkWant) { kkToast(_T('file.itu_' + o.kind), true); return; }
+    if (o.kind !== SV.kind) { svFlash(_T('file.itu_' + o.kind), true); return; }
     var n = kkApply(o.kind, o.d, got.doc && got.snap ? kkSnap(got.doc) : null, got.snap ? kkDec(got.snap) : null);
+    SV.cur[o.kind] = ''; SV.base[o.kind] = '';
+    svDisarm();
+    if (svDlg.open) svDlg.close();
     kkToast(_T('file.dimuat') + ' ' + file.name + (n ? ' (' + n + ' ' + _T('file.editan') + ')' : ''));
-  } catch (e) { kkToast(_T('file.tanpa_data'), true); }
+  } catch (e) { svFlash(_T('file.tanpa_data'), true); }
+}
+$('#kk-file').addEventListener('change', function () { var f = this.files[0]; if (f) kkImport(f); });
+
+/* ---------- Simpan di perangkat: kartu kerja tersimpan tanpa unduhan ---------- */
+// Satu daftar untuk kedua kartu (kind sf atau dp) di localStorage. Isinya paket yang sama dengan yang disisipkan di PDF dan Word (kkObj), jadi dimuat lagi lewat kkApply
+var SV_KEY = 'kks-saved-v1';
+var SV = { kind: 'sf', cur: { sf: '', dp: '' }, base: { sf: '', dp: '' }, arm: '', armT: 0, pend: null, q: '', sq: false };   // cur = id kartu tersimpan yang sedang dibuka. base = isi kartu saat dibuka atau terakhir disimpan, pembanding untuk "ada perubahan"
+function svRead() {
+  try {
+    var a = JSON.parse(localStorage.getItem(SV_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.id === 'string' && (x.kind === 'sf' || x.kind === 'dp') && x.d && typeof x.d === 'object'; }) : [];
+  } catch (e) { return []; }
+}
+function svWrite(list) { try { localStorage.setItem(SV_KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+function svId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function svStamp(t) { var d = new Date(t); return prP2(d.getDate()) + '-' + prP2(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + prP2(d.getHours()) + ':' + prP2(d.getMinutes()); }
+function svName(v) { return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 90); }
+function svSuggest(kind) {
+  if (kind === 'sf') return (PRS.nama.trim() || _T('simpan.tanpa_nama')) + ' - ' + (prTglText(PRS.tgl) || prTglText(prToday()));
+  return (DPS.nama.trim() || _T('simpan.tanpa_nama')) + (DPS.nim.trim() ? ' - ' + DPS.nim.trim() : '');
+}
+function svSig(kind) { return JSON.stringify(kkObj(kind).d); }
+// Kartu yang sedang dikerjakan masih kosong (atau hanya contoh): tidak ada yang hilang jika ditimpa
+function svEmpty(kind) {
+  var b = blank(), j = JSON.stringify;
+  if (S.sample) return true;
+  if (kind === 'sf') return j(S.od) === j(b.od) && j(S.os) === j(b.os) && j(S.pre) === j(b.pre) && !PRS.nama.trim() && !SIG.sfA && !SIG.sfB && !SIGN.sfA && !SIGN.sfB;
+  return j(S.dpod) === j(b.dpod) && j(S.dpos) === j(b.dpos) && j(S.dp) === j(b.dp) && j(DP2) === j(dp2Blank()) && !DPS.nama.trim() && !DPS.nim.trim() && !DPS.waktu.trim() && !SIG.dpA && !SIG.dpB && !SIGN.dpA && !SIGN.dpB;
+}
+function svDirty(kind) { return SV.cur[kind] && SV.base[kind] ? svSig(kind) !== SV.base[kind] : !svEmpty(kind); }
+// Simpan kartu yang sedang dikerjakan. Jika ada kartu tersimpan yang sedang dibuka, ia diperbarui (kecuali asNew). Mengembalikan catatannya, atau null jika penyimpanan gagal
+function svSave(kind, name, asNew) {
+  var list = svRead(), id = SV.cur[kind], ix = -1, o = kkObj(kind);
+  if (!asNew && id) list.forEach(function (x, i) { if (x.id === id) ix = i; });
+  var e = { id: ix >= 0 ? id : svId(), kind: kind, name: svName(name) || svSuggest(kind), t: Date.now(), d: JSON.parse(JSON.stringify(o.d)) };
+  if (ix >= 0) list.splice(ix, 1);
+  list.unshift(e);
+  if (!svWrite(list)) return null;
+  SV.cur[kind] = e.id; SV.base[kind] = svSig(kind);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) { /* abaikan */ }   // minta browser tidak menghapus data ini saat penyimpanan sempit
+  return e;
+}
+function svOpen(id) {
+  var e = svRead().filter(function (x) { return x.id === id; })[0];
+  if (!e) return null;
+  kkApply(e.kind, JSON.parse(JSON.stringify(e.d)), null, null);
+  SV.cur[e.kind] = e.id; SV.base[e.kind] = svSig(e.kind);
+  return e;
+}
+
+var svDlg = $('#sv-dlg');
+// Tombol yang butuh dua ketukan (Hapus, Buka yang menimpa isian, Impor yang menimpa isian): ketukan pertama mengaktifkan, padam sendiri setelah beberapa detik
+function svArm(key) {
+  SV.arm = key; clearTimeout(SV.armT);
+  SV.armT = setTimeout(function () { SV.arm = ''; SV.pend = null; if (svDlg.open) svRender(); }, key === 'imp' ? 5000 : 3500);
+  svRender();
+}
+function svDisarm() { SV.arm = ''; SV.pend = null; clearTimeout(SV.armT); }
+function svFlash(text, bad) { svDisarm(); if (svDlg.open) svRender({ text: text, bad: !!bad }); else kkToast(text, !!bad); }
+var SV_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+function svRender(flash) {
+  var kind = SV.kind, list = svRead().filter(function (x) { return x.kind === kind; }), cur = SV.cur[kind];
+  var curE = list.filter(function (x) { return x.id === cur; })[0];
+  if (cur && !curE) { cur = SV.cur[kind] = ''; SV.base[kind] = ''; }   // yang dibuka sudah terhapus
+  if (!list.length && (SV.q || SV.sq)) { SV.q = ''; SV.sq = false; $('#sv-q').value = ''; }   // daftar kosong: pencarian ikut ditutup
+  var q = SV.q.trim().toLowerCase();   // cari di nama dan tanggal simpan
+  var shown = q ? list.filter(function (x) { return (x.name + ' ' + svStamp(x.t)).toLowerCase().indexOf(q) >= 0; }) : list;
+  $('#sv-bar-n').hidden = SV.sq; $('#sv-bar-s').hidden = !SV.sq; $('#sv-qo').disabled = !list.length;   // bar daftar: judul + aksi, atau kotak cari (tinggi sama)
+  $('#sv-lh').textContent = _T('simpan.daftar');
+  $('#sv-sub').textContent = _T('simpan.judul_' + kind);
+  var st = $('#sv-st'), dirty = svDirty(kind), cls = '', txt = '';
+  if (flash) { cls = flash.bad ? 'bad' : flash.plain ? '' : 'ok'; txt = flash.text; }
+  else if (SV.arm === 'imp') { cls = 'warn'; txt = _T('simpan.timpa_impor'); }
+  else if (curE && dirty) { cls = 'warn'; txt = _T('simpan.status_ubah'); }
+  st.className = 'sv-st' + (cls ? ' ' + cls : ''); st.textContent = txt;
+  $('#sv-ok').textContent = _T('simpan.simpan');
+  $('#sv-new').hidden = !curE;
+  var ib = $('#sv-imp'), armedImp = SV.arm === 'imp';
+  ib.classList.toggle('armed', armedImp);
+  $('#sv-imp-t').textContent = _T(armedImp ? 'simpan.timpa' : 'simpan.pilih_file');
+  var ul = $('#sv-list'), focus = null;
+  ul.textContent = '';
+  if (!shown.length) { var e0 = document.createElement('li'); e0.className = 'sv-empty'; e0.textContent = _T(list.length ? 'simpan.tidak_ada' : 'simpan.kosong'); ul.appendChild(e0); }
+  shown.forEach(function (x) {
+    var li = document.createElement('li'), tx = document.createElement('button'), n = document.createElement('b'), m = document.createElement('small');
+    li.className = 'sv-it' + (x.id === cur ? ' on' : ''); tx.className = 'sv-tx'; n.className = 'sv-n';
+    tx.type = 'button'; tx.setAttribute('data-a', 'view'); tx.setAttribute('data-id', x.id); tx.title = _T('simpan.lihat');
+    n.textContent = x.name; n.title = x.name;
+    m.textContent = svStamp(x.t);
+    if (x.id === cur) { var c = document.createElement('span'); c.className = 'sv-cur'; c.textContent = _T('simpan.sedang_dibuka'); m.appendChild(c); }
+    tx.appendChild(n); tx.appendChild(m); li.appendChild(tx);
+    [['open', 'simpan.buka', 'simpan.timpa'], ['del', 'simpan.hapus', 'simpan.yakin_hapus']].forEach(function (a) {
+      var b = document.createElement('button'), armed = SV.arm === a[0] + ':' + x.id;
+      b.type = 'button'; b.className = 'ghost' + (armed ? ' armed' : '');
+      b.setAttribute('data-a', a[0]); b.setAttribute('data-id', x.id);
+      if (a[0] === 'del' && !armed) { b.innerHTML = SV_TRASH; b.setAttribute('aria-label', _T(a[1])); b.title = _T(a[1]); }   // Hapus: ikon tempat sampah. Setelah diketuk berubah jadi teks "Hapus?"
+      else b.textContent = _T(armed ? a[2] : a[1]);
+      if (armed) focus = b;
+      li.appendChild(b);
+    });
+    ul.appendChild(li);
+  });
+  if (focus) focus.focus();
+}
+function svShow(kind) {
+  SV.kind = kind; svDisarm(); SV.q = ''; SV.sq = false; $('#sv-q').value = '';
+  var cur = SV.cur[kind], e = svRead().filter(function (x) { return x.id === cur; })[0];
+  $('#sv-nama').value = e ? e.name : svSuggest(kind);
+  svRender();
+  if (typeof svDlg.showModal === 'function') svDlg.showModal(); else svDlg.setAttribute('open', '');
+}
+function svDo(asNew) {
+  var e = svSave(SV.kind, $('#sv-nama').value, asNew);
+  if (e) $('#sv-nama').value = e.name;
+  svDisarm();
+  svRender(e ? { text: _T('simpan.tersimpan') } : { text: _T('simpan.gagal'), bad: true });
+}
+$$('[data-kk-sv]').forEach(function (b) { b.addEventListener('click', function () { svShow(b.getAttribute('data-kk-sv')); }); });
+$('#sv-ok').addEventListener('click', function () { svDo(false); });
+$('#sv-new').addEventListener('click', function () { svDo(true); });
+$('#sv-nama').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); svDo(false); } });
+$('#sv-q').addEventListener('input', function () { SV.q = this.value; svDisarm(); svRender(); });
+$('#sv-q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); this.blur(); } });   // Enter menutup keyboard
+$('#sv-qo').addEventListener('click', function () { SV.sq = true; svDisarm(); svRender(); $('#sv-q').focus(); });
+$('#sv-qx').addEventListener('click', function () { SV.q = ''; SV.sq = false; $('#sv-q').value = ''; svRender(); });
+$('#sv-close').addEventListener('click', function () { svDlg.close(); });
+svDlg.addEventListener('click', function (ev) { if (ev.target === svDlg) svDlg.close(); });
+svDlg.addEventListener('close', function () { svDisarm(); svDlg.classList.remove('drag'); });
+// Hapus selalu butuh dua ketukan. Buka butuh dua ketukan hanya jika isian yang sedang dikerjakan akan tertimpa dan belum tersimpan
+$('#sv-list').addEventListener('click', function (ev) {
+  var b = ev.target.closest ? ev.target.closest('button[data-a]') : null;
+  if (!b) return;
+  var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), key = a + ':' + id, kind = SV.kind;
+  if (a === 'view') { svPreview(id); return; }
+  if ((a === 'del' || svDirty(kind)) && SV.arm !== key) { svArm(key); return; }
+  svDisarm();
+  var e = svRead().filter(function (x) { return x.id === id; })[0];
+  if (!e) { svRender(); return; }
+  if (a === 'del') {
+    if (!svWrite(svRead().filter(function (x) { return x.id !== id; }))) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
+    if (SV.cur[kind] === id) { SV.cur[kind] = ''; SV.base[kind] = ''; }
+    svRender({ text: _T('simpan.dihapus') + ' ' + (e.name.length > 36 ? e.name.slice(0, 35) + '\u2026' : e.name), plain: true });
+  } else {
+    svOpen(id);
+    svDlg.close();
+    kkToast(_T('simpan.dibuka') + ' ' + e.name);
+  }
+});
+// Impor: sama dengan Buka, isian yang belum tersimpan baru ditimpa setelah ketukan kedua. File yang sudah dipilih (lewat seret) menunggu ketukan itu
+$('#sv-imp').addEventListener('click', function () {
+  if (svDirty(SV.kind) && SV.arm !== 'imp') { svArm('imp'); return; }
+  var f = SV.pend; svDisarm(); svRender();
+  if (f) { kkImport(f); return; }
+  var inp = $('#kk-file'); inp.value = ''; inp.click();
+});
+// Pratinjau lembar data tersimpan (hanya baca). Data dipasang sementara ke state hanya untuk menggambar lembar, lalu state dikembalikan persis seperti semula: isian di layar tidak berubah dan tidak ada yang disimpan
+function svStrip(s) {   // PRX.svg menaruh semua kolom yang bisa diketuk (ikon pensil, sorotan, tooltip) di grup terakhir: dibuang, lembarnya sendiri tetap utuh
+  var i = s.lastIndexOf('<g stroke="none">');
+  return i < 0 ? s : s.slice(0, i) + '</svg>';
+}
+function svSheets(e) {
+  var kind = e.kind, sf = kind === 'sf', I = sf ? PRS : DPS;
+  var K = sf ? ['od', 'os', 'pre', 'osSame'] : ['dpod', 'dpos', 'dp', 'dpSame'], G = sf ? ['sfA', 'sfB'] : ['dpA', 'dpB'];
+  var bk = { s: K.map(function (k) { return S[k]; }), g: G.map(function (k) { return SIG[k]; }), n: G.map(function (k) { return SIGN[k]; }), i: JSON.parse(JSON.stringify(I)), p2: DP2 };
+  try {
+    kkSet(kind, JSON.parse(JSON.stringify(e.d)));
+    var c, ops;
+    if (sf) { c = prCard(); ops = [PRX.page1(c), PRX.page2()]; } else { c = dpCard(); ops = [PRX.dpPage(c), PRX.dpPage2(c)]; }
+    return ops.map(function (o, i) { return '<div data-pg="' + (i + 1) + '"' + (i ? ' hidden' : '') + '>' + svStrip(PRX.svg(o)) + '</div>'; }).join('');
+  } finally {
+    K.forEach(function (k, i) { S[k] = bk.s[i]; });
+    G.forEach(function (k, i) {
+      if (bk.g[i] === undefined) delete SIG[k]; else SIG[k] = bk.g[i];
+      if (bk.n[i] === undefined) delete SIGN[k]; else SIGN[k] = bk.n[i];
+    });
+    Object.keys(I).forEach(function (k) { if (!(k in bk.i)) delete I[k]; });
+    Object.keys(bk.i).forEach(function (k) { I[k] = bk.i[k]; });
+    DP2 = bk.p2;
+  }
+}
+var pvDlg = $('#sv-pv'), PV = { id: '', arm: false, t: 0 };
+function pvDisarm() { PV.arm = false; clearTimeout(PV.t); var b = $('#sv-pv-open'); b.classList.remove('armed'); b.textContent = _T('simpan.buka'); }
+function svPreview(id) {
+  var e = svRead().filter(function (x) { return x.id === id; })[0], html;
+  if (!e) { svRender(); return; }
+  try { html = svSheets(e); } catch (x) { svFlash(_T('simpan.pratinjau_gagal'), true); return; }
+  svDisarm(); svRender();
+  PV.id = id; pvDisarm();
+  $('#sv-pv-t').textContent = e.name; $('#sv-pv-sub').textContent = _T('simpan.judul_' + e.kind);
+  var box = $('#sv-pv-prev');
+  box.classList.remove('zoom', 'pz');
+  Array.prototype.forEach.call(box.querySelectorAll('[data-pg]'), function (d) { d.remove(); });
+  box.insertAdjacentHTML('afterbegin', html);
+  $('#sv-pg1').checked = true;
+  if (typeof pvDlg.showModal === 'function') pvDlg.showModal(); else pvDlg.setAttribute('open', '');
+  box.scrollLeft = 0; box.scrollTop = 0;
+}
+[1, 2].forEach(function (n) {
+  $('#sv-pg' + n).addEventListener('change', function () {
+    var box = $('#sv-pv-prev');
+    box.classList.remove('zoom', 'pz'); box.scrollLeft = 0; box.scrollTop = 0;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-pg]'), function (d) { d.hidden = d.getAttribute('data-pg') !== String(n); });
+  });
+});
+$('#sv-pv-x').addEventListener('click', function () { pvDlg.close(); });
+pvDlg.addEventListener('click', function (ev) { if (ev.target === pvDlg) pvDlg.close(); });
+pvDlg.addEventListener('close', pvDisarm);
+// Buka dari pratinjau: sama dengan Buka di daftar, isian yang belum tersimpan baru ditimpa setelah ketukan kedua
+$('#sv-pv-open').addEventListener('click', function () {
+  var e = svRead().filter(function (x) { return x.id === PV.id; })[0];
+  if (!e) { pvDlg.close(); svRender(); return; }
+  if (svDirty(e.kind) && !PV.arm) { PV.arm = true; this.classList.add('armed'); this.textContent = _T('simpan.timpa'); clearTimeout(PV.t); PV.t = setTimeout(pvDisarm, 3500); return; }
+  pvDisarm(); svOpen(e.id); pvDlg.close(); svDlg.close();
+  kkToast(_T('simpan.dibuka') + ' ' + e.name);
+});
+// File PDF atau Word bisa juga diseret ke dialog
+function svHasFiles(ev) { return !!(ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types || [], 'Files') >= 0); }
+svDlg.addEventListener('dragover', function (ev) { if (svHasFiles(ev)) { ev.preventDefault(); svDlg.classList.add('drag'); } });
+svDlg.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget || !svDlg.contains(ev.relatedTarget)) svDlg.classList.remove('drag'); });
+svDlg.addEventListener('drop', function (ev) {
+  svDlg.classList.remove('drag');
+  var f = svHasFiles(ev) && ev.dataTransfer.files[0];
+  if (!f) return;
+  ev.preventDefault();
+  if (svDirty(SV.kind)) { SV.pend = f; svArm('imp'); } else kkImport(f);
 });
 
 /* ---------- Kartu Kerja Dispensing lembar 2: penilaian setelan frame ---------- */
@@ -10584,7 +11025,7 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="dppg"]'), fu
 });
 dp2Fill();
 /* ---------- Lembar 2: ilustrasi animasi istilah setelan frame ---------- */
-var BG = (function () {
+var BGIL = (function () {   // ilustrasi istilah setelan frame. Namanya bukan BG: BG sudah dipakai konstanta gambar Bagan Refraksi di atas, dan deklarasi var kedua menimpanya (semua ukuran gambar jadi NaN)
   // [arti, tampak: f depan, a atas, s samping, q miring, bagian yang disorot, bagian yang disetel, cara memeriksa]
   var D = {
     xing: ['Kedua lensa terpuntir berlawanan, dari samping terlihat bersilangan seperti huruf X', 's', 'bridge'],
@@ -10775,6 +11216,14 @@ var BG = (function () {
         ids.forEach(function (v, i) { T.push(c, v, ids[(i + 1) % len]); });
       }
     });
+    // Bagian transparan (kaca lensa, nose pad) tidak menulis depth, jadi urutan gambarnya menentukan mana yang tampak di depan. Dulu urutannya tetap (sisi R lalu sisi L):
+    // di tampak samping Sisi R, nose pad L yang jauh menimpa nose pad R yang dekat, dan nose pad yang sedang disetel hilang saat posisinya bertumpuk (✓).
+    // Segitiganya sekarang diurutkan dari yang terjauh ke yang terdekat tiap frame.
+    var tri = [];
+    for (var qi = 0; qi < T.length; qi += 3) tri.push([T[qi], T[qi + 1], T[qi + 2], V[T[qi] * 11 + 2] + V[T[qi + 1] * 11 + 2] + V[T[qi + 2] * 11 + 2]]);   // V: 11 angka per titik, angka ke-3 = kedalaman (kecil = dekat)
+    tri.sort(function (a, b) { return b[3] - a[3]; });
+    T = [];
+    tri.forEach(function (x) { T.push(x[0], x[1], x[2]); });
     var g = GL || (GL = init($('#bg-gl', dlg)));
     if (g) {
       g.depthMask(true); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
@@ -10897,12 +11346,12 @@ $('#dp-prev').addEventListener('pointerdown', function (e) {   // butir Penyetel
 });
 $('#dp-prev').addEventListener('click', function (e) {   // pratinjau cetak: ketuk istilah atau butir Penyetelan standar membuka ilustrasinya
   var b = e.target.closest && e.target.closest('.bgk');
-  if (b) BG(b.getAttribute('data-bg'), b.getAttribute('data-sd'), b);
+  if (b) BGIL(b.getAttribute('data-bg'), b.getAttribute('data-sd'), b);
 });
 $('#dp2-std').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } });
 $('#dp2-cols').addEventListener('click', function (e) {
   var b = e.target.closest('[data-bg]');
-  if (b) BG(b.getAttribute('data-bg'), b.getAttribute('data-sd'), b);
+  if (b) BGIL(b.getAttribute('data-bg'), b.getAttribute('data-sd'), b);
 });
 var DPL = 1;   // lembar yang sedang diisi di halaman dispensing
 Array.prototype.forEach.call(document.querySelectorAll('input[name="dp-lbr"]'), function (r) {
@@ -11080,8 +11529,9 @@ function prRect(el) {
   var r = el.getBoundingClientRect();
   return el.closest('.pr-dlg.rot') ? { left: r.top, top: -r.right, width: r.height, height: r.width } : r;
 }
-['#pr-dlg', '#dp-dlg'].forEach(function (sel) {
+['#pr-dlg', '#dp-dlg', '#sv-pv'].forEach(function (sel) {
   var dlg = $(sel), body = dlg.querySelector('.pr-b'), box = dlg.querySelector('.pr-prev');
+  var ro = sel === '#sv-pv';   // pratinjau kartu simpan: hanya baca, jadi tanpa tombol Kosongkan isian di layar penuh
   var pin = null, last = 0, native = false;
   function sheet() { return box.querySelector('[data-pg]:not([hidden]) svg'); }
   function point(x, y) { return dlg.classList.contains('rot') ? { x: y, y: -x } : { x: x, y: y }; }   // titik jari di sumbu lembar
@@ -11136,9 +11586,12 @@ function prRect(el) {
   b.innerHTML = svgAttr + ' class="fs-in"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>' + svgAttr + ' class="fs-out"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
   rb.innerHTML = svgAttr + '><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/><rect x="9.5" y="8.5" width="5" height="7" rx="1"/></svg>';
   rb.title = _T('cetak.putar_layar'); rb.setAttribute('aria-label', rb.title); rb.setAttribute('aria-pressed', 'false');
-  var zb = document.createElement('button'); zb.type = 'button'; zb.className = 'pr-x pr-rs'; zb.id = dlg.id + '-rs';
-  box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); wrap.appendChild(zb); wrap.appendChild(rb); wrap.appendChild(b);
-  var rsOff = bindReset('#' + zb.id, function () {   // kosongkan isian kartu kerja ini, kartu cetak tetap terbuka
+  box.parentNode.insertBefore(wrap, box); wrap.appendChild(box);
+  var rsOff = function () {}, zb;
+  if (!ro) {   // tombol Kosongkan isian hanya di kartu cetak (surfacing dan dispensing)
+  zb = document.createElement('button'); zb.type = 'button'; zb.className = 'pr-x pr-rs'; zb.id = dlg.id + '-rs';
+  wrap.appendChild(zb);
+  rsOff = bindReset('#' + zb.id, function () {   // kosongkan isian kartu kerja ini, kartu cetak tetap terbuka
     EDX.hide(); pin = null;
     if (sel === '#pr-dlg') {
       sfReset(true); PRS.tgl = prToday();
@@ -11149,6 +11602,8 @@ function prRect(el) {
     }
     fitView(); box.scrollLeft = 0; box.scrollTop = 0; EDX.sync();
   }, { k: { nama: 'cetak.kosongkan_isian', siap: 'cetak.ketuk_lagi_untuk_mengosongkan', tip: 'cetak.ketuk_lagi_mengosongkan' } });
+  }
+  wrap.appendChild(rb); wrap.appendChild(b);
   dlg.addEventListener('close', rsOff);   // tombol di luar kotak pratinjau: tidak ikut tergulir dan ketukannya tidak memperbesar lembar
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
   function label(on) { var t = _T(on ? 'cetak.keluar_layar_penuh' : 'cetak.layar_penuh'); b.title = t; b.setAttribute('aria-label', t); }
