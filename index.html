@@ -182,7 +182,7 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .top-acts > .ghost, .ghost.rst { height: 40px; }
 .ghost.rst { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 0; }
 .ghost.rst svg { width: 18px; height: 18px; flex: none; }
-.ghost.rst:not(.armed) { color: var(--bad); }   /* ikon merah: jelas beda dari tombol lain yang bukan penghapus */
+.ghost.rst:not(.armed) { color: var(--ink-2); }   /* ikon netral saat diam; merah baru muncul saat menunggu ketukan kedua (.armed) */
 .rst-tip { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: none; white-space: nowrap; padding: 5px 10px; border: 1px solid var(--bad); border-radius: 8px; background: var(--surface); color: var(--bad); font-size: .75rem; pointer-events: none; }
 .rst.armed .rst-tip { display: block; }
 .ghost.rst.armed { z-index: 30; }   /* selama animasi goyang, label tetap di atas tab */
@@ -327,7 +327,7 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .sv-st.bad { flex: 1 0 100%; padding: 8px 10px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); }
 .sv-link { flex: none; padding: 3px 0; border: 0; background: none; color: var(--accent); font-size: .85rem; font-weight: 600; text-underline-offset: 3px; touch-action: manipulation; }
 .sv-link:hover { text-decoration: underline; }
-.sv-sec { display: grid; grid-template-rows: 40px minmax(0, 1fr); gap: 6px; min-height: 0; }
+.sv-sec { display: grid; grid-template-rows: 40px minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
 .sv-bar { display: flex; align-items: center; min-width: 0; }
 .sv-bar-in { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .sv-h { margin: 0; font-size: .9rem; font-weight: 650; }
@@ -343,17 +343,46 @@ body.no-tabs { padding-bottom: 2.5rem; }
 .sv-bar .srch input { height: 40px; border-radius: 12px; border-color: transparent; background: var(--surface-2); }
 .sv-bar .srch input:focus { border-color: var(--accent); }
 .sv-list { list-style: none; margin: 0 -8px; padding: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.sv-it { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px; padding: 8px 6px 8px 10px; border-radius: 12px; }
-.sv-it.on { background: var(--accent-soft); }
-.sv-tx { display: grid; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }   /* ketuk nama: lihat lembarnya */
-.sv-n { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sv-tx small { color: var(--ink-2); font-size: .78rem; }
-.sv-cur { margin-left: 8px; color: var(--accent); font-weight: 650; }
-.sv-it .ghost { height: 36px; max-width: none; white-space: nowrap; padding: 0 12px; border-color: transparent; background: transparent; touch-action: manipulation; }
-.sv-it .ghost[data-a="open"] { color: var(--accent); }
-.sv-it .ghost[data-a="del"]:not(.armed) { width: 36px; padding: 0; display: inline-grid; place-items: center; color: var(--ink-2); }
-.sv-it .ghost svg { width: 18px; height: 18px; }
-.sv-it .ghost.armed { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.sv-it { position: relative; border-radius: 12px; overflow: hidden; background: var(--bad-soft); touch-action: pan-y; }
+.sv-sw { position: absolute; right: 22px; top: 50%; margin-top: -9px; display: flex; color: var(--bad); }
+.sv-sw svg { width: 18px; height: 18px; }
+.sv-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px; padding: 6px 2px 6px 10px; background: var(--surface); }
+.sv-in.rel { transition: transform .18s ease; }
+.sv-it.on .sv-in { background: var(--accent-soft); }
+.sv-it.on .sv-in::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--accent); }
+.sv-it.arm .sv-in { background: var(--bad-soft); }
+.sv-tx, .sv-rnw { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.sv-tx { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sv-th { width: 52px; height: 37px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.sv-th img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sv-tw { display: grid; gap: 1px; min-width: 0; }
+.sv-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
+.sv-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.sv-tw small { color: var(--ink-2); font-size: .78rem; }
+.sv-tw small.warn { color: var(--bad); font-weight: 600; }
+.sv-rn { height: 38px; border-color: var(--accent); }
+.sv-gh { position: sticky; top: 0; z-index: 1; padding: 10px 18px 4px; background: var(--surface); color: var(--ink-2); font-size: .78rem; font-weight: 650; }
+.sv-ib.on { color: var(--accent); }
+.sv-menu { position: absolute; z-index: 5; display: grid; min-width: 11rem; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .4); }
+.sv-menu[hidden], .sv-undo[hidden] { display: none; }
+.sv-menu button { height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: .92rem; text-align: left; touch-action: manipulation; }
+.sv-menu button:active, .sv-menu button:focus-visible { background: var(--accent-soft); }
+.sv-menu button.bad { color: var(--bad); }
+.sv-undo { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); font-size: .88rem; }
+.sv-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .sv-in.rel { transition: none; } }
+.sv-acts[hidden], .sv-acts [hidden], .sv-foot[hidden] { display: none; }
+.sv-th { position: relative; }
+.sv-ck { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 50%; background: var(--surface); }
+.sv-it.sel .sv-in { background: var(--accent-soft); }
+.sv-it.sel .sv-ck { background: var(--accent); }
+.sv-it.sel .sv-ck::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sv-mk { background: none; color: var(--accent); font-weight: 700; }
+.sv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
+.sv-link.bad { color: var(--bad); }
+.sv-link:disabled { opacity: .4; }
+.sv-in .sv-acts { margin: 0; }
+.sv-tx { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Pratinjau lembar data tersimpan: hanya baca. Tinggi kotak lembar mengikuti ukuran lembarnya (aturan .pr-prev bawaan), jadi tanpa ruang kosong */
 .sv-pv { box-sizing: border-box; width: min(34rem, calc(100vw - 24px)); }
 .sv-pv .pr-b { box-sizing: border-box; padding: 20px; gap: 14px; }
@@ -2110,7 +2139,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </button>
       <div>
-        <h1 id="kartu-h" tabindex="-1" data-t="kartu.kartu_kerja_surfacing"></h1>
+        <h1 id="kartu-h" tabindex="-1" data-t="kartu.judul_header"></h1>
       </div>
     </div>
     <div class="top-acts">
@@ -2196,7 +2225,7 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </button>
       <div>
-        <h1 id="disp-h" tabindex="-1" data-t="disp.judul"></h1>
+        <h1 id="disp-h" tabindex="-1" data-t="disp.judul_header"></h1>
       </div>
     </div>
     <div class="top-acts">
@@ -2410,8 +2439,10 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
         <div class="sv-bar">
           <div class="sv-bar-in" id="sv-bar-n">
             <h3 class="sv-h" id="sv-lh"></h3>
-            <div class="sv-acts">
+            <div class="sv-acts" id="sv-acts">
               <button type="button" class="sv-ib" id="sv-qo" data-t-aria-label="simpan.cari" data-t-title="simpan.cari"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/></svg></button>
+              <button type="button" class="sv-tb" id="sv-sall" hidden></button><button type="button" class="sv-tb" id="sv-sx" hidden></button>
+              <button type="button" class="sv-ib" id="sv-so"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V4M3 13l3 3 3-3M14 4v12M11 7l3-3 3 3"/></svg></button>
               <button type="button" class="sv-tb" id="sv-imp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span id="sv-imp-t"></span></button>
             </div>
           </div>
@@ -2424,8 +2455,26 @@ html[data-sgc="on"] button .sgm { color: inherit; fill: inherit; }   /* daftar s
           </div>
         </div>
         <ul class="sv-list" id="sv-list"></ul>
+        <div class="sv-foot" id="sv-foot" hidden>
+          <button type="button" class="sv-link" id="sv-tr" hidden></button>
+          <button type="button" class="sv-link bad" id="sv-te" hidden></button>
+          <button type="button" class="sv-link" id="sv-fp" hidden></button>
+          <button type="button" class="sv-link" id="sv-fs" hidden></button>
+          <button type="button" class="sv-link bad" id="sv-fd" hidden></button>
+        </div>
       </section>
     </div>
+    <div class="sv-menu" id="sv-menu" role="menu" hidden>
+      <button type="button" role="menuitem" data-m="view" data-t="simpan.lihat"></button>
+      <button type="button" role="menuitem" data-m="rename" data-t="simpan.ganti_nama"></button>
+      <button type="button" role="menuitem" data-m="dup" data-t="simpan.gandakan"></button>
+      <button type="button" role="menuitem" data-m="pin"></button>
+      <button type="button" role="menuitem" data-m="sel" data-t="simpan.pilih"></button>
+      <button type="button" role="menuitem" data-m="pdf" data-t="simpan.unduh_pdf"></button>
+      <button type="button" role="menuitem" data-m="docx" data-t="simpan.unduh_word"></button>
+      <button type="button" role="menuitem" class="bad" data-m="del" data-t="simpan.hapus"></button>
+    </div>
+    <div class="sv-undo" id="sv-undo" role="status" hidden><span id="sv-undo-t"></span><button type="button" class="sv-link" id="sv-undo-b" data-t="simpan.urungkan"></button></div>
   </dialog>
 
   <dialog class="pr-dlg sv-pv" id="sv-pv" aria-labelledby="sv-pv-t">
@@ -3460,8 +3509,10 @@ var TEKS = {
   // ----- Kartu Kerja -----
   "kartu.kembali_ke_beranda": "Kembali ke beranda",
   "kartu.kartu_kerja_surfacing": "Kartu Kerja Surfacing",
+  "kartu.judul_header": "Surfacing",
   // ----- Kartu Kerja Dispensing -----
   "disp.judul": "Kartu Kerja Dispensing",
+  "disp.judul_header": "Dispensing",
   "disp.menu_desc": "Penyetelan dan fitting frame kacamata.",
   "disp.frame": "Frame",
   "disp.metal": "Metal",
@@ -4411,6 +4462,41 @@ var TEKS = {
   "simpan.gagal": "Gagal menyimpan. Penyimpanan di perangkat penuh atau dimatikan oleh browser. Hapus data lama, atau simpan lewat unduh PDF atau Word.",
       "simpan.pilih_file": "Buka dari file",
   "simpan.timpa_impor": "Isian saat ini akan diganti. Ketuk lagi.",
+  "simpan.menu": "Menu",
+  "simpan.ganti_nama": "Ganti nama",
+  "simpan.gandakan": "Gandakan",
+  "simpan.sematkan": "Sematkan",
+  "simpan.lepas": "Lepas sematan",
+  "simpan.unduh_pdf": "Unduh PDF",
+  "simpan.unduh_word": "Unduh Word",
+  "simpan.salinan": "(salinan)",
+  "simpan.digandakan": "Digandakan:",
+  "simpan.urungkan": "Urungkan",
+  "simpan.ketuk_timpa": "Ketuk lagi untuk menimpa isian",
+  "simpan.urut_baru": "Urut: terbaru. Ketuk untuk urut nama",
+  "simpan.urut_nama": "Urut: nama. Ketuk untuk urut terbaru",
+  "simpan.disematkan": "Disematkan",
+  "simpan.hari_ini": "Hari ini",
+  "simpan.kemarin": "Kemarin",
+  "simpan.minggu_ini": "Minggu ini",
+  "simpan.lebih_lama": "Lebih lama",
+  "simpan.pilih": "Pilih beberapa",
+  "simpan.dipilih": "dipilih",
+  "simpan.semua": "Semua",
+  "simpan.batal": "Batal",
+  "simpan.unduh": "Unduh",
+  "simpan.dari": "dari",
+  "simpan.sampah": "Dihapus baru-baru ini",
+  "simpan.sampah_kosong": "Tidak ada yang dihapus dalam 30 hari terakhir.",
+  "simpan.kembali": "Kembali",
+  "simpan.kosongkan": "Kosongkan",
+  "simpan.pulihkan": "Pulihkan",
+  "simpan.yakin": "Yakin?",
+  "simpan.dipulihkan": "Dipulihkan:",
+  "simpan.dihapus_0": "Dihapus hari ini",
+  "simpan.dihapus_n": "Dihapus {n} hari lalu",
+  "simpan.sisa": "sisa {n} hari",
+  "simpan.dihapus_banyak": "{n} kartu dihapus. Masih ada di Dihapus baru-baru ini.",
 };
 function _T(k) { return Object.prototype.hasOwnProperty.call(TEKS, k) ? TEKS[k] : k; }
 (function () {
@@ -10688,7 +10774,8 @@ $('#kk-file').addEventListener('change', function () { var f = this.files[0]; if
 /* ---------- Simpan di perangkat: kartu kerja tersimpan tanpa unduhan ---------- */
 // Satu daftar untuk kedua kartu (kind sf atau dp) di localStorage. Isinya paket yang sama dengan yang disisipkan di PDF dan Word (kkObj), jadi dimuat lagi lewat kkApply
 var SV_KEY = 'kks-saved-v1';
-var SV = { kind: 'sf', cur: { sf: '', dp: '' }, base: { sf: '', dp: '' }, arm: '', armT: 0, pend: null, q: '', sq: false };   // cur = id kartu tersimpan yang sedang dibuka. base = isi kartu saat dibuka atau terakhir disimpan, pembanding untuk "ada perubahan"
+var SV = { kind: 'sf', cur: { sf: '', dp: '' }, base: { sf: '', dp: '' }, arm: '', armT: 0, pend: null, q: '', sq: false, sort: 'baru', ren: '', mid: '', sw: 0, undo: null, undoT: 0, busy: 0, trash: false, sel: null, vis: [], mbtn: null };
+try { if (localStorage.getItem('kks-sv-sort') === 'nama') SV.sort = 'nama'; } catch (e) { /* abaikan */ }   // cur = id kartu tersimpan yang sedang dibuka. base = isi kartu saat dibuka atau terakhir disimpan, pembanding untuk "ada perubahan"
 function svRead() {
   try {
     var a = JSON.parse(localStorage.getItem(SV_KEY) || '[]');
@@ -10716,13 +10803,23 @@ function svDirty(kind) { return SV.cur[kind] && SV.base[kind] ? svSig(kind) !== 
 function svSave(kind, name, asNew) {
   var list = svRead(), id = SV.cur[kind], ix = -1, o = kkObj(kind);
   if (!asNew && id) list.forEach(function (x, i) { if (x.id === id) ix = i; });
-  var e = { id: ix >= 0 ? id : svId(), kind: kind, name: svName(name) || svSuggest(kind), t: Date.now(), d: JSON.parse(JSON.stringify(o.d)) };
-  if (ix >= 0) list.splice(ix, 1);
+  var eid = ix >= 0 ? id : svId();
+  var e = { id: eid, kind: kind, name: svUniq(list, kind, svName(name) || svSuggest(kind), eid), t: Date.now(), d: JSON.parse(JSON.stringify(o.d)) };
+  if (ix >= 0) { if (list[ix].pin) e.pin = 1; list.splice(ix, 1); }
   list.unshift(e);
   if (!svWrite(list)) return null;
   SV.cur[kind] = e.id; SV.base[kind] = svSig(kind);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) { /* abaikan */ }   // minta browser tidak menghapus data ini saat penyimpanan sempit
   return e;
+}
+// Nama sudah dipakai kartu lain yang sejenis: tambahkan (1), (2), dst. Angka (n) di akhir nama (1-2 digit) dihitung sebagai nomor, jadi tidak bertumpuk
+function svUniq(list, kind, name, selfId) {
+  var used = {};
+  list.forEach(function (x) { if (x.kind === kind && x.id !== selfId) used[x.name.toLowerCase()] = 1; });
+  if (!used[name.toLowerCase()]) return name;
+  var base = name.replace(/\s\(\d{1,2}\)$/, ''), n = 0, c, t;
+  do { c = ' (' + (++n) + ')'; t = base.slice(0, 90 - c.length).trim() + c; } while (used[t.toLowerCase()]);
+  return t;
 }
 function svOpen(id) {
   var e = svRead().filter(function (x) { return x.id === id; })[0];
@@ -10742,52 +10839,284 @@ function svArm(key) {
 function svDisarm() { SV.arm = ''; SV.pend = null; clearTimeout(SV.armT); }
 function svFlash(text, bad) { svDisarm(); if (svDlg.open) svRender({ text: text, bad: !!bad }); else kkToast(text, !!bad); }
 var SV_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+var SV_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], SV_DAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+function svDays(t) { var a = new Date(), b = new Date(t); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((a - b) / 864e5); }
+function svHM(t) { var d = new Date(t); return prP2(d.getHours()) + ':' + prP2(d.getMinutes()); }
+function svGroup(t) { var n = svDays(t); return n <= 0 ? 'hari_ini' : n === 1 ? 'kemarin' : n < 7 ? 'minggu_ini' : 'lebih_lama'; }
+function svWhen(t, short) {   // short: di dalam kelompok "Hari ini" dan "Kemarin" cukup jamnya
+  var g = svGroup(t), d = new Date(t);
+  if (g === 'hari_ini' || g === 'kemarin') return short ? svHM(t) : _T('simpan.' + g) + ' ' + svHM(t);
+  if (g === 'minggu_ini') return SV_DAY[d.getDay()] + ' ' + svHM(t);
+  return d.getDate() + ' ' + SV_MON[d.getMonth()] + ' ' + d.getFullYear();
+}
+function svHay(x) { var i = (x.d && x.d.id) || {}; return [x.name, svStamp(x.t), svWhen(x.t), i.nama, i.nim, i.lokasi, i.tahun].join(' ').toLowerCase(); }
+// Miniatur lembar 1: dirender malas saat barisnya terlihat, hasilnya disimpan di memori (kunci: id + waktu simpan)
+var SV_TH = {}, SV_IO = null;
+function svThumb(e) {
+  var k = e.id + '@' + e.t;
+  if (!SV_TH[k]) SV_TH[k] = svWith(e, function (sf) {
+    var c = sf ? prCard() : dpCard(), g = svStrip(PRX.svg(sf ? PRX.page1(c) : PRX.dpPage(c)));
+    if (g.indexOf('xmlns=') < 0) g = g.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(g);
+  });
+  return SV_TH[k];
+}
+var SV_Q = [], SV_QT = 0;
+function svPump() {   // paling banyak 2 miniatur per giliran, dan berhenti jika sudah lewat 24 ms
+  SV_QT = 0;
+  var n = 0, t0 = Date.now();
+  while (SV_Q.length && n < 2 && Date.now() - t0 < 24) { var j = SV_Q.shift(); if (j.el.isConnected && !j.el.querySelector('img')) j.fill(j.el); n++; }
+  if (SV_Q.length) svIdle();
+}
+function svIdle() { if (SV_QT) return; SV_QT = 1; (window.requestIdleCallback || function (f) { return setTimeout(f, 40); })(svPump, { timeout: 400 }); }
+function svThumbs(shown) {
+  var by = {}, fill = function (el) {
+    var e = by[el.getAttribute('data-id')];
+    if (!e) return;
+    try { var im = document.createElement('img'); im.alt = ''; im.src = svThumb(e); el.appendChild(im); } catch (x) { /* tanpa miniatur */ }
+  };
+  shown.forEach(function (x) { by[x.id] = x; });
+  var els = $$('#sv-list .sv-th[data-id]');
+  if (SV_IO) SV_IO.disconnect();
+  SV_Q.length = 0;
+  var go = function (el) { SV_Q.push({ el: el, fill: fill }); svIdle(); };
+  if (!('IntersectionObserver' in window)) { els.forEach(go); return; }
+  SV_IO = new IntersectionObserver(function (en) { en.forEach(function (r) { if (r.isIntersecting) { SV_IO.unobserve(r.target); go(r.target); } }); }, { root: $('#sv-list') });
+  els.forEach(function (el) { SV_IO.observe(el); });
+}
+function svMark(el, text, q) {   // teks yang cocok dengan pencarian disorot
+  var i = q ? text.toLowerCase().indexOf(q) : -1;
+  if (i < 0) { el.appendChild(document.createTextNode(text)); return; }
+  var mk = document.createElement('mark'); mk.className = 'sv-mk'; mk.textContent = text.substr(i, q.length);
+  el.appendChild(document.createTextNode(text.slice(0, i))); el.appendChild(mk); el.appendChild(document.createTextNode(text.slice(i + q.length)));
+}
+function svHit(x, q) {   // kolom identitas yang cocok jika nama simpanan tidak cocok
+  var i = (x.d && x.d.id) || {}, f = [['nama', 'Nama'], ['nim', 'NIM'], ['lokasi', 'Lokasi'], ['tahun', 'Tahun']];
+  for (var j = 0; j < f.length; j++) { var v = String(i[f[j][0]] || ''); if (v.toLowerCase().indexOf(q) >= 0) return [f[j][1], v]; }
+  return null;
+}
 function svRender(flash) {
+  svMenuHide();
+  if (SV.trash) { svRenderTrash(flash); return; }
   var kind = SV.kind, list = svRead().filter(function (x) { return x.kind === kind; }), cur = SV.cur[kind];
   var curE = list.filter(function (x) { return x.id === cur; })[0];
   if (cur && !curE) { cur = SV.cur[kind] = ''; SV.base[kind] = ''; }   // yang dibuka sudah terhapus
   if (!list.length && (SV.q || SV.sq)) { SV.q = ''; SV.sq = false; $('#sv-q').value = ''; }   // daftar kosong: pencarian ikut ditutup
-  var q = SV.q.trim().toLowerCase();   // cari di nama dan tanggal simpan
-  var shown = q ? list.filter(function (x) { return (x.name + ' ' + svStamp(x.t)).toLowerCase().indexOf(q) >= 0; }) : list;
-  $('#sv-bar-n').hidden = SV.sq; $('#sv-bar-s').hidden = !SV.sq; $('#sv-qo').disabled = !list.length;   // bar daftar: judul + aksi, atau kotak cari (tinggi sama)
-  $('#sv-lh').textContent = _T('simpan.daftar');
+  var q = SV.q.trim().toLowerCase(), byName = SV.sort === 'nama';   // cari di nama, tanggal, dan isian identitas (nama, NIM, lokasi)
+  var shown = (q ? list.filter(function (x) { return svHay(x).indexOf(q) >= 0; }) : list.slice()).sort(function (a, b) {
+    if (!!a.pin !== !!b.pin) return a.pin ? -1 : 1;
+    return byName ? a.name.localeCompare(b.name, 'id', { sensitivity: 'base', numeric: true }) : b.t - a.t;
+  });
+  SV.vis = shown.map(function (x) { return x.id; });
+  if (SV.sel) Object.keys(SV.sel).forEach(function (k) { if (!list.some(function (x) { return x.id === k; })) delete SV.sel[k]; });
+  var nsel = SV.sel ? Object.keys(SV.sel).length : 0, tc = svTRead().filter(function (x) { return x.e.kind === kind; }).length;
+  $('#sv-bar-n').hidden = SV.sq && !SV.sel; $('#sv-bar-s').hidden = !SV.sq || !!SV.sel; $('#sv-qo').disabled = !list.length;
+  $('#sv-acts').hidden = false;
+  ['sv-qo', 'sv-so', 'sv-imp'].forEach(function (i) { $('#' + i).hidden = !!SV.sel; });
+  ['sv-sall', 'sv-sx'].forEach(function (i) { $('#' + i).hidden = !SV.sel; });
+  $('#sv-sall').textContent = _T('simpan.semua'); $('#sv-sx').textContent = _T('simpan.batal');
+  var ft = SV.sel ? ['sv-fp', 'sv-fs', 'sv-fd'] : tc ? ['sv-tr'] : [];
+  ['sv-tr', 'sv-te', 'sv-fp', 'sv-fs', 'sv-fd'].forEach(function (i) { $('#' + i).hidden = ft.indexOf(i) < 0; });
+  $('#sv-foot').hidden = !ft.length;
+  $('#sv-tr').textContent = _T('simpan.sampah') + ' \u00b7 ' + tc;
+  $('#sv-fp').textContent = _T('simpan.sematkan'); $('#sv-fs').textContent = _T('simpan.unduh'); $('#sv-fd').textContent = _T('simpan.hapus');
+  ['sv-fp', 'sv-fs', 'sv-fd'].forEach(function (i) { $('#' + i).disabled = !nsel; });
+  var so = $('#sv-so'), sl = _T(byName ? 'simpan.urut_nama' : 'simpan.urut_baru');
+  so.classList.toggle('on', byName); so.setAttribute('aria-label', sl); so.title = sl; so.disabled = list.length < 2;
+  $('#sv-lh').textContent = SV.sel ? nsel + ' ' + _T('simpan.dipilih') : _T('simpan.daftar');
   $('#sv-sub').textContent = _T('simpan.judul_' + kind);
   var st = $('#sv-st'), dirty = svDirty(kind), cls = '', txt = '';
   if (flash) { cls = flash.bad ? 'bad' : flash.plain ? '' : 'ok'; txt = flash.text; }
   else if (SV.arm === 'imp') { cls = 'warn'; txt = _T('simpan.timpa_impor'); }
   else if (curE && dirty) { cls = 'warn'; txt = _T('simpan.status_ubah'); }
+  else if (q) txt = shown.length + ' ' + _T('simpan.dari') + ' ' + list.length;
   st.className = 'sv-st' + (cls ? ' ' + cls : ''); st.textContent = txt;
   $('#sv-ok').textContent = _T('simpan.simpan');
   $('#sv-new').hidden = !curE;
   var ib = $('#sv-imp'), armedImp = SV.arm === 'imp';
   ib.classList.toggle('armed', armedImp);
   $('#sv-imp-t').textContent = _T(armedImp ? 'simpan.timpa' : 'simpan.pilih_file');
-  var ul = $('#sv-list'), focus = null;
-  ul.textContent = '';
-  if (!shown.length) { var e0 = document.createElement('li'); e0.className = 'sv-empty'; e0.textContent = _T(list.length ? 'simpan.tidak_ada' : 'simpan.kosong'); ul.appendChild(e0); }
+  var ul = $('#sv-list'), focus = null, grp = null;
+  var sy = ul.scrollTop; SV.busy = 1; ul.textContent = '';
+  if (!shown.length) {
+    var e0 = document.createElement('li'); e0.className = 'sv-empty'; e0.textContent = _T(list.length ? 'simpan.tidak_ada' : 'simpan.kosong');
+    if (list.length) {
+      var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'sv-link'; cb.style.cssText = 'display:block;margin:8px auto 0'; cb.textContent = _T('home.hapus_pencarian');
+      cb.addEventListener('click', function () { SV.q = ''; SV.sq = false; $('#sv-q').value = ''; svRender(); });
+      e0.appendChild(cb);
+    }
+    ul.appendChild(e0);
+  }
   shown.forEach(function (x) {
-    var li = document.createElement('li'), tx = document.createElement('button'), n = document.createElement('b'), m = document.createElement('small');
-    li.className = 'sv-it' + (x.id === cur ? ' on' : ''); tx.className = 'sv-tx'; n.className = 'sv-n';
-    tx.type = 'button'; tx.setAttribute('data-a', 'view'); tx.setAttribute('data-id', x.id); tx.title = _T('simpan.lihat');
-    n.textContent = x.name; n.title = x.name;
-    m.textContent = svStamp(x.t);
-    if (x.id === cur) { var c = document.createElement('span'); c.className = 'sv-cur'; c.textContent = _T('simpan.sedang_dibuka'); m.appendChild(c); }
-    tx.appendChild(n); tx.appendChild(m); li.appendChild(tx);
-    [['open', 'simpan.buka', 'simpan.timpa'], ['del', 'simpan.hapus', 'simpan.yakin_hapus']].forEach(function (a) {
-      var b = document.createElement('button'), armed = SV.arm === a[0] + ':' + x.id;
-      b.type = 'button'; b.className = 'ghost' + (armed ? ' armed' : '');
-      b.setAttribute('data-a', a[0]); b.setAttribute('data-id', x.id);
-      if (a[0] === 'del' && !armed) { b.innerHTML = SV_TRASH; b.setAttribute('aria-label', _T(a[1])); b.title = _T(a[1]); }   // Hapus: ikon tempat sampah. Setelah diketuk berubah jadi teks "Hapus?"
-      else b.textContent = _T(armed ? a[2] : a[1]);
-      if (armed) focus = b;
-      li.appendChild(b);
-    });
-    ul.appendChild(li);
+    var g = x.pin ? 'disematkan' : byName ? '' : svGroup(x.t);
+    if (g !== grp) {
+      grp = g;
+      if (g) { var h = document.createElement('li'); h.className = 'sv-gh'; h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3'); h.textContent = _T('simpan.' + g); ul.appendChild(h); }
+    }
+    var li = document.createElement('li'), inn = document.createElement('div'), th = document.createElement('span'), tw = document.createElement('span'), n = document.createElement('b'), m = document.createElement('small');
+    var on = x.id === cur, armed = SV.arm === 'open:' + x.id, k = x.id + '@' + x.t;
+    li.className = 'sv-it' + (on ? ' on' : '') + (armed ? ' arm' : '') + (SV.sel && SV.sel[x.id] ? ' sel' : ''); li.setAttribute('data-id', x.id);
+    li.innerHTML = '<span class="sv-sw" aria-hidden="true">' + SV_TRASH + '</span>';
+    inn.className = 'sv-in'; th.className = 'sv-th'; tw.className = 'sv-tw'; n.className = 'sv-n';
+    if (SV_TH[k]) { var im = document.createElement('img'); im.alt = ''; im.src = SV_TH[k]; th.appendChild(im); } else th.setAttribute('data-id', x.id);
+    if (SV.sel) { var ck = document.createElement('span'); ck.className = 'sv-ck'; th.appendChild(ck); }
+    svMark(n, x.name, q); n.title = x.name;
+    if (on) { var dt = document.createElement('span'); dt.className = 'sv-dot'; dt.setAttribute('role', 'img'); dt.setAttribute('aria-label', _T('simpan.sedang_dibuka')); n.insertBefore(dt, n.firstChild); }
+    var hit = q && !armed && x.name.toLowerCase().indexOf(q) < 0 ? svHit(x, q) : null;
+    if (hit) { m.appendChild(document.createTextNode(hit[0] + ': ')); svMark(m, hit[1], q); } else m.textContent = armed ? _T('simpan.ketuk_timpa') : svWhen(x.t, !x.pin && !byName);
+    m.title = svStamp(x.t);
+    if (armed) m.className = 'warn';
+    tw.appendChild(n); tw.appendChild(m);
+    if (x.id === SV.ren) {
+      var rw = document.createElement('div'), rn = document.createElement('input'), done = false;
+      rw.className = 'sv-rnw'; rn.type = 'text'; rn.className = 'sv-rn'; rn.maxLength = 90; rn.value = x.name;
+      rn.setAttribute('aria-label', _T('simpan.ganti_nama')); rn.setAttribute('enterkeyhint', 'done');
+      rw.appendChild(th); rw.appendChild(rn); inn.appendChild(rw); focus = rn;
+      var fin = function (ok) { if (done || SV.busy) return; done = true; svRename(x.id, rn.value, ok); };
+      rn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); fin(true); } else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fin(false); } });
+      rn.addEventListener('blur', function () { fin(true); });
+    } else {
+      var tx = document.createElement('button');
+      tx.type = 'button'; tx.className = 'sv-tx'; tx.setAttribute('data-a', SV.sel ? 'sel' : 'open'); tx.setAttribute('data-id', x.id);
+      tx.appendChild(th); tx.appendChild(tw); inn.appendChild(tx);
+      if (armed) focus = tx;
+    }
+    var mo = document.createElement('button');
+    mo.type = 'button'; mo.className = 'sv-ib'; mo.setAttribute('data-a', 'menu'); mo.setAttribute('data-id', x.id);
+    mo.setAttribute('aria-haspopup', 'menu'); mo.setAttribute('aria-label', _T('simpan.menu') + ': ' + x.name);
+    mo.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+    if (!SV.sel) inn.appendChild(mo);
+    li.appendChild(inn); ul.appendChild(li);
   });
-  if (focus) focus.focus();
+  SV.busy = 0; ul.scrollTop = sy;
+  if (focus) { focus.focus(); if (focus.select) focus.select(); }
+  svThumbs(shown);
+}
+function svMenuHide(ret) { var m = $('#sv-menu'), b = SV.mbtn; if (m) m.hidden = true; SV.mid = ''; SV.mbtn = null; if (b) { b.setAttribute('aria-expanded', 'false'); if (ret && b.isConnected) b.focus(); } }
+function svMenuShow(btn, id) {
+  var m = $('#sv-menu'), x = svRead().filter(function (y) { return y.id === id; })[0];
+  if (!m.hidden && SV.mid === id) { svMenuHide(); return; }
+  if (!x) return;
+  SV.mid = id; SV.mbtn = btn; btn.setAttribute('aria-expanded', 'true'); m.querySelector('[data-m="pin"]').textContent = _T(x.pin ? 'simpan.lepas' : 'simpan.sematkan');
+  m.hidden = false;
+  var r = btn.getBoundingClientRect(), d = svDlg.getBoundingClientRect(), h = m.offsetHeight, top = r.bottom - d.top + 2;
+  if (top + h > d.height - 8) top = r.top - d.top - h - 2;
+  m.style.top = Math.max(8, top) + 'px'; m.style.right = Math.max(8, d.right - r.right) + 'px';
+  m.querySelector('button').focus();
+}
+function svMut(id, fn) {   // ubah satu catatan lalu tulis ulang daftar; gagal tulis: pesan galat
+  var list = svRead(), x = list.filter(function (y) { return y.id === id; })[0];
+  if (!x) { svRender(); return null; }
+  fn(x, list);
+  if (!svWrite(list)) { svRender({ text: _T('simpan.gagal'), bad: true }); return null; }
+  return x;
+}
+function svRename(id, v, ok) {
+  SV.ren = '';
+  var n = svName(v);
+  if (ok && n) svMut(id, function (x, list) { var u = svUniq(list, x.kind, n, id); if (u === x.name) return; x.name = u; if (SV.cur[x.kind] === id) $('#sv-nama').value = u; });
+  svRender();
+}
+function svPin(id) { if (svMut(id, function (x) { if (x.pin) delete x.pin; else x.pin = 1; })) svRender(); }
+function svDup(id) {
+  var c = null;
+  if (!svMut(id, function (x, list) { c = JSON.parse(JSON.stringify(x)); delete c.pin; c.id = svId(); c.t = Date.now(); c.name = svUniq(list, x.kind, svName(x.name.slice(0, 78) + ' ' + _T('simpan.salinan')), c.id); list.unshift(c); })) return;
+  svRender({ text: _T('simpan.digandakan') + ' ' + c.name, plain: true });
+}
+function svUndoHide() { clearTimeout(SV.undoT); SV.undo = null; $('#sv-undo').hidden = true; }
+function svDelete(id) {   // langsung terhapus, dengan Urungkan beberapa detik
+  var list = svRead(), ix = -1, e;
+  list.forEach(function (x, i) { if (x.id === id) ix = i; });
+  if (ix < 0) { svRender(); return; }
+  e = list.splice(ix, 1)[0];
+  if (!svWrite(list)) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
+  var tr = svTRead(); tr.unshift({ e: e, del: Date.now() }); svTWrite(tr);
+  var was = SV.cur[e.kind] === id, base = SV.base[e.kind];
+  if (was) { SV.cur[e.kind] = ''; SV.base[e.kind] = ''; }
+  clearTimeout(SV.undoT); SV.undo = { e: e, ix: ix, was: was, base: base };
+  $('#sv-undo-t').textContent = _T('simpan.dihapus') + ' ' + e.name; $('#sv-undo').hidden = false;
+  SV.undoT = setTimeout(svUndoHide, 6000);
+  svDisarm(); svRender();
+}
+function svDownload(ids, fmt) {   // unduh satu atau banyak kartu sebagai PDF atau Word (data kartu ikut tersimpan di dalam filenya)
+  var pdf = fmt === 'pdf', used = {};
+  var es = svRead().filter(function (x) { return ids.indexOf(x.id) >= 0; });
+  if (!es.length) { svRender(); return; }
+  try {
+    var os = es.map(function (e) {
+      var o = svWith(e, function (sf) {
+        var c = sf ? prCard() : dpCard();
+        c.kkd = kkPack(e.kind);
+        return { data: pdf ? (sf ? PRX.pdf(c) : PRX.dpPdf(c)) : (sf ? PRX.docx(c) : PRX.dpDocx(c)), name: (sf ? kkName(PRS.file, prAuto(c)) : kkName(DPS.file, dpAuto(c))) + (pdf ? '.pdf' : '.docx') };
+      }), nm = o.name, n = 1;
+      while (used[nm]) nm = o.name.replace(/(\.\w+)$/, ' (' + (++n) + ')$1');
+      used[nm] = 1; o.name = nm;
+      return o;
+    });
+    os.forEach(function (o, i) { setTimeout(function () { prSaveFile(o.data, o.name, pdf); }, i * 350); });   // jeda antar unduhan supaya browser tidak memblokir
+    svFlash(_T(pdf ? 'cetak.pdf_diunduh' : 'cetak.word_diunduh') + ' ' + (os.length === 1 ? os[0].name : os.length + ' file'));
+  } catch (x) { svFlash(_T('cetak.gagal'), true); }
+}
+var SV_TKEY = 'kks-trash-v1', SV_TTL = 30 * 864e5;   // tempat sampah: {e: catatan, del: waktu dihapus}, otomatis dibuang setelah 30 hari
+function svTRead() {
+  try {
+    var a = JSON.parse(localStorage.getItem(SV_TKEY) || '[]'), n = Date.now();
+    return Array.isArray(a) ? a.filter(function (x) { return x && x.e && typeof x.e.id === 'string' && (x.e.kind === 'sf' || x.e.kind === 'dp') && n - x.del < SV_TTL; }) : [];
+  } catch (e) { return []; }
+}
+function svTWrite(a) { try { localStorage.setItem(SV_TKEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+function svRestore(id) {
+  var tr = svTRead(), t = tr.filter(function (x) { return x.e.id === id; })[0];
+  if (!t) { svRender(); return; }
+  var list = svRead(); t.e.name = svUniq(list, t.e.kind, t.e.name, t.e.id); list.unshift(t.e);
+  if (!svWrite(list)) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
+  svTWrite(tr.filter(function (x) { return x.e.id !== id; }));
+  svRender({ text: _T('simpan.dipulihkan') + ' ' + t.e.name, plain: true });
+}
+function svPurge(ids) {   // ids = null: kosongkan semua kartu sejenis
+  var kind = SV.kind;
+  svTWrite(svTRead().filter(function (x) { return ids ? ids.indexOf(x.e.id) < 0 : x.e.kind !== kind; }));
+  svRender();
+}
+function svDeleteMany(ids) {
+  var list = svRead(), gone = list.filter(function (x) { return ids.indexOf(x.id) >= 0; });
+  if (!gone.length) { svRender(); return; }
+  if (!svWrite(list.filter(function (x) { return ids.indexOf(x.id) < 0; }))) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
+  var tr = svTRead(), now = Date.now();
+  gone.forEach(function (x) { tr.unshift({ e: x, del: now }); if (SV.cur[x.kind] === x.id) { SV.cur[x.kind] = ''; SV.base[x.kind] = ''; } });
+  svTWrite(tr); SV.sel = null; svUndoHide();
+  svRender({ text: _T('simpan.dihapus_banyak').replace('{n}', gone.length), plain: true });
+}
+function svRenderTrash(flash) {
+  var kind = SV.kind, items = svTRead().filter(function (x) { return x.e.kind === kind; }), ul = $('#sv-list'), st = $('#sv-st'), now = Date.now();
+  $('#sv-bar-n').hidden = false; $('#sv-bar-s').hidden = true; $('#sv-acts').hidden = true;
+  $('#sv-lh').textContent = _T('simpan.sampah'); $('#sv-sub').textContent = _T('simpan.judul_' + kind);
+  st.className = 'sv-st' + (flash ? (flash.bad ? ' bad' : flash.plain ? '' : ' ok') : ''); st.textContent = flash ? flash.text : '';
+  $('#sv-new').hidden = true; $('#sv-foot').hidden = false;
+  ['sv-tr', 'sv-te'].forEach(function (i) { $('#' + i).hidden = false; });
+  ['sv-fp', 'sv-fs', 'sv-fd'].forEach(function (i) { $('#' + i).hidden = true; });
+  $('#sv-tr').textContent = '\u2039 ' + _T('simpan.kembali');
+  var te = $('#sv-te'); te.hidden = !items.length; te.textContent = _T(SV.arm === 'purgeall' ? 'simpan.yakin' : 'simpan.kosongkan');
+  var sy = ul.scrollTop; SV.busy = 1; ul.textContent = '';
+  if (!items.length) { var e0 = document.createElement('li'); e0.className = 'sv-empty'; e0.textContent = _T('simpan.sampah_kosong'); ul.appendChild(e0); }
+  items.forEach(function (x) {
+    var li = document.createElement('li'), inn = document.createElement('div'), tw = document.createElement('span'), nm = document.createElement('b'), sm = document.createElement('small'), ac = document.createElement('span');
+    var d = Math.floor((now - x.del) / 864e5);
+    li.className = 'sv-it'; inn.className = 'sv-in'; tw.className = 'sv-tw'; nm.className = 'sv-n'; ac.className = 'sv-acts';
+    nm.textContent = x.e.name; nm.title = x.e.name;
+    sm.textContent = _T(d ? 'simpan.dihapus_n' : 'simpan.dihapus_0').replace('{n}', d) + ' \u00b7 ' + _T('simpan.sisa').replace('{n}', Math.max(0, 30 - d));
+    tw.appendChild(nm); tw.appendChild(sm); inn.appendChild(tw);
+    [['restore', 'simpan.pulihkan'], ['purge', 'simpan.hapus']].forEach(function (a) {
+      var b = document.createElement('button'), arm = a[0] === 'purge' && SV.arm === 'purge:' + x.e.id;
+      b.type = 'button'; b.className = 'sv-tb' + (arm ? ' armed' : ''); b.setAttribute('data-a', a[0]); b.setAttribute('data-id', x.e.id);
+      b.textContent = _T(arm ? 'simpan.yakin' : a[1]); ac.appendChild(b);
+    });
+    inn.appendChild(ac); li.appendChild(inn); ul.appendChild(li);
+  });
+  SV.busy = 0; ul.scrollTop = sy;
 }
 function svShow(kind) {
-  SV.kind = kind; svDisarm(); SV.q = ''; SV.sq = false; $('#sv-q').value = '';
+  SV.kind = kind; svDisarm(); SV.q = ''; SV.sq = false; $('#sv-q').value = ''; SV.trash = false; SV.sel = null;
   var cur = SV.cur[kind], e = svRead().filter(function (x) { return x.id === cur; })[0];
   $('#sv-nama').value = e ? e.name : svSuggest(kind);
   svRender();
@@ -10810,26 +11139,125 @@ $('#sv-qx').addEventListener('click', function () { SV.q = ''; SV.sq = false; $(
 $('#sv-close').addEventListener('click', function () { svDlg.close(); });
 svDlg.addEventListener('click', function (ev) { if (ev.target === svDlg) svDlg.close(); });
 svDlg.addEventListener('close', function () { svDisarm(); svDlg.classList.remove('drag'); });
-// Hapus selalu butuh dua ketukan. Buka butuh dua ketukan hanya jika isian yang sedang dikerjakan akan tertimpa dan belum tersimpan
+// Ketuk baris = buka. Jika isian yang sedang dikerjakan akan tertimpa dan belum tersimpan, butuh ketukan kedua. Aksi lain ada di menu "..." di tiap baris
 $('#sv-list').addEventListener('click', function (ev) {
+  if (SV.sw || SV.lp) { SV.sw = 0; SV.lp = 0; return; }
   var b = ev.target.closest ? ev.target.closest('button[data-a]') : null;
   if (!b) return;
-  var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), key = a + ':' + id, kind = SV.kind;
-  if (a === 'view') { svPreview(id); return; }
-  if ((a === 'del' || svDirty(kind)) && SV.arm !== key) { svArm(key); return; }
+  var id = b.getAttribute('data-id'), key = 'open:' + id;
+  var a0 = b.getAttribute('data-a');
+  if (a0 === 'menu') { svMenuShow(b, id); return; }
+  if (a0 === 'sel') { if (SV.sel[id]) delete SV.sel[id]; else SV.sel[id] = 1; if (!Object.keys(SV.sel).length) SV.sel = null; svRender(); return; }
+  if (a0 === 'restore') { svRestore(id); return; }
+  if (a0 === 'purge') { if (SV.arm !== 'purge:' + id) { svArm('purge:' + id); return; } svDisarm(); svPurge([id]); return; }
+  if (svDirty(SV.kind) && SV.arm !== key) { svArm(key); return; }
   svDisarm();
   var e = svRead().filter(function (x) { return x.id === id; })[0];
   if (!e) { svRender(); return; }
-  if (a === 'del') {
-    if (!svWrite(svRead().filter(function (x) { return x.id !== id; }))) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
-    if (SV.cur[kind] === id) { SV.cur[kind] = ''; SV.base[kind] = ''; }
-    svRender({ text: _T('simpan.dihapus') + ' ' + (e.name.length > 36 ? e.name.slice(0, 35) + '\u2026' : e.name), plain: true });
-  } else {
-    svOpen(id);
-    svDlg.close();
-    kkToast(_T('simpan.dibuka') + ' ' + e.name);
+  svOpen(id); svDlg.close();
+  kkToast(_T('simpan.dibuka') + ' ' + e.name);
+});
+$('#sv-menu').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button[data-m]');
+  if (!b) return;
+  var a = b.getAttribute('data-m'), id = SV.mid;
+  svMenuHide();
+  if (a === 'view') svPreview(id);
+  else if (a === 'rename') { SV.ren = id; svRender(); }
+  else if (a === 'dup') svDup(id);
+  else if (a === 'pin') svPin(id);
+  else if (a === 'sel') { SV.sel = {}; SV.sel[id] = 1; svRender(); }
+  else if (a === 'pdf' || a === 'docx') svDownload([id], a);
+  else if (a === 'del') svDelete(id);
+});
+svDlg.addEventListener('click', function (ev) { if (!ev.target.closest('#sv-menu, [data-a="menu"]')) svMenuHide(); }, true);
+$('#sv-list').addEventListener('scroll', svMenuHide);
+$('#sv-so').addEventListener('click', function () {
+  SV.sort = SV.sort === 'nama' ? 'baru' : 'nama';
+  try { localStorage.setItem('kks-sv-sort', SV.sort); } catch (x) { /* abaikan */ }
+  svDisarm(); svRender();
+});
+$('#sv-undo-b').addEventListener('click', function () {
+  var u = SV.undo;
+  svUndoHide();
+  if (!u) return;
+  var list = svRead();
+  list.splice(Math.min(u.ix, list.length), 0, u.e);
+  if (!svWrite(list)) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
+  svTWrite(svTRead().filter(function (x) { return x.e.id !== u.e.id; }));
+  if (u.was) { SV.cur[u.e.kind] = u.e.id; SV.base[u.e.kind] = u.base; }
+  svRender();
+});
+svDlg.addEventListener('close', function () { svUndoHide(); svMenuHide(); SV.ren = ''; SV.sel = null; SV.trash = false; });
+$('#sv-menu').addEventListener('keydown', function (ev) {
+  var bs = Array.prototype.slice.call(this.querySelectorAll('button')), i = bs.indexOf(document.activeElement), k = ev.key;
+  if (k === 'ArrowDown') i = (i + 1) % bs.length;
+  else if (k === 'ArrowUp') i = (i - 1 + bs.length) % bs.length;
+  else if (k === 'Home') i = 0;
+  else if (k === 'End') i = bs.length - 1;
+  else if (k === 'Escape' || k === 'Tab') { if (k === 'Escape') { ev.preventDefault(); ev.stopPropagation(); } svMenuHide(true); return; }
+  else return;
+  ev.preventDefault(); bs[i].focus();
+});
+$('#sv-list').addEventListener('keydown', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-a="menu"]');
+  if (b && ev.key === 'ArrowDown') { ev.preventDefault(); b.click(); }
+});
+$('#sv-list').addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.sv-it')) ev.preventDefault(); });
+$('#sv-tr').addEventListener('click', function () { SV.trash = !SV.trash; svDisarm(); svRender(); });
+$('#sv-te').addEventListener('click', function () { if (SV.arm !== 'purgeall') { svArm('purgeall'); return; } svDisarm(); svPurge(null); });
+$('#sv-sx').addEventListener('click', function () { SV.sel = null; svRender(); });
+$('#sv-sall').addEventListener('click', function () {
+  var all = SV.vis.length && SV.vis.every(function (i) { return SV.sel[i]; });
+  SV.sel = {}; if (!all) SV.vis.forEach(function (i) { SV.sel[i] = 1; });
+  svRender();
+});
+$('#sv-fs').addEventListener('click', function () { svDownload(Object.keys(SV.sel || {}), 'pdf'); });
+$('#sv-fd').addEventListener('click', function () { svDeleteMany(Object.keys(SV.sel || {})); });
+$('#sv-fp').addEventListener('click', function () {
+  var ids = Object.keys(SV.sel || {}), list = svRead(), xs = list.filter(function (x) { return ids.indexOf(x.id) >= 0; }), all = xs.length && xs.every(function (x) { return x.pin; });
+  xs.forEach(function (x) { if (all) delete x.pin; else x.pin = 1; });
+  if (!svWrite(list)) { svRender({ text: _T('simpan.gagal'), bad: true }); return; }
+  SV.sel = null; svRender();
+});
+// Geser baris ke kiri untuk menghapus (layar sentuh)
+var SWP = null, LPT = 0;
+function svLpCancel() { clearTimeout(LPT); LPT = 0; }
+function svSwEnd(ev) {
+  svLpCancel();
+  var s = SWP; SWP = null;
+  if (!s || !s.on) return;
+  SV.sw = 1; setTimeout(function () { SV.sw = 0; }, 80);
+  s.inn.classList.add('rel');
+  if (ev.type === 'pointerup' && s.dx < -s.li.offsetWidth * 0.35) { s.inn.style.transform = 'translateX(-100%)'; setTimeout(function () { svDelete(s.li.getAttribute('data-id')); }, 170); }
+  else s.inn.style.transform = '';
+}
+$('#sv-list').addEventListener('pointerdown', function (ev) {
+  var li = ev.pointerType !== 'mouse' && ev.target.closest && ev.target.closest('.sv-it');
+  SV.lp = 0; svLpCancel();
+  if (li && !SV.sel && !SV.trash && !ev.target.closest('input')) SWP = { li: li, inn: li.querySelector('.sv-in'), x: ev.clientX, y: ev.clientY, dx: 0, on: false };
+  if (SWP && ev.target.closest('.sv-tx')) {   // tekan lama (0,45 dtk) pada baris: masuk mode pilih dengan baris itu terpilih
+    var lid = li.getAttribute('data-id');
+    LPT = setTimeout(function () {
+      LPT = 0; SWP = null; SV.lp = 1; svMenuHide();
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) { /* abaikan */ } }
+      SV.sel = {}; SV.sel[lid] = 1; svRender();
+    }, 450);
   }
 });
+$('#sv-list').addEventListener('pointermove', function (ev) {
+  var s = SWP;
+  if (!s) return;
+  var dx = ev.clientX - s.x, dy = ev.clientY - s.y;
+  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) svLpCancel();
+  if (!s.on) {
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    s.on = true; svMenuHide();
+    try { s.li.setPointerCapture(ev.pointerId); } catch (x) { /* abaikan */ }
+  }
+  s.dx = Math.min(0, dx); s.inn.classList.remove('rel'); s.inn.style.transform = 'translateX(' + s.dx + 'px)';
+});
+['pointerup', 'pointercancel'].forEach(function (t) { $('#sv-list').addEventListener(t, svSwEnd); });
 // Impor: sama dengan Buka, isian yang belum tersimpan baru ditimpa setelah ketukan kedua. File yang sudah dipilih (lewat seret) menunggu ketukan itu
 $('#sv-imp').addEventListener('click', function () {
   if (svDirty(SV.kind) && SV.arm !== 'imp') { svArm('imp'); return; }
@@ -10842,15 +11270,13 @@ function svStrip(s) {   // PRX.svg menaruh semua kolom yang bisa diketuk (ikon p
   var i = s.lastIndexOf('<g stroke="none">');
   return i < 0 ? s : s.slice(0, i) + '</svg>';
 }
-function svSheets(e) {
+function svWith(e, fn) {
   var kind = e.kind, sf = kind === 'sf', I = sf ? PRS : DPS;
   var K = sf ? ['od', 'os', 'pre', 'osSame'] : ['dpod', 'dpos', 'dp', 'dpSame'], G = sf ? ['sfA', 'sfB'] : ['dpA', 'dpB'];
   var bk = { s: K.map(function (k) { return S[k]; }), g: G.map(function (k) { return SIG[k]; }), n: G.map(function (k) { return SIGN[k]; }), i: JSON.parse(JSON.stringify(I)), p2: DP2 };
   try {
     kkSet(kind, JSON.parse(JSON.stringify(e.d)));
-    var c, ops;
-    if (sf) { c = prCard(); ops = [PRX.page1(c), PRX.page2()]; } else { c = dpCard(); ops = [PRX.dpPage(c), PRX.dpPage2(c)]; }
-    return ops.map(function (o, i) { return '<div data-pg="' + (i + 1) + '"' + (i ? ' hidden' : '') + '>' + svStrip(PRX.svg(o)) + '</div>'; }).join('');
+    return fn(sf);
   } finally {
     K.forEach(function (k, i) { S[k] = bk.s[i]; });
     G.forEach(function (k, i) {
@@ -10861,6 +11287,13 @@ function svSheets(e) {
     Object.keys(bk.i).forEach(function (k) { I[k] = bk.i[k]; });
     DP2 = bk.p2;
   }
+}
+function svSheets(e) {
+  return svWith(e, function (sf) {
+    var c, ops;
+    if (sf) { c = prCard(); ops = [PRX.page1(c), PRX.page2()]; } else { c = dpCard(); ops = [PRX.dpPage(c), PRX.dpPage2(c)]; }
+    return ops.map(function (o, i) { return '<div data-pg="' + (i + 1) + '"' + (i ? ' hidden' : '') + '>' + svStrip(PRX.svg(o)) + '</div>'; }).join('');
+  });
 }
 var pvDlg = $('#sv-pv'), PV = { id: '', arm: false, t: 0 };
 function pvDisarm() { PV.arm = false; clearTimeout(PV.t); var b = $('#sv-pv-open'); b.classList.remove('armed'); b.textContent = _T('simpan.buka'); }
